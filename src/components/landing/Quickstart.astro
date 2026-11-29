@@ -1,7 +1,7 @@
 ---
-const dockerCopy = `docker pull ghcr.io/mkappworks-dev/cloudzilla-app:v0.6.0
-docker run -d --name cloudzilla -p 8080:8080 -p 2222:2222 -e CZ_DATABASE_DSN=postgres://localhost/cloudzilla?sslmode=disable ghcr.io/mkappworks-dev/cloudzilla-app:v0.6.0
-docker exec -it cloudzilla /app/cloudzilla-cli migrate`;
+const dockerCopy = `docker pull ghcr.io/mkappworks-dev/cloudzilla-app:v0.7.0
+docker run -d --name cloudzilla -p 8080:8080 -p 2222:2222 -e CZ_DATABASE_DSN=postgres://localhost/cloudzilla?sslmode=disable ghcr.io/mkappworks-dev/cloudzilla-app:v0.7.0
+docker exec -it cloudzilla /app/cz-admin migrate`;
 const localCopy = `git clone https://github.com/mkappworks-dev/cloudzilla-app
 cd cloudzilla-app
 make dev`;
@@ -19,7 +19,7 @@ make dev`;
       <div class="qs-steps">
         <ol class="qs-steplist" data-steps="docker">
           <li><span class="qs-n mono">1</span><div><h3>Pull the image</h3><p>Grab the alpha from <span class="mono">ghcr.io</span> — no git to install.</p></div></li>
-          <li><span class="qs-n mono">2</span><div><h3>Point it at PostgreSQL</h3><p>One <span class="mono">CZ_DATABASE_DSN</span>, then run <span class="mono">cloudzilla-cli migrate</span> once.</p></div></li>
+          <li><span class="qs-n mono">2</span><div><h3>Point it at PostgreSQL</h3><p>One <span class="mono">CZ_DATABASE_DSN</span>, then run <span class="mono">cz-admin migrate</span> once.</p></div></li>
           <li><span class="qs-n mono">3</span><div><h3>Open the browser</h3><p>Hit <span class="mono">:8080</span> and you're running a forge.</p></div></li>
         </ol>
         <ol class="qs-steplist" data-steps="local" hidden>
@@ -40,14 +40,14 @@ make dev`;
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
               <span data-copy-label>Copy</span>
             </button>
-<pre><span class="c-prompt">$</span> docker pull ghcr.io/mkappworks-dev/cloudzilla-app:v0.6.0
+<pre><span class="c-prompt">$</span> docker pull ghcr.io/mkappworks-dev/cloudzilla-app:v0.7.0
 
 <span class="c-prompt">$</span> docker run -d <span class="c-flag">--name</span> cloudzilla <span class="c-flag">\</span>
     <span class="c-flag">-p</span> 8080:8080 <span class="c-flag">-p</span> 2222:2222 <span class="c-flag">\</span>
     <span class="c-flag">-e</span> CZ_DATABASE_DSN=<span class="c-str">postgres://localhost/cloudzilla?sslmode=disable</span> <span class="c-flag">\</span>
-    ghcr.io/mkappworks-dev/cloudzilla-app:v0.6.0
+    ghcr.io/mkappworks-dev/cloudzilla-app:v0.7.0
 
-<span class="c-prompt">$</span> docker exec -it cloudzilla /app/cloudzilla-cli migrate
+<span class="c-prompt">$</span> docker exec -it cloudzilla /app/cz-admin migrate
 <span class="c-comment"># open http://localhost:8080 → redirects to /setup</span></pre>
           </div>
         </div>

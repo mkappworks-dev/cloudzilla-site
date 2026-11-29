@@ -2,7 +2,7 @@ export const SITE = {
   name: 'Cloudzilla',
   tagline: 'A minimal, self-hosted Git forge',
   description: 'Single binary. No external runtime dependencies. Git hosting, pull requests, code review, issues, and more.',
-  version: 'v0.6.0',
+  version: 'v0.7.0',
   ogImage: '/og.png',
 };
 
@@ -13,7 +13,7 @@ export const LINKS = {
   changelog: '/changelog',
 };
 
-export const DOCKER_PULL = 'docker pull ghcr.io/mkappworks-dev/cloudzilla-app:v0.6.0';
+export const DOCKER_PULL = 'docker pull ghcr.io/mkappworks-dev/cloudzilla-app:v0.7.0';
 
 export const STACK = ['Go', 'Templ', 'HTMX', 'Alpine.js', 'Tailwind CSS', 'PostgreSQL'];
 
@@ -45,10 +45,45 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: 'v0.7.0',
+    date: 'NOV 6, 2026',
+    codename: 'A command line for your forge — the cz client, backups, quotas, and a new inbox.',
+    tag: { label: 'Latest', tone: 'green' },
+    groups: [
+      {
+        kind: 'added',
+        items: [
+          '<b>The <span class="mono">cz</span> command-line client</b> — repos, issues, and pull requests from your terminal, with browser-approved device login. Download it from each release.',
+          '<b>Backup and restore</b> — <span class="mono">cz-admin backup</span> writes the database, repositories, storage, and SSH host key to one archive; <span class="mono">cz-admin restore</span> rebuilds an empty instance from it.',
+          '<b>Quotas</b> — cap each user\'s and organization\'s repository count and disk use. Off by default.',
+          '<b>Require a pull request</b> on protected branches, so even a writer can\'t push or web-edit straight past it.',
+          'A <b>GitHub-style notifications inbox</b> with per-thread subscriptions, and a redesigned <b>projects</b> list, board, and cards.',
+          '<b>Search</b> gets live suggestions in the top bar, word-prefix matching, and a redesigned results page.',
+          'Markdown <b>image attachments</b>, and a superadmin can add an organization owner.',
+        ],
+      },
+      {
+        kind: 'improved',
+        items: [
+          '<b>Breaking:</b> the operator binary <span class="mono">cloudzilla-cli</span> is now <span class="mono">cz-admin</span>. Update scripts and <span class="mono">docker compose exec</span> calls.',
+          'SAML assertions are verified with goxmldsig; the Go toolchain and <span class="mono">x/net</span>, <span class="mono">x/crypto</span> are bumped, with vulnerability scanning in CI.',
+        ],
+      },
+      {
+        kind: 'fixed',
+        items: [
+          'Missing or invalid input now returns 404, 403, or 422 instead of 500; malformed branch-protection patterns and tag names are rejected.',
+          'Project boards drop cross-repo cards and hide private issue titles; only writers can set labels and reviewers when opening a PR.',
+          'Commits made in the browser now run push side effects; an empty Google sign-in state cookie is refused.',
+        ],
+      },
+    ],
+  },
+  {
     version: 'v0.6.0',
     date: 'OCT 8, 2026',
     codename: 'Operate it for real — mirrors, admin tools, metrics, and rate limits.',
-    tag: { label: 'Latest', tone: 'green' },
+    tag: { label: 'alpha', tone: 'gray' },
     groups: [
       {
         kind: 'added',

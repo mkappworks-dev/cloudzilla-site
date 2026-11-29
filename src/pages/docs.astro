@@ -16,27 +16,27 @@ const cbDocker = {
   -e CZ_DATABASE_DSN=postgres://cz:secret@db:5432/cloudzilla?sslmode=disable \\
   -e CZ_SERVER_BASE_URL=https://git.example.com \\
   -e CZ_AUTH_JWT_SECRET=replace-with-a-long-random-string \\
-  ghcr.io/mkappworks-dev/cloudzilla-app:v0.6.0
+  ghcr.io/mkappworks-dev/cloudzilla-app:v0.7.0
 
 # run migrations once — the CLI is bundled in the same image
-docker exec -it cloudzilla /app/cloudzilla-cli migrate`,
+docker exec -it cloudzilla /app/cz-admin migrate`,
   html: `<span class="c-prompt">$</span> docker run -d <span class="c-flag">--name</span> cloudzilla <span class="c-flag">\\</span>
     <span class="c-flag">-p</span> 8080:8080 <span class="c-flag">-p</span> 2222:2222 <span class="c-flag">\\</span>
     <span class="c-flag">-v</span> cloudzilla_data:/data <span class="c-flag">\\</span>
     <span class="c-flag">-e</span> CZ_DATABASE_DSN=<span class="c-str">postgres://cz:secret@db:5432/cloudzilla?sslmode=disable</span> <span class="c-flag">\\</span>
     <span class="c-flag">-e</span> CZ_SERVER_BASE_URL=<span class="c-str">https://git.example.com</span> <span class="c-flag">\\</span>
     <span class="c-flag">-e</span> CZ_AUTH_JWT_SECRET=<span class="c-str">replace-with-a-long-random-string</span> <span class="c-flag">\\</span>
-    ghcr.io/mkappworks-dev/cloudzilla-app:v0.6.0
+    ghcr.io/mkappworks-dev/cloudzilla-app:v0.7.0
 
 <span class="c-comment"># run migrations once — the CLI is bundled in the same image</span>
-<span class="c-prompt">$</span> docker exec -it cloudzilla /app/cloudzilla-cli migrate
+<span class="c-prompt">$</span> docker exec -it cloudzilla /app/cz-admin migrate
 <span class="c-comment"># then open http://localhost:8080 — first visit redirects to /setup</span>`,
 };
 
 const cbCompose = {
   copy: `services:
   cloudzilla:
-    image: ghcr.io/mkappworks-dev/cloudzilla-app:v0.6.0
+    image: ghcr.io/mkappworks-dev/cloudzilla-app:v0.7.0
     ports: ["8080:8080", "2222:2222"]
     volumes: ["cloudzilla_data:/data"]
     environment:
@@ -58,7 +58,7 @@ volumes:
   cloudzilla_data:`,
   html: `<span class="c-comment">services:</span>
   cloudzilla:
-    image: ghcr.io/mkappworks-dev/cloudzilla-app:v0.6.0
+    image: ghcr.io/mkappworks-dev/cloudzilla-app:v0.7.0
     ports: [<span class="c-str">"8080:8080"</span>, <span class="c-str">"2222:2222"</span>]
     volumes: [<span class="c-str">"cloudzilla_data:/data"</span>]
     environment:
@@ -83,19 +83,19 @@ volumes:
 const cbBinary = {
   copy: `git clone https://github.com/mkappworks-dev/cloudzilla-app.git
 cd cloudzilla-app
-make build   # produces dist/cloudzilla (server) and dist/cloudzilla-cli (admin)
+make build   # produces dist/cloudzilla (server) and dist/cz-admin (admin)
 
 export CZ_DATABASE_DSN=postgres://localhost/cloudzilla?sslmode=disable
 export CZ_AUTH_JWT_SECRET=replace-with-a-long-random-string
-./dist/cloudzilla-cli migrate   # apply migrations once
+./dist/cz-admin migrate   # apply migrations once
 ./dist/cloudzilla               # start the server on :8080`,
   html: `<span class="c-prompt">$</span> git clone https://github.com/mkappworks-dev/cloudzilla-app.git
 <span class="c-prompt">$</span> cd cloudzilla-app
-<span class="c-prompt">$</span> make build   <span class="c-comment"># produces dist/cloudzilla (server) and dist/cloudzilla-cli (admin)</span>
+<span class="c-prompt">$</span> make build   <span class="c-comment"># produces dist/cloudzilla (server) and dist/cz-admin (admin)</span>
 
 <span class="c-prompt">$</span> export CZ_DATABASE_DSN=<span class="c-str">postgres://localhost/cloudzilla?sslmode=disable</span>
 <span class="c-prompt">$</span> export CZ_AUTH_JWT_SECRET=<span class="c-str">replace-with-a-long-random-string</span>
-<span class="c-prompt">$</span> ./dist/cloudzilla-cli migrate   <span class="c-comment"># apply migrations once</span>
+<span class="c-prompt">$</span> ./dist/cz-admin migrate   <span class="c-comment"># apply migrations once</span>
 <span class="c-prompt">$</span> ./dist/cloudzilla               <span class="c-comment"># start the server on :8080</span>`,
 };
 
@@ -121,8 +121,28 @@ const cbCaddy = {
 };
 
 const cbBackup = {
-  copy: `pg_dump cloudzilla | gzip > cloudzilla-$(date +%F).sql.gz`,
-  html: `<span class="c-prompt">$</span> pg_dump cloudzilla | gzip &gt; cloudzilla-<span class="c-str">$(date +%F)</span>.sql.gz`,
+  copy: `cz-admin backup --output /backups/cloudzilla-$(date +%F).tar
+cz-admin backup --output - | zstd > cloudzilla.tar.zst`,
+  html: `<span class="c-prompt">$</span> cz-admin backup <span class="c-flag">--output</span> /backups/cloudzilla-<span class="c-str">$(date +%F)</span>.tar
+<span class="c-prompt">$</span> cz-admin backup <span class="c-flag">--output</span> - | zstd &gt; cloudzilla.tar.zst`,
+};
+
+const cbRestore = {
+  copy: `cz-admin restore --input /backups/cloudzilla.tar
+zstd -dc cloudzilla.tar.zst | cz-admin restore --input -`,
+  html: `<span class="c-prompt">$</span> cz-admin restore <span class="c-flag">--input</span> /backups/cloudzilla.tar
+<span class="c-prompt">$</span> zstd -dc cloudzilla.tar.zst | cz-admin restore <span class="c-flag">--input</span> -`,
+};
+
+const cbCz = {
+  copy: `cz auth login --host https://git.example.com
+cz repo list
+cz issue create
+cz pr list`,
+  html: `<span class="c-prompt">$</span> cz auth login <span class="c-flag">--host</span> <span class="c-str">https://git.example.com</span>
+<span class="c-prompt">$</span> cz repo list
+<span class="c-prompt">$</span> cz issue create
+<span class="c-prompt">$</span> cz pr list`,
 };
 
 const description =
@@ -159,6 +179,7 @@ const description =
               <a class="dn-link" href="#git-access">Git access</a>
               <a class="dn-link" href="#reverse-proxy">Reverse proxy &amp; TLS</a>
               <a class="dn-link" href="#monitoring">Health &amp; metrics</a>
+              <a class="dn-link" href="#cz-client">Command-line client</a>
             </div>
             <div class="dn-group">
               <p class="dn-label">Administration</p>
@@ -198,14 +219,14 @@ const description =
           <!-- Installation -->
           <section class="docs-section" id="install">
             <h2>Installation</h2>
-            <p>Pick whichever fits your stack. Each ships the same server binary plus a small bundled admin CLI (<code class="ic">cloudzilla-cli</code>) that runs database migrations — Docker is the fastest path to a running instance.</p>
+            <p>Pick whichever fits your stack. Each ships the same server binary plus a small bundled admin CLI (<code class="ic">cz-admin</code>) that runs database migrations — Docker is the fastest path to a running instance.</p>
 
             <h3>Docker</h3>
-            <p>Pull the alpha image and point it at a database. The schema isn't applied automatically — run <code class="ic">cloudzilla-cli migrate</code> once (it's bundled in the image), and the database only needs to exist and be reachable.</p>
+            <p>Pull the alpha image and point it at a database. The schema isn't applied automatically — run <code class="ic">cz-admin migrate</code> once (it's bundled in the image), and the database only needs to exist and be reachable.</p>
             <CodeBlock caption="docker" copy={cbDocker.copy} html={cbDocker.html} />
 
             <h3>Docker Compose</h3>
-            <p>If you want Postgres alongside it, this is the whole stack. After it's up, apply migrations once with <code class="ic">docker compose exec cloudzilla /app/cloudzilla-cli migrate</code>:</p>
+            <p>If you want Postgres alongside it, this is the whole stack. After it's up, apply migrations once with <code class="ic">docker compose exec cloudzilla /app/cz-admin migrate</code>:</p>
             <CodeBlock caption="docker-compose.yml" copy={cbCompose.copy} html={cbCompose.html} />
 
             <h3>From source</h3>
@@ -216,9 +237,9 @@ const description =
           <!-- First run -->
           <section class="docs-section" id="first-run">
             <h2>First run</h2>
-            <p>Once you've run <code class="ic">cloudzilla-cli migrate</code> against an empty database, the server waits for you to create the first account.</p>
+            <p>Once you've run <code class="ic">cz-admin migrate</code> against an empty database, the server waits for you to create the first account.</p>
             <ol class="docs-steps">
-              <li><strong>Run migrations.</strong> Apply the schema once with <code class="ic">cloudzilla-cli migrate</code> (see <a class="ilink" href="#install">Installation</a>). It's safe to re-run — applied migrations are skipped.</li>
+              <li><strong>Run migrations.</strong> Apply the schema once with <code class="ic">cz-admin migrate</code> (see <a class="ilink" href="#install">Installation</a>). It's safe to re-run — applied migrations are skipped.</li>
               <li><strong>Open the instance.</strong> Visit <code class="ic">http://localhost:8080</code>. The first request redirects to <code class="ic">/setup</code>.</li>
               <li><strong>Create the superadmin.</strong> The first account created at <code class="ic">/setup</code> becomes the instance owner — full admin rights, including user and org management.</li>
               <li><strong>Add an SSH key.</strong> Under <em>Settings → SSH keys</em>, paste your public key so you can push over SSH. See <a class="ilink" href="#git-access">Git access</a>.</li>
@@ -295,6 +316,16 @@ const description =
                   <td class="def">true</td>
                 </tr>
                 <tr>
+                  <td class="k"><code class="ic">CZ_QUOTA_USER_REPOS</code> · <code class="ic">CZ_QUOTA_ORG_REPOS</code></td>
+                  <td class="d">Live repositories each user / organization may own. Over the limit, create, fork, import and transfer are refused with 403.</td>
+                  <td class="def">0 (unlimited)</td>
+                </tr>
+                <tr>
+                  <td class="k"><code class="ic">CZ_QUOTA_USER_STORAGE_BYTES</code> · <code class="ic">CZ_QUOTA_ORG_STORAGE_BYTES</code></td>
+                  <td class="d">Disk, in bytes, each user's / organization's repositories and wikis may use together. Pushes are capped at the space left.</td>
+                  <td class="def">0 (unlimited)</td>
+                </tr>
+                <tr>
                   <td class="k"><code class="ic">CZ_METRICS_LISTEN_ADDR</code></td>
                   <td class="d">Address of a separate listener serving Prometheus <code class="ic">/metrics</code>. Off when empty.</td>
                   <td class="def">—</td>
@@ -324,6 +355,8 @@ const description =
             <h3>Over HTTPS</h3>
             <p>Use a <strong>personal access token</strong> as the password — generate one under <em>Settings → Tokens</em>. Tokens can be scoped read-only or read/write per repository.</p>
             <CodeBlock caption="clone over https" copy={cbHttps.copy} html={cbHttps.html} />
+            <h3>Protected branches</h3>
+            <p>A branch protection rule can also <strong>require a pull request</strong>. A matching branch can then change only by merging a PR: direct pushes, force pushes, deletes and browser edits are refused, with no admin bypass. It's off by default, so existing rules behave as before.</p>
           </section>
 
           <!-- Reverse proxy -->
@@ -352,15 +385,28 @@ const description =
             </div>
           </section>
 
+          <!-- CLI client -->
+          <section class="docs-section" id="cz-client">
+            <h2>Command-line client</h2>
+            <p><code class="ic">cz</code> is a remote client for a Cloudzilla host: repositories, issues and pull requests from your terminal, plus a raw <code class="ic">cz api</code> command. It talks to the HTTP API only, so it runs on any machine that can reach the server — not just the host. It's separate from <code class="ic">cz-admin</code>, the operator tool that runs on the server.</p>
+            <p>Each release attaches a standalone <code class="ic">cz</code> archive per platform, with a checksum. The server archive and Docker image don't include it.</p>
+            <CodeBlock caption="cz" copy={cbCz.copy} html={cbCz.html} />
+            <p><code class="ic">cz auth login</code> uses the device flow: it prints a one-time code and a URL, you sign in and approve in a browser (2FA works), and <code class="ic">cz</code> stores the token it's issued in your OS keychain. For CI, set <code class="ic">CZ_HOST</code> and <code class="ic">CZ_TOKEN</code> instead, or pipe a token with <code class="ic">--with-token</code>.</p>
+          </section>
+
           <!-- Backups -->
           <section class="docs-section" id="backups">
             <h2>Backups</h2>
-            <p>Because all state — repositories, issues, users, settings — lives in PostgreSQL and on the repository volume, a backup is two things: a database dump and the data directory.</p>
-            <ul class="dl">
-              <li><strong>Database:</strong> a regular <code class="ic">pg_dump</code> of the Cloudzilla database captures all metadata and search indexes.</li>
-              <li><strong>Repositories:</strong> snapshot the configured <code class="ic">CZ_GIT_REPOS_ROOT</code> (under Docker, the <code class="ic">/data</code> volume that also holds the SSH host key and, with the default local storage backend, uploaded avatars).</li>
-            </ul>
-            <CodeBlock caption="nightly dump" copy={cbBackup.copy} html={cbBackup.html} />
+            <p><code class="ic">cz-admin backup</code> writes everything an instance needs to one tar archive: the database, every repository, the local storage root, and the SSH host key. It needs <code class="ic">pg_dump</code> on the host, at least as new as your server's PostgreSQL (the Docker image bundles it).</p>
+            <p>Output goes to a temporary file and is renamed on success, so a failed run leaves no partial archive. Use <code class="ic">--output -</code> to stream to stdout.</p>
+            <CodeBlock caption="backup" copy={cbBackup.copy} html={cbBackup.html} />
+            <div class="callout warn">
+              <span class="co-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg></span>
+              <p>The archive holds secrets, including the SSH host key. Store it encrypted.</p>
+            </div>
+            <h3>Restore</h3>
+            <p><code class="ic">cz-admin restore</code> rebuilds an <em>empty</em> instance: it refuses a database that already has tables, a non-empty repository root, an unknown archive version, or an unsafe tar entry — all checked before anything is written. It then restores the database, extracts the repositories, writes the host key, applies any newer migrations, and prints a report of repositories missing a directory or a row. Sign-ins survive only if <code class="ic">CZ_AUTH_JWT_SECRET</code> is unchanged.</p>
+            <CodeBlock caption="restore" copy={cbRestore.copy} html={cbRestore.html} />
           </section>
 
           <!-- Upgrading -->
@@ -368,18 +414,22 @@ const description =
             <h2>Upgrading</h2>
             <p>Upgrades are a binary (or image tag) swap, followed by a migration run. The server doesn't migrate on its own, so run the bundled CLI after pulling the new version.</p>
             <ol class="docs-steps">
-              <li><strong>Back up</strong> the database first — see <a class="ilink" href="#backups">Backups</a>.</li>
-              <li><strong>Pull the new tag</strong> (e.g. bump <code class="ic">v0.5.0</code> → <code class="ic">v0.6.0</code>).</li>
-              <li><strong>Run migrations</strong> with the new <code class="ic">cloudzilla-cli migrate</code>, then restart the container or service.</li>
+              <li><strong>Back up</strong> first with <code class="ic">cz-admin backup</code> — see <a class="ilink" href="#backups">Backups</a>.</li>
+              <li><strong>Pull the new tag</strong> (e.g. bump <code class="ic">v0.6.0</code> → <code class="ic">v0.7.0</code>).</li>
+              <li><strong>Run migrations</strong> with the new <code class="ic">cz-admin migrate</code>, then restart the container or service.</li>
               <li><strong>Watch the logs</strong> — the instance reports it's serving once it's up.</li>
             </ol>
             <div class="callout warn">
               <span class="co-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg></span>
               <p><strong>Postgres 17 → 18 (since v0.5.0).</strong> The Compose stack now runs <code class="ic">postgres:18-alpine</code>, which can't open a volume created by 17. <code class="ic">pg_dump -Fc</code> first, remove only the Postgres volume (not <code class="ic">down -v</code>), start the new stack, and <code class="ic">pg_restore</code>.</p>
             </div>
+            <div class="callout warn">
+              <span class="co-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg></span>
+              <p><strong><code class="ic">cloudzilla-cli</code> is now <code class="ic">cz-admin</code> (since v0.7.0).</strong> Update scripts, cron jobs, and <code class="ic">docker compose exec</code> calls. Audit-log rows written after the rename name the actor <code class="ic">cz-admin</code>; older rows keep <code class="ic">cloudzilla-cli</code>.</p>
+            </div>
             <div class="callout note">
               <span class="co-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></span>
-              <p><code class="ic">healthz</code> and <code class="ic">readyz</code> are now reserved owner names, and migration <code class="ic">082</code> refuses to run while two accounts have emails that differ only by case. Fix any such accounts, then run <code class="ic">cloudzilla-cli migrate</code> again.</p>
+              <p><code class="ic">healthz</code> and <code class="ic">readyz</code> are now reserved owner names, and migration <code class="ic">082</code> refuses to run while two accounts have emails that differ only by case. Fix any such accounts, then run <code class="ic">cz-admin migrate</code> again.</p>
             </div>
             <div class="callout tip">
               <span class="co-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1h6c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2z"/></svg></span>

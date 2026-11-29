@@ -50,7 +50,7 @@ Editing site copy, links, or the version badge? Most of it lives in [`src/consts
 ## Notes
 
 - The docs live in the bespoke single-page guide at [`src/pages/docs.astro`](src/pages/docs.astro). Starlight was trialed early on and then retired in favor of this standalone guide.
-- Keep the deployment commands in the docs and quickstart in sync with the app's real defaults (ports `8080`/`2222`, `CZ_*` config keys, and the `cloudzilla-cli migrate` step).
+- Keep the deployment commands in the docs and quickstart in sync with the app's real defaults (ports `8080`/`2222`, `CZ_*` config keys, and the `cz-admin migrate` step).
 
 ## License
 

@@ -326,16 +326,17 @@
 .cz .cta-net-v .net-dot { transform: translateY(196px); }
 .cz .net-name { font: 600 11px var(--cz-font-sans); fill: hsl(var(--cz-fg)); text-anchor: middle; }
 .cz .net-mono { font: 500 9px var(--cz-font-mono); fill: hsl(var(--cz-faint)); text-anchor: middle; }
-.cz .net-bound-label { font-size: 10px; }
+.cz .net-bound-label { font-size: 10px; text-anchor: start; }
+.cz .cta-net-v .net-bound-label { text-anchor: middle; }
 /* The start state is set by script only, so without JS or with reduced motion the diagram shows finished.
    The dot is drawn under the boxes: it enters Cloudzilla, waits while the border loads, then sinks into PostgreSQL. */
 .cz .cta-net[data-anim] .net-bound, .cz .cta-net[data-anim] .net-bound-label { opacity: 0; }
 .cz .cta-net[data-anim] .net-dot { transform: none; }
-.cz .cta-net[data-anim="play"] .net-bound, .cz .cta-net[data-anim="play"] .net-bound-label { animation: cz-fade .6s var(--cz-ease) forwards; }
-.cz .cta-net[data-anim="play"] .net-dot { animation: cz-travel 3.9s linear .6s forwards; }
+.cz .cta-net[data-anim="play"] .net-bound, .cz .cta-net[data-anim="play"] .net-bound-label { animation: cz-fade .4s var(--cz-ease) forwards; }
+.cz .cta-net[data-anim="play"] .net-dot { animation: cz-travel 2s linear .3s forwards; }
 .cz .cta-net-v[data-anim="play"] .net-dot { animation-name: cz-travel-v; }
-.cz .cta-net[data-anim="play"] .net-load { animation: cz-load 1.6s linear 1.7s forwards; }
-.cz .cta-net[data-anim="play"] .net-commit { animation: cz-commit 1.8s ease 4.4s forwards; }
+.cz .cta-net[data-anim="play"] .net-load { animation: cz-load .8s linear .88s forwards; }
+.cz .cta-net[data-anim="play"] .net-commit { animation: cz-commit 1.2s ease 2.3s forwards; }
 @keyframes cz-fade { to { opacity: 1; } }
 @keyframes cz-travel {
   0% { transform: none; animation-timing-function: cubic-bezier(.4, 0, .6, 1); }

@@ -438,11 +438,11 @@ const reviewStory: Story = {
   play: (doc) => {
     const talk = Array.from(doc.querySelectorAll<HTMLElement>('#pr-timeline > li')).filter(shown);
     const box = mergeBox(doc);
-    const arrive = (li: HTMLElement | undefined) => { if (li) { li.style.transition = 'opacity .6s ease'; li.style.opacity = ''; } };
+    const arrive = (li: HTMLElement | undefined) => { if (li) { li.style.transition = 'opacity .25s ease'; li.style.opacity = ''; } };
     const after = reviewTimes.at;
-    after(1400, () => { arrive(talk[1]); if (box) setMerge(box, 'pending', false); });
-    after(2800, () => { if (box) setMerge(box, 'pending', true); });
-    after(3900, () => { arrive(talk[2]); if (box) setMerge(box, 'ready', true); });
+    after(400, () => { arrive(talk[1]); if (box) setMerge(box, 'pending', false); });
+    after(850, () => { if (box) setMerge(box, 'pending', true); });
+    after(1300, () => { arrive(talk[2]); if (box) setMerge(box, 'ready', true); });
   },
 };
 
@@ -527,14 +527,14 @@ const packagesStory: Story = {
     setPackage(doc, 'before');
   },
   play: (doc) => {
-    packageTimes.at(1000, () => setPackage(doc, 'publishing'));
-    packageTimes.at(3000, () => {
+    packageTimes.at(500, () => setPackage(doc, 'publishing'));
+    packageTimes.at(1400, () => {
       setPackage(doc, 'after');
       const cmd = doc.querySelector<HTMLInputElement>('#pull-cmd');
-      if (cmd) { cmd.style.boxShadow = '0 0 0 3px hsl(150 58% 45% / .35)'; packageTimes.at(1400, () => { cmd.style.boxShadow = ''; }); }
+      if (cmd) { cmd.style.boxShadow = '0 0 0 3px hsl(150 58% 45% / .35)'; packageTimes.at(1000, () => { cmd.style.boxShadow = ''; }); }
       setPulls(doc, PULLS_BEHIND);
     });
-    for (let i = PULLS_BEHIND - 1; i >= 0; i--) packageTimes.at(4300 + (PULLS_BEHIND - 1 - i) * 550, () => setPulls(doc, i, true));
+    for (let i = PULLS_BEHIND - 1; i >= 0; i--) packageTimes.at(1900 + (PULLS_BEHIND - 1 - i) * 300, () => setPulls(doc, i, true));
   },
 };
 
@@ -561,7 +561,7 @@ function pointer(doc: Document) {
     el = doc.createElement('div');
     el.id = 'cz-pointer';
     el.innerHTML = POINTER;
-    el.style.cssText = 'position:absolute;left:0;top:0;z-index:50;pointer-events:none;opacity:0;transition:transform .5s cubic-bezier(.4,0,.2,1),opacity .3s ease';
+    el.style.cssText = 'position:absolute;left:0;top:0;z-index:50;pointer-events:none;opacity:0;transition:transform .32s cubic-bezier(.4,0,.2,1),opacity .2s ease';
     doc.body.append(el);
   }
   const zoom = parseFloat(doc.body.style.zoom) || 1;
@@ -576,7 +576,7 @@ function pointer(doc: Document) {
     if (!svg) return;
     svg.animate([{ transform: 'scale(1)' }, { transform: 'scale(.8)' }, { transform: 'scale(1)' }], { duration: 220 });
   };
-  const park = () => { if (el) { el.style.transition = 'none'; el.style.opacity = '0'; el.style.transform = `translate(${doc.body.clientWidth * 0.7}px, ${doc.body.clientHeight * 0.85}px)`; requestAnimationFrame(() => { if (el) el.style.transition = 'transform .5s cubic-bezier(.4,0,.2,1),opacity .3s ease'; }); } };
+  const park = () => { if (el) { el.style.transition = 'none'; el.style.opacity = '0'; el.style.transform = `translate(${doc.body.clientWidth * 0.7}px, ${doc.body.clientHeight * 0.85}px)`; requestAnimationFrame(() => { if (el) el.style.transition = 'transform .32s cubic-bezier(.4,0,.2,1),opacity .2s ease'; }); } };
   return { moveTo, click, park };
 }
 
@@ -661,46 +661,46 @@ const ssoStory: Story = {
   play: (doc) => {
     const { field, toggle, hint, metadata, save } = samlParts(doc);
     const cursor = pointer(doc);
-    let t = 300;
+    let t = 200;
     if (doc.querySelector('[data-cz-tabs="ready"]')) {
-      t += 500;
+      t += 300;
       ssoTimes.at(t, () => cursor.moveTo(adminTabLink(doc, 'audit')));
-      t += 600;
+      t += 350;
       ssoTimes.at(t, () => { cursor.click(); setAdminTab(doc, 'audit'); });
-      t += 1000;
+      t += 500;
       ssoTimes.at(t, () => cursor.moveTo(adminTabLink(doc, 'sso')));
-      t += 600;
+      t += 350;
       ssoTimes.at(t, () => { cursor.click(); setAdminTab(doc, 'sso'); });
-      t += 400;
+      t += 250;
     }
     SAML_VALUES.forEach(([id, value]) => {
       const f = field(id);
       if (!f) return;
       ssoTimes.at(t, () => cursor.moveTo(f, 0));
-      t += 500;
+      t += 350;
       ssoTimes.at(t, () => cursor.click());
-      t += 120;
+      t += 80;
       // Long values type their first stretch, then complete, so the certificate doesn't take the whole story.
       const typed = Math.min(value.length, 32);
       for (let i = 1; i <= typed; i++) {
         ssoTimes.at(t, () => { f.value = value.slice(0, i === typed ? value.length : i); f.dispatchEvent(new Event('input', { bubbles: true })); });
-        t += 11;
+        t += 8;
       }
-      t += 100;
+      t += 60;
     });
     ssoTimes.at(t, () => cursor.moveTo(save));
-    t += 600;
+    t += 350;
     ssoTimes.at(t, () => { cursor.click(); if (save) save.style.transform = 'scale(.96)'; });
-    t += 180;
+    t += 150;
     ssoTimes.at(t, () => {
       // Saved: the page's 'ready to save' ring comes off and the switch can be turned on.
       if (save) { save.style.transform = ''; save.classList.remove('ring-2', 'ring-switch', 'ring-offset-2', 'ring-offset-card'); }
       if (hint) hint.style.display = 'none';
       if (toggle) toggle.disabled = false;
     });
-    t += 300;
+    t += 200;
     ssoTimes.at(t, () => cursor.moveTo(toggle?.nextElementSibling));
-    t += 600;
+    t += 350;
     ssoTimes.at(t, () => {
       cursor.click();
       if (toggle) toggle.checked = true;
@@ -716,9 +716,9 @@ const STORIES: Record<string, Story> = {
   // The job graph fills column by column, then the run is marked as succeeded.
   ci: reveal((doc) => {
     const cols = Array.from(doc.querySelectorAll('section:has(#graph-heading) ol > li'));
-    const jobs = cols.flatMap((li, i) => (li.querySelector('a') ? Array.from(li.querySelectorAll('a')) : [li]).filter(shown).map((el) => [el, 300 + i * 450] as Step));
+    const jobs = cols.flatMap((li, i) => (li.querySelector('a') ? Array.from(li.querySelectorAll('a')) : [li]).filter(shown).map((el) => [el, 200 + i * 300] as Step));
     const status = doc.querySelector<HTMLElement>('#run-title + span');
-    return [...jobs, ...seq(status ? [status] : [], endOf(jobs, 0) + 500, 0)];
+    return [...jobs, ...seq(status ? [status] : [], endOf(jobs, 0) + 350, 0)];
   }),
   packages: packagesStory,
   sso: ssoStory,

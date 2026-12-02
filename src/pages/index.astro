@@ -2,17 +2,15 @@
 import LandingLayout from '../layouts/LandingLayout.astro';
 import Nav from '../components/landing/Nav.astro';
 import Hero from '../components/landing/Hero.astro';
-import FeatureGrid from '../components/landing/FeatureGrid.astro';
-import Architecture from '../components/landing/Architecture.astro';
-import Quickstart from '../components/landing/Quickstart.astro';
-import Screenshots from '../components/landing/Screenshots.astro';
-import RoadmapPreview from '../components/landing/RoadmapPreview.astro';
-import CTA from '../components/landing/CTA.astro';
+import Workflow from '../components/landing/Workflow.astro';
+import Products from '../components/landing/Products.astro';
+import CtaBand from '../components/landing/CtaBand.astro';
+import Install from '../components/landing/Install.astro';
 import Footer from '../components/landing/Footer.astro';
 import { SITE, LINKS } from '../consts';
 
 const description =
-  'Cloudzilla is a minimal, self-hosted Git forge — a single binary with no external runtime dependencies. Self-host Git hosting, pull requests, code review, and issues as an open-source GitHub alternative.';
+  'Cloudzilla is a self-hosted Git forge in one Go binary. Run Git hosting, pull requests, code review, issues and project boards on your own server, with PostgreSQL as the only dependency. A source-available GitHub alternative.';
 
 const siteUrl = new URL('/', Astro.site).href;
 
@@ -42,14 +40,12 @@ const jsonLd = {
 <LandingLayout description={description}>
   <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} is:inline />
   <Nav />
-  <main id="main">
+  <main id="main" class="sheet">
     <Hero />
-    <FeatureGrid />
-    <Architecture />
-    <Quickstart />
-    <Screenshots />
-    <RoadmapPreview />
-    <CTA />
+    <Products />
+    <Workflow />
+    <Install />
+    <CtaBand />
   </main>
   <Footer />
 </LandingLayout>

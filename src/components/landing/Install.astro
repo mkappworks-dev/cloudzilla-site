@@ -1,0 +1,31 @@
+---
+import CopyButton from './CopyButton.astro';
+import { DOCKER_START, DOCKER_MIGRATE } from '../../snippets';
+
+---
+<section id="install">
+  <div class="pad sec sec-tight">
+    <div class="install">
+      <div>
+        <h2 class="h2">Run it like any other service</h2>
+        <p class="lede">One process and one database is the whole deployment, with no Redis, job queue or search service next to it. Point the image at PostgreSQL, run it, and migrate once.</p>
+      </div>
+      <div class="codewin">
+        <div class="codewin-bar"><span>Run the image</span></div>
+        <ol class="run-steps">
+          <li>
+            <div class="run-head"><span>Start the container</span><CopyButton text={DOCKER_START.copy} label="Copy the docker run command" /></div>
+            <pre set:html={DOCKER_START.html}></pre>
+          </li>
+          <li>
+            <div class="run-head"><span>Migrate once</span><CopyButton text={DOCKER_MIGRATE.copy} label="Copy the migrate command" /></div>
+            <pre set:html={DOCKER_MIGRATE.html}></pre>
+          </li>
+          <li>
+            <div class="run-head"><span>Open <code>http://localhost:8080</code> and create the admin account</span><CopyButton text="http://localhost:8080" label="Copy the local address" /></div>
+          </li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>

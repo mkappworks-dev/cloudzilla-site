@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+<meta name="robots" content="noindex" />
+<script>if (window.self !== window.top) { var t = null; try { t = localStorage.getItem('cz-site-theme'); } catch (e) {} if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; document.documentElement.className = t; } else { try { var s = localStorage.getItem('cz-theme'); if (s === 'light' || (!s && matchMedia('(prefers-color-scheme: light)').matches)) { document.documentElement.classList.remove('dark'); document.documentElement.classList.add('light'); } } catch (e) {} }</script>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CI status icons · Cloudzilla</title>
+<link rel="stylesheet" href="assets/tailwind.css" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Geist:wght@400;500;600&display=swap" rel="stylesheet" />
+</head>
+<body class="min-h-screen flex flex-col antialiased font-sans">
+<div id="cz-demo-bar" style="position:relative;z-index:100;display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;padding:7px 16px;font:500 12px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;background:#16171a;color:#fafaf9">
+<span>Static demo of the Cloudzilla UI. Sample data, nothing is saved.</span>
+<a href="/demo" style="color:inherit;text-decoration:underline">All screens</a>
+<a href="/" style="color:inherit;text-decoration:underline">cloudzilla.dev</a></div>
+<a href="#main-content" class="skip-link">Skip to main content</a>
+
+<div id="cz-header" data-repo-tab="code"></div>
+
+<main id="main-content" tabindex="-1" class="max-w-[1400px] mx-auto px-6 pt-6 pb-20 flex-1 w-full">
+  <div class="flex flex-col gap-8">
+    <section>
+      <h1 class="text-2xl font-semibold tracking-tight">CI status icons</h1>
+      <p class="mt-1 text-[13px] text-muted-foreground">Three places carry the combined commit status of a commit. The icon links to the latest <a href="actions.html" class="underline hover:text-foreground">Run</a> for that commit, or to the PR's Checks tab when the commit has only external statuses. With no CI the icon is absent. Toggle the theme in the header to see both modes.</p>
+    </section>
+
+    <section aria-labelledby="set-title">
+      <h2 id="set-title" class="text-[15px] font-medium mb-3">Status set</h2>
+      <ul id="set" class="flex flex-wrap gap-x-6 gap-y-2 text-[13px]"></ul>
+    </section>
+
+    <div id="sheet" class="flex flex-col gap-8"></div>
+  </div>
+</main>
+
+<div id="cz-footer"></div>
+<script src="shell.js"></script>
+<script src="actions_status_icons.js"></script>
+<script>
+  (function () {
+    var STATES = [['success', 'Success'], ['failure', 'Failure'], ['running', 'Running'], ['none', 'None']];
+    var LINK = 'actions_run.html?state=';
+    var TARGET = { success: 'success', failure: 'failed', running: 'running' };
+    var BRANCH = 'font-mono px-1.5 py-0.5 bg-muted border border-border rounded-sm text-[12px]';
+
+    function ci(state, size) {
+      if (state === 'none') return '';
+      return '<a href="' + LINK + TARGET[state] + '" class="inline-flex shrink-0 rounded-sm focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring" title="' +
+        window.czStatusLabel(state) + ' — latest run" data-status="' + state + '" data-size="' + size + '"></a>';
+    }
+    var SUBJECT = { success: 'Add OAuth scopes to access tokens', failure: 'fix: retry webhook deliveries with backoff', running: 'feat(ci): cache Go modules between runs', none: 'docs: tidy the README intro' };
+    var SHA = { success: '9c8e2a4', failure: '0cfa3e4', running: '7d1e0a2', none: 'a03d5b8' };
+
+    function commitRow(s) {
+      return '<li class="px-4 py-3 flex items-center gap-3 hover:bg-muted/40"><div class="min-w-0 flex-1">' +
+        '<p class="text-[13.5px] font-medium truncate"><a href="#" class="hover:underline">' + SUBJECT[s] + '</a></p>' +
+        '<p class="mt-0.5 text-[12px] text-muted-foreground">daisy committed 5 hours ago</p></div>' + ci(s, 14) +
+        '<a href="#" class="font-mono text-[12px] px-1.5 py-0.5 bg-muted border border-border rounded-sm hover:text-foreground">' + SHA[s] + '</a></li>';
+    }
+    function prHeader(s) {
+      return '<div class="px-4 py-4"><div class="flex flex-wrap items-start justify-between gap-3 mb-3"><h3 class="text-xl tracking-tight font-medium min-w-0 flex items-center gap-2">' +
+        '<span>' + SUBJECT[s] + '</span><span class="text-muted-foreground font-normal">#349</span>' + ci(s, 18) + '</h3></div>' +
+        '<div class="flex flex-wrap items-center gap-3"><span class="inline-flex items-center gap-1.5 h-[22px] px-2 rounded-full border text-[11px] font-medium bg-success/15 text-success border-success/30">Open</span>' +
+        '<p class="text-[13px] text-muted-foreground"><a href="#" class="text-primary hover:underline">@daisy</a> wants to merge into <span class="' + BRANCH + '">main</span> from <span class="' + BRANCH + '">daisy/webhook-retry</span></p></div></div>';
+    }
+    function treeRow(s) {
+      return '<div class="px-4 py-2.5 flex items-center gap-3 bg-muted/30 text-[13px]"><span class="font-medium">daisy</span>' +
+        '<a href="#" class="text-muted-foreground hover:text-foreground hover:underline truncate min-w-0 flex-1">' + SUBJECT[s] + '</a>' + ci(s, 14) +
+        '<a href="#" class="font-mono text-[12px] text-muted-foreground hover:text-foreground">' + SHA[s] + '</a><span class="text-[12px] text-muted-foreground hidden sm:inline">5 hours ago</span></div>';
+    }
+    var PLACES = [
+      ['Commit list row', function (s) { return '<ol class="divide-y divide-border">' + commitRow(s) + '</ol>'; }],
+      ['Pull request header', prHeader],
+      ['File tree last-commit row', treeRow]
+    ];
+    // Light tokens live on :root only, so a light frame inside a dark page needs them copied onto a class.
+    (function copyLightTokens() {
+      function walk(rules) {
+        for (var i = 0; i < rules.length; i++) {
+          var r = rules[i];
+          if (r.cssRules && !r.selectorText) { if (walk(r.cssRules)) return true; }
+          else if (r.selectorText === ':root' && r.style.getPropertyValue('--background')) {
+            var st = document.createElement('style');
+            st.textContent = '.frame-light{' + r.style.cssText + '}';
+            document.head.appendChild(st);
+            return true;
+          }
+        }
+        return false;
+      }
+      for (var i = 0; i < document.styleSheets.length; i++) { try { if (walk(document.styleSheets[i].cssRules)) return; } catch (e) { /* cross-origin sheet */ } }
+    })();
+    var frame = function (inner, theme) {
+      return '<div class="' + (theme === 'light' ? 'frame-light' : 'dark') + ' rounded-md border border-border bg-background text-foreground overflow-hidden" data-frame="' + theme + '"><div class="bg-card">' + inner + '</div></div>';
+    };
+    document.getElementById('set').innerHTML = ['queued', 'waiting', 'running', 'success', 'failure', 'cancelled', 'skipped'].map(function (s) {
+      return '<li class="inline-flex items-center gap-2"><span data-status="' + s + '"></span>' + window.czStatusLabel(s) + '</li>';
+    }).join('');
+    document.getElementById('sheet').innerHTML = PLACES.map(function (p) {
+      return '<section aria-label="' + p[0] + '"><h2 class="text-[15px] font-medium mb-3">' + p[0] + '</h2><div class="grid grid-cols-1 gap-4 lg:grid-cols-2">' +
+        ['light', 'dark'].map(function (theme) {
+          return '<div><p class="font-mono text-[10px] uppercase tracking-wider text-muted-foreground mb-1.5">' + theme + '</p>' +
+            frame(STATES.map(function (st) {
+              return '<div class="border-b border-border last:border-b-0"><p class="px-4 pt-2 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">' + st[1] + '</p>' + p[1](st[0]) + '</div>';
+            }).join(''), theme) + '</div>';
+        }).join('') + '</div></section>';
+    }).join('');
+    window.czFillStatusIcons();
+  })();
+</script>
+<script>
+(function () {
+  if (window.self === window.top) return;
+  var root = document.documentElement, KEY = 'cz-site-theme';
+  function theme() {
+    var t = null;
+    try { t = localStorage.getItem(KEY); } catch (e) {}
+    if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    root.classList.toggle('dark', t === 'dark');
+    root.classList.toggle('light', t === 'light');
+  }
+  theme();
+  addEventListener('storage', function (e) { if (e.key === KEY) theme(); });
+  addEventListener('message', function (e) { if (e.origin === location.origin && e.data === 'cz-theme') theme(); });
+  var bar = document.getElementById('cz-demo-bar');
+  if (bar) bar.remove();
+  var q = new URLSearchParams(location.search), frag = q.get('frag');
+  if (!frag) return;
+  function card(el) {
+    while (el && el !== document.body && !(el.classList.contains('border') && /rounded/.test(el.className))) el = el.parentElement;
+    return el === document.body ? null : el;
+  }
+  function resolve(spec, scope) {
+    scope = scope || document.querySelector('main') || document.body;
+    if (spec.indexOf('text:') === 0) {
+      var want = spec.slice(5), w = document.createTreeWalker(scope, NodeFilter.SHOW_TEXT), n;
+      while ((n = w.nextNode())) if (n.textContent.trim() === want) return card(n.parentElement);
+      return null;
+    }
+    if (spec.indexOf('card:') === 0) return card(scope.querySelector(spec.slice(5)));
+    return scope.querySelector(spec);
+  }
+  // '&click' puts a mock into one of its states first; '&hide' drops elements (comma-separated selectors).
+  if (q.get('click')) { var c = document.querySelector(q.get('click')); if (c) c.click(); }
+  (q.get('hide') || '').split(',').filter(Boolean).forEach(function (sel) {
+    try { document.querySelectorAll(sel).forEach(function (n) { n.remove(); }); } catch (e) { /* a bad selector hides nothing */ }
+  });
+  var el = resolve(frag);
+  if (!el) return;
+  // A narrower-than-frame component (the sign-in card) sits centered, as it does on its own page.
+  el.style.margin = '0 auto';
+  document.body.replaceChildren(el);
+  document.body.className = 'antialiased font-sans text-foreground';
+  document.body.style.cssText = 'margin:0;padding:1px;background:transparent';
+  root.style.background = 'transparent';
+  document.body.inert = true;
+  // '&wrap' lets long code lines wrap instead of running out of a narrow frame.
+  if (new URLSearchParams(location.search).has('wrap')) {
+    var css = document.createElement('style');
+    css.textContent = 'td:not(:has(div, p, button, table)), pre, code { white-space: pre-wrap !important; overflow-wrap: anywhere; }';
+    document.head.appendChild(css);
+  }
+  function post() {
+    // The rect is already in zoomed pixels; scrollHeight would never report less than the frame's current height.
+    parent.postMessage({ czFrame: true, h: Math.ceil(document.body.getBoundingClientRect().height) }, location.origin);
+  }
+  var pending = 0;
+  function refit() { clearTimeout(pending); pending = setTimeout(fit, 50); }
+  // '&until' ends the fragment at the bottom edge of an element inside it, so a long page stops on a card boundary.
+  function trim(z) {
+    if (!q.get('until')) return;
+    el.style.height = '';
+    var t = resolve(q.get('until'), el);
+    if (!t) return;
+    // The target can grow after layout settles (web fonts, script-drawn graphs) without any DOM mutation.
+    if (!t.czWatched) { t.czWatched = true; new ResizeObserver(refit).observe(t); }
+    // Rects come back in zoomed pixels; the height is set in CSS pixels.
+    el.style.height = Math.ceil((t.getBoundingClientRect().bottom - el.getBoundingClientRect().top) / z + 2) + 'px';
+    el.style.overflow = 'hidden';
+  }
+  // A component wider than the frame (a fixed-width job graph, say) is scaled down to fit rather than clipped.
+  function fit() {
+    // Measure unzoomed: trim() sets a CSS height, and rects taken under zoom would come back scaled.
+    document.body.style.zoom = '';
+    trim(1);
+    var extra = 0, cut = el.getBoundingClientRect().bottom;
+    el.querySelectorAll('*').forEach(function (n) {
+      // Content below the '&until' cut is hidden, so its wide log lines mustn't shrink what is shown.
+      if (n.getBoundingClientRect().top >= cut) return;
+      var d = n.scrollWidth - n.clientWidth;
+      if (d > extra && /auto|scroll/.test(getComputedStyle(n).overflowX)) extra = d;
+    });
+    var w = el.clientWidth;
+    if (extra > 4) {
+      var z = Math.max(0.5, w / (w + extra));
+      document.body.style.zoom = String(z);
+      trim(z);
+    }
+    post();
+  }
+  addEventListener('resize', fit);
+  // Some components (the CI job graph) are drawn by script after load; refit when they change.
+  new MutationObserver(refit).observe(el, { childList: true, subtree: true });
+  if (document.fonts) document.fonts.ready.then(refit);
+  fit();
+  new ResizeObserver(post).observe(document.body);
+  post();
+  // The parent's listener is a deferred module and may miss the first report.
+  addEventListener('load', post);
+  setTimeout(post, 600);
+})();
+</script>
+</body>
+</html>

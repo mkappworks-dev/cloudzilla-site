@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+<meta name="robots" content="noindex" />
+<script>if (window.self !== window.top) { var t = null; try { t = localStorage.getItem('cz-site-theme'); } catch (e) {} if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; document.documentElement.className = t; } else { try { var s = localStorage.getItem('cz-theme'); if (s === 'light' || (!s && matchMedia('(prefers-color-scheme: light)').matches)) { document.documentElement.classList.remove('dark'); document.documentElement.classList.add('light'); } } catch (e) {} }</script>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>96a6f51 · mkappworks/cloudzilla — Cloudzilla</title>
+<link rel="stylesheet" href="assets/tailwind.css" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Geist:wght@400;500;600&display=swap" rel="stylesheet" />
+</head>
+<body class="min-h-screen flex flex-col antialiased font-sans">
+<div id="cz-demo-bar" style="position:relative;z-index:100;display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;padding:7px 16px;font:500 12px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;background:#16171a;color:#fafaf9">
+<span>Static demo of the Cloudzilla UI. Sample data, nothing is saved.</span>
+<a href="/demo" style="color:inherit;text-decoration:underline">All screens</a>
+<a href="/" style="color:inherit;text-decoration:underline">cloudzilla.dev</a></div>
+<a href="#main-content" class="skip-link">Skip to main content</a>
+
+<div id="cz-header" data-repo-tab="code"></div>
+
+<main id="main-content" tabindex="-1" class="max-w-[1400px] mx-auto px-6 pt-6 pb-20 flex-1 w-full">
+  <div class="space-y-6">
+
+    <section aria-labelledby="commit-title">
+      <p class="font-mono text-[11px] text-muted-foreground uppercase tracking-wider mb-2">
+        <a href="repo.html" class="hover:underline">cloudzilla</a>
+        <span aria-hidden="true">·</span>
+        <a href="commits.html" class="hover:underline">Commits</a>
+        <span aria-hidden="true">·</span>
+        <span class="font-mono">96a6f51</span>
+      </p>
+      <h1 id="commit-title" class="text-xl font-semibold tracking-tight">feat(security): private-repo visibility + transport + UI polish (#29)</h1>
+      <pre class="mt-3 text-sm text-muted-foreground whitespace-pre-wrap font-sans">Repositories can now be marked private. Anonymous reads of a private repository return 404 on the web UI and on both
+git transports, so its existence is not revealed.
+
+Adds an is_private column with an index, and tightens the visibility check in RepoService.Get.</pre>
+      <div class="mt-4 flex flex-wrap items-center gap-3 text-[13px] text-muted-foreground">
+        <span class="inline-grid place-items-center rounded-full bg-muted border border-border font-medium text-muted-foreground h-6 w-6 text-[10px]" role="img" aria-label="malith">M</span>
+        <a href="profile.html" title="1+malith@users.noreply.localhost" class="font-medium text-foreground hover:underline">malith</a>
+        <span aria-hidden="true">·</span>
+        <time datetime="2026-04-29T11:00:00Z">2026-04-29 11:00:00 UTC</time>
+        <span aria-hidden="true">·</span>
+        <code class="font-mono px-2 py-0.5 rounded-sm text-[12px] bg-muted text-foreground border border-border break-all">96a6f51c3e0b8d47a2f19e5c7b4d6a80f3e12c95</code>
+        <span data-signature="verified-ssh"></span>
+      </div>
+      <div class="mt-2 text-[12px] text-muted-foreground">
+        Parents:
+        <a href="commit.html" class="font-mono ml-1 hover:text-foreground hover:underline">7e1d4b9</a>
+      </div>
+    </section>
+
+    <section class="rounded-md border border-border bg-card" aria-labelledby="checks-heading">
+      <header class="px-4 py-3 border-b border-border">
+        <h2 id="checks-heading" class="font-mono text-[11px] text-muted-foreground uppercase tracking-wider">Checks</h2>
+      </header>
+      <div class="p-4 space-y-2">
+        <div class="flex items-center gap-3 text-sm">
+          <span aria-hidden="true" class="text-success">&#10003;</span>
+          <span class="sr-only">Success:</span>
+          <span class="font-medium text-foreground">ci/build</span>
+          <span class="text-muted-foreground">— Build passed in 1m 42s</span>
+          <a href="https://ci.example.com/runs/1201" target="_blank" rel="noopener" class="text-foreground hover:underline ml-auto text-xs">Details</a>
+        </div>
+        <div class="flex items-center gap-3 text-sm">
+          <span aria-hidden="true" class="text-success">&#10003;</span>
+          <span class="sr-only">Success:</span>
+          <span class="font-medium text-foreground">ci/test</span>
+          <span class="text-muted-foreground">— 412 tests passed</span>
+          <a href="https://ci.example.com/runs/1202" target="_blank" rel="noopener" class="text-foreground hover:underline ml-auto text-xs">Details</a>
+        </div>
+        <div class="flex items-center gap-3 text-sm">
+          <span aria-hidden="true" class="text-destructive">&#10007;</span>
+          <span class="sr-only">Failure:</span>
+          <span class="font-medium text-foreground">ci/lint</span>
+          <span class="text-muted-foreground">— 2 issues found</span>
+          <a href="https://ci.example.com/runs/1203" target="_blank" rel="noopener" class="text-foreground hover:underline ml-auto text-xs">Details</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="rounded-md border border-border bg-card px-4 py-3 text-[13px] text-muted-foreground" aria-label="Diff stats">
+      <span class="font-mono">3</span>
+      files changed,
+      <span class="font-mono text-success font-medium">
+        +8
+      </span>
+      <span class="font-mono text-destructive font-medium">
+        −2
+      </span>
+    </section>
+
+<article class="rounded-md border border-border bg-card overflow-hidden">
+<div class="bg-muted/40 border-b border-border px-4 py-2 flex items-center justify-between">
+<code class="text-sm font-mono text-foreground">internal/service/repo_service.go</code>
+<div class="text-xs text-muted-foreground ml-4 shrink-0">
+<span class="text-success">+4</span>
+<span class="text-destructive ml-1">-1</span>
+</div>
+</div>
+<div class="hl overflow-x-auto">
+<table class="w-full text-xs font-mono border-collapse">
+<tbody>
+<tr>
+<td colspan="4" class="bg-primary/10 text-foreground px-4 py-1 select-none">@@ -18,7 +18,10 @@ func (s *RepoService) Get(ctx context.Context, owner, name string) (*model.Repository, error) {</td>
+</tr>
+<tr>
+<td class="select-none text-muted-foreground text-right pr-2 pl-4 py-0.5 w-10 align-top border-r border-border">18</td>
+<td class="select-none text-muted-foreground text-right pr-2 pl-2 py-0.5 w-10 align-top border-r border-border">18</td>
+<td class="select-none px-2 py-0.5 w-4 align-top text-muted-foreground"> </td>
+<td class="pl-2 pr-4 py-0.5 whitespace-pre align-top">	repo, err := s.stores.Repos.GetByOwnerAndName(ctx, owner, name)</td>
+</tr>
+<tr>
+<td class="select-none text-muted-foreground text-right pr-2 pl-4 py-0.5 w-10 align-top border-r border-border">19</td>
+<td class="select-none text-muted-foreground text-right pr-2 pl-2 py-0.5 w-10 align-top border-r border-border">19</td>
+<td class="select-none px-2 py-0.5 w-4 align-top text-muted-foreground"> </td>
+<td class="pl-2 pr-4 py-0.5 whitespace-pre align-top">	<span class="hl-k">if</span> err != <span class="hl-kc">nil</span> {</td>
+</tr>
+<tr>
+<td class="select-none text-muted-foreground text-right pr-2 pl-4 py-0.5 w-10 align-top border-r border-border">20</td>
+<td class="select-none text-muted-foreground text-right pr-2 pl-2 py-0.5 w-10 align-top border-r border-border">20</td>
+<td class="select-none px-2 py-0.5 w-4 align-top text-muted-foreground"> </td>
+<td class="pl-2 pr-4 py-0.5 whitespace-pre align-top">		<span class="hl-k">return</span> <span class="hl-kc">nil</span>, err</td>
+</tr>
+<tr>
+<td class="select-none text-muted-foreground text-right pr-2 pl-4 py-0.5 w-10 align-top border-r border-border">21</td>
+<td class="select-none text-muted-foreground text-right pr-2 pl-2 py-0.5 w-10 align-top border-r border-border">21</td>
+<td class="select-none px-2 py-0.5 w-4 align-top text-muted-foreground"> </td>
+<td class="pl-2 pr-4 py-0.5 whitespace-pre align-top">	}</td>
+</tr>
+<tr class="bg-destructive/6 dark:bg-destructive/10">
+<td class="select-none text-muted-foreground text-right pr-2 pl-4 py-0.5 w-10 align-top border-r border-border">22</td>
+<td class="select-none text-muted-foreground text-right pr-2 pl-2 py-0.5 w-10 align-top border-r border-border"></td>
+<td class="select-none px-2 py-0.5 w-4 align-top text-destructive">-</td>
+<td class="pl-2 pr-4 py-0.5 whitespace-pre align-top">	<span class="hl-k">return</span> repo, <span class="hl-kc">nil</span></td>
+</tr>
+<tr class="bg-success/6 dark:bg-success/10">
+<td class="select-none text-muted-foreground text-right pr-2 pl-4 py-0.5 w-10 align-top border-r border-border"></td>
+<td class="select-none text-muted-foreground text-right pr-2 pl-2 py-0.5 w-10 align-top border-r border-border">22</td>
+<td class="select-none px-2 py-0.5 w-4 align-top text-success">+</td>
+<td class="pl-2 pr-4 py-0.5 whitespace-pre align-top">	<span class="hl-k">if</span> repo.IsPrivate &amp;&amp; !s.canRead(ctx, repo) {</td>
+</tr>
+<tr class="bg-success/6 dark:bg-success/10">
+<td class="select-none text-muted-foreground text-right pr-2 pl-4 py-0.5 w-10 align-top border-r border-border"></td>
+<td class="select-none text-muted-foreground text-right pr-2 pl-2 py-0.5 w-10 align-top border-r border-border">23</td>
+<td class="select-none px-2 py-0.5 w-4 align-top text-success">+</td>
+<td class="pl-2 pr-4 py-0.5 whitespace-pre align-top">		<span class="hl-k">return</span> <span class="hl-kc">nil</span>, ErrNotFound</td>
+</tr>
+<tr class="bg-success/6 dark:bg-success/10">
+<td class="select-none text-muted-foreground text-right pr-2 pl-4 py-0.5 w-10 align-top border-r border-border"></td>
+<td class="select-none text-muted-foreground text-right pr-2 pl-2 py-0.5 w-10 align-top border-r border-border">24</td>
+<td class="select-none px-2 py-0.5 w-4 align-top text-success">+</td>
+<td class="pl-2 pr-4 py-0.5 whitespace-pre align-top">	}</td>
+</tr>
+<tr class="bg-success/6 dark:bg-success/10">
+<td class="select-none text-muted-foreground text-right pr-2 pl-4 py-0.5 w-10 align-top border-r border-border"></td>
+<td class="select-none text-muted-foreground text-right pr-2 pl-2 py-0.5 w-10 align-top border-r border-border">25</td>
+<td class="select-none px-2 py-0.5 w-4 align-top text-success">+</td>
+<td class="pl-2 pr-4 py-0.5 whitespace-pre align-top">	<span class="hl-k">return</span> repo, <span class="hl-kc">nil</span></td>
+</tr>
+<tr>
+<td class="select-none text-muted-foreground text-right pr-2 pl-4 py-0.5 w-10 align-top border-r border-border">23</td>
+<td class="select-none text-muted-foreground text-right pr-2 pl-2 py-0.5 w-10 align-top border-r border-border">26</td>
+<td class="select-none px-2 py-0.5 w-4 align-top text-muted-foreground"> </td>
+<td class="pl-2 pr-4 py-0.5 whitespace-pre align-top">}</td>
+</tr>
+<tr>
+<td class="select-none text-muted-foreground text-right pr-2 pl-4 py-0.5 w-10 align-top border-r border-border">24</td>
+<td class="select-none text-muted-foreground text-right pr-2 pl-2 py-0.5 w-10 align-top border-r border-border">27</td>
+<td class="select-none px-2 py-0.5 w-4 align-top text-muted-foreground"> </td>
+<td class="pl-2 pr-4 py-0.5 whitespace-pre align-top"></td>
+</tr>
+<tr>
+<td class="select-none text-muted-foreground text-right pr-2 pl-4 py-0.5 w-10 align-top border-r border-border">25</td>
+<td class="select-none text-muted-foreground text-right pr-2 pl-2 py-0.5 w-10 align-top border-r border-border">28</td>
+<td class="select-none px-2 py-0.5 w-4 align-top text-muted-foreground"> </td>
+<td class="pl-2 pr-4 py-0.5 whitespace-pre align-top"><span class="hl-k">func</span> (s *RepoService) List(ctx context.Context, owner string) ([]model.Repository, error) {</td>
+</tr>
+</tbody>
+</table>
+</div>
+</article>
+
+<article class="rounded-md border border-border bg-card overflow-hidden">
+<div class="bg-muted/40 border-b border-border px-4 py-2 flex items-center justify-between">
+<code class="text-sm font-mono text-foreground">internal/db/migrations/0042_repo_visibility.sql</code>
+<div class="text-xs text-muted-foreground ml-4 shrink-0">
+<span class="text-success">+2</span>
+<span class="text-destructive ml-1">-1</span>
+</div>
+</div>
+<div class="hl overflow-x-auto">
+<table class="w-full text-xs font-mono border-collapse">
+<tbody>
+<tr>
+<td colspan="4" class="bg-primary/10 text-foreground px-4 py-1 select-none">@@ -1,4 +1,5 @@</td>
+</tr>
+<tr>
+<td class="select-none text-muted-foreground text-right pr-2 pl-4 py-0.5 w-10 align-top border-r border-border">1</td>
+<td class="select-none text-muted-foreground text-right pr-2 pl-2 py-0.5 w-10 align-top border-r border-border">1</td>
+<td class="select-none px-2 py-0.5 w-4 align-top text-muted-foreground"> </td>
+<td class="pl-2 pr-4 py-0.5 whitespace-pre align-top"><span class="hl-c1">-- 0042_repo_visibility.sql</span></td>
+</tr>
+<tr class="bg-destructive/6 dark:bg-destructive/10">
+<td class="select-none text-muted-foreground text-right pr-2 pl-4 py-0.5 w-10 align-top border-r border-border">2</td>
+<td class="select-none text-muted-foreground text-right pr-2 pl-2 py-0.5 w-10 align-top border-r border-border"></td>
+<td class="select-none px-2 py-0.5 w-4 align-top text-destructive">-</td>
+<td class="pl-2 pr-4 py-0.5 whitespace-pre align-top"><span class="hl-k">ALTER TABLE</span> repositories <span class="hl-k">ADD COLUMN</span> visibility <span class="hl-kt">TEXT</span>;</td>
+</tr>
+<tr class="bg-success/6 dark:bg-success/10">
+<td class="select-none text-muted-foreground text-right pr-2 pl-4 py-0.5 w-10 align-top border-r border-border"></td>
+<td class="select-none text-muted-foreground text-right pr-2 pl-2 py-0.5 w-10 align-top border-r border-border">2</td>
+<td class="select-none px-2 py-0.5 w-4 align-top text-success">+</td>
+<td class="pl-2 pr-4 py-0.5 whitespace-pre align-top"><span class="hl-k">ALTER TABLE</span> repositories <span class="hl-k">ADD COLUMN</span> is_private <span class="hl-kt">BOOLEAN</span> <span class="hl-k">NOT NULL</span> <span class="hl-k">DEFAULT</span> <span class="hl-kc">FALSE</span>;</td>
+</tr>
+<tr class="bg-success/6 dark:bg-success/10">
+<td class="select-none text-muted-foreground text-right pr-2 pl-4 py-0.5 w-10 align-top border-r border-border"></td>
+<td class="select-none text-muted-foreground text-right pr-2 pl-2 py-0.5 w-10 align-top border-r border-border">3</td>
+<td class="select-none px-2 py-0.5 w-4 align-top text-success">+</td>
+<td class="pl-2 pr-4 py-0.5 whitespace-pre align-top"><span class="hl-k">CREATE INDEX</span> idx_repositories_is_private <span class="hl-k">ON</span> repositories (is_private);</td>
+</tr>
+<tr>
+<td class="select-none text-muted-foreground text-right pr-2 pl-4 py-0.5 w-10 align-top border-r border-border">3</td>
+<td class="select-none text-muted-foreground text-right pr-2 pl-2 py-0.5 w-10 align-top border-r border-border">4</td>
+<td class="select-none px-2 py-0.5 w-4 align-top text-muted-foreground"> </td>
+<td class="pl-2 pr-4 py-0.5 whitespace-pre align-top"></td>
+</tr>
+</tbody>
+</table>
+</div>
+</article>
+
+<article class="rounded-md border border-border bg-card overflow-hidden">
+<div class="bg-muted/40 border-b border-border px-4 py-2 flex items-center justify-between">
+<code class="text-sm font-mono text-foreground">docs/git-transport.md</code>
+<div class="text-xs text-muted-foreground ml-4 shrink-0">
+<span class="text-success">+2</span>
+<span class="text-destructive ml-1">-0</span>
+</div>
+</div>
+<div class="hl overflow-x-auto">
+<table class="w-full text-xs font-mono border-collapse">
+<tbody>
+<tr>
+<td colspan="4" class="bg-primary/10 text-foreground px-4 py-1 select-none">@@ -41,3 +41,5 @@ Clone over HTTP or SSH.</td>
+</tr>
+<tr>
+<td class="select-none text-muted-foreground text-right pr-2 pl-4 py-0.5 w-10 align-top border-r border-border">41</td>
+<td class="select-none text-muted-foreground text-right pr-2 pl-2 py-0.5 w-10 align-top border-r border-border">41</td>
+<td class="select-none px-2 py-0.5 w-4 align-top text-muted-foreground"> </td>
+<td class="pl-2 pr-4 py-0.5 whitespace-pre align-top"></td>
+</tr>
+<tr>
+<td class="select-none text-muted-foreground text-right pr-2 pl-4 py-0.5 w-10 align-top border-r border-border">42</td>
+<td class="select-none text-muted-foreground text-right pr-2 pl-2 py-0.5 w-10 align-top border-r border-border">42</td>
+<td class="select-none px-2 py-0.5 w-4 align-top text-muted-foreground"> </td>
+<td class="pl-2 pr-4 py-0.5 whitespace-pre align-top">Private repositories require authentication on both transports.</td>
+</tr>
+<tr class="bg-success/6 dark:bg-success/10">
+<td class="select-none text-muted-foreground text-right pr-2 pl-4 py-0.5 w-10 align-top border-r border-border"></td>
+<td class="select-none text-muted-foreground text-right pr-2 pl-2 py-0.5 w-10 align-top border-r border-border">43</td>
+<td class="select-none px-2 py-0.5 w-4 align-top text-success">+</td>
+<td class="pl-2 pr-4 py-0.5 whitespace-pre align-top"></td>
+</tr>
+<tr class="bg-success/6 dark:bg-success/10">
+<td class="select-none text-muted-foreground text-right pr-2 pl-4 py-0.5 w-10 align-top border-r border-border"></td>
+<td class="select-none text-muted-foreground text-right pr-2 pl-2 py-0.5 w-10 align-top border-r border-border">44</td>
+<td class="select-none px-2 py-0.5 w-4 align-top text-success">+</td>
+<td class="pl-2 pr-4 py-0.5 whitespace-pre align-top">Anonymous requests to a private repository return `404`, not `403`.</td>
+</tr>
+</tbody>
+</table>
+</div>
+</article>
+  </div>
+</main>
+
+<div id="cz-footer"></div>
+<script src="shell.js"></script>
+<script src="signature-badge.js"></script>
+<script>
+(function () {
+  if (window.self === window.top) return;
+  var root = document.documentElement, KEY = 'cz-site-theme';
+  function theme() {
+    var t = null;
+    try { t = localStorage.getItem(KEY); } catch (e) {}
+    if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    root.classList.toggle('dark', t === 'dark');
+    root.classList.toggle('light', t === 'light');
+  }
+  theme();
+  addEventListener('storage', function (e) { if (e.key === KEY) theme(); });
+  addEventListener('message', function (e) { if (e.origin === location.origin && e.data === 'cz-theme') theme(); });
+  var bar = document.getElementById('cz-demo-bar');
+  if (bar) bar.remove();
+  var q = new URLSearchParams(location.search), frag = q.get('frag');
+  if (!frag) return;
+  function card(el) {
+    while (el && el !== document.body && !(el.classList.contains('border') && /rounded/.test(el.className))) el = el.parentElement;
+    return el === document.body ? null : el;
+  }
+  function resolve(spec, scope) {
+    scope = scope || document.querySelector('main') || document.body;
+    if (spec.indexOf('text:') === 0) {
+      var want = spec.slice(5), w = document.createTreeWalker(scope, NodeFilter.SHOW_TEXT), n;
+      while ((n = w.nextNode())) if (n.textContent.trim() === want) return card(n.parentElement);
+      return null;
+    }
+    if (spec.indexOf('card:') === 0) return card(scope.querySelector(spec.slice(5)));
+    return scope.querySelector(spec);
+  }
+  // '&click' puts a mock into one of its states first; '&hide' drops elements (comma-separated selectors).
+  if (q.get('click')) { var c = document.querySelector(q.get('click')); if (c) c.click(); }
+  (q.get('hide') || '').split(',').filter(Boolean).forEach(function (sel) {
+    try { document.querySelectorAll(sel).forEach(function (n) { n.remove(); }); } catch (e) { /* a bad selector hides nothing */ }
+  });
+  var el = resolve(frag);
+  if (!el) return;
+  // A narrower-than-frame component (the sign-in card) sits centered, as it does on its own page.
+  el.style.margin = '0 auto';
+  document.body.replaceChildren(el);
+  document.body.className = 'antialiased font-sans text-foreground';
+  document.body.style.cssText = 'margin:0;padding:1px;background:transparent';
+  root.style.background = 'transparent';
+  document.body.inert = true;
+  // '&wrap' lets long code lines wrap instead of running out of a narrow frame.
+  if (new URLSearchParams(location.search).has('wrap')) {
+    var css = document.createElement('style');
+    css.textContent = 'td:not(:has(div, p, button, table)), pre, code { white-space: pre-wrap !important; overflow-wrap: anywhere; }';
+    document.head.appendChild(css);
+  }
+  function post() {
+    // The rect is already in zoomed pixels; scrollHeight would never report less than the frame's current height.
+    parent.postMessage({ czFrame: true, h: Math.ceil(document.body.getBoundingClientRect().height) }, location.origin);
+  }
+  var pending = 0;
+  function refit() { clearTimeout(pending); pending = setTimeout(fit, 50); }
+  // '&until' ends the fragment at the bottom edge of an element inside it, so a long page stops on a card boundary.
+  function trim(z) {
+    if (!q.get('until')) return;
+    el.style.height = '';
+    var t = resolve(q.get('until'), el);
+    if (!t) return;
+    // The target can grow after layout settles (web fonts, script-drawn graphs) without any DOM mutation.
+    if (!t.czWatched) { t.czWatched = true; new ResizeObserver(refit).observe(t); }
+    // Rects come back in zoomed pixels; the height is set in CSS pixels.
+    el.style.height = Math.ceil((t.getBoundingClientRect().bottom - el.getBoundingClientRect().top) / z + 2) + 'px';
+    el.style.overflow = 'hidden';
+  }
+  // A component wider than the frame (a fixed-width job graph, say) is scaled down to fit rather than clipped.
+  function fit() {
+    // Measure unzoomed: trim() sets a CSS height, and rects taken under zoom would come back scaled.
+    document.body.style.zoom = '';
+    trim(1);
+    var extra = 0, cut = el.getBoundingClientRect().bottom;
+    el.querySelectorAll('*').forEach(function (n) {
+      // Content below the '&until' cut is hidden, so its wide log lines mustn't shrink what is shown.
+      if (n.getBoundingClientRect().top >= cut) return;
+      var d = n.scrollWidth - n.clientWidth;
+      if (d > extra && /auto|scroll/.test(getComputedStyle(n).overflowX)) extra = d;
+    });
+    var w = el.clientWidth;
+    if (extra > 4) {
+      var z = Math.max(0.5, w / (w + extra));
+      document.body.style.zoom = String(z);
+      trim(z);
+    }
+    post();
+  }
+  addEventListener('resize', fit);
+  // Some components (the CI job graph) are drawn by script after load; refit when they change.
+  new MutationObserver(refit).observe(el, { childList: true, subtree: true });
+  if (document.fonts) document.fonts.ready.then(refit);
+  fit();
+  new ResizeObserver(post).observe(document.body);
+  post();
+  // The parent's listener is a deferred module and may miss the first report.
+  addEventListener('load', post);
+  setTimeout(post, 600);
+})();
+</script>
+</body>
+</html>

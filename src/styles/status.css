@@ -1,9 +1,9 @@
 /* ============================================================
    Cloudzilla — status pages (404 / 500 / loading)
-   Slim centered chrome on the shared dark + green system.
+   Slim centered chrome on the shared sheet tokens.
    Ported from the design handoff (cloudzilla-status.css):
    tokens re-scoped to --cz-* and selectors nested under .cz so
-   they layer cleanly on landing.css (nav, footer, btn, grid-fade).
+   they layer cleanly on landing.css (nav, footer, btn).
    ============================================================ */
 
 .cz .status-page { min-height: 100vh; display: flex; flex-direction: column; }
@@ -11,85 +11,61 @@
 /* slim header — brand only (loading) */
 .cz .status-head {
   border-bottom: 1px solid hsl(var(--cz-border) / .08);
-  background: hsl(0 0% 0% / .6);
+  background: hsl(var(--cz-bg) / .88);
   backdrop-filter: blur(14px) saturate(140%);
   -webkit-backdrop-filter: blur(14px) saturate(140%);
 }
 .cz .status-head .wrap { display: flex; align-items: center; justify-content: space-between; height: 60px; }
 
-/* centered stage with the hero grid backdrop */
-.cz .status-main { flex: 1; display: grid; place-items: center; position: relative; overflow: hidden; padding: clamp(48px, 9vw, 110px) 0; }
-.cz .status-main .grid-fade {
-  inset: 0; height: 100%;
-  -webkit-mask-image: radial-gradient(82% 70% at 50% 42%, #000 8%, transparent 72%);
-          mask-image: radial-gradient(82% 70% at 50% 42%, #000 8%, transparent 72%);
-}
-.cz .status-inner { position: relative; z-index: 1; text-align: center; padding: 0 var(--cz-gutter); max-width: 660px; }
+.cz .status-main { flex: 1; width: 100%; max-width: var(--cz-maxw); margin: 0 auto; padding: clamp(56px, 9vw, 120px) 0; border-left: 1px solid hsl(var(--cz-border) / .1); border-right: 1px solid hsl(var(--cz-border) / .1); }
+@media (max-width: 640px) { .cz .status-main { border-left: 0; border-right: 0; } }
+.cz .status-inner { padding: 0 var(--cz-pad); max-width: calc(640px + 2 * var(--cz-pad)); }
 
 /* status badge */
 .cz .status-badge {
-  display: inline-flex; align-items: center; gap: 8px;
-  font-family: var(--cz-font-mono); font-size: 11.5px; letter-spacing: .08em;
-  text-transform: uppercase; line-height: 1;
-  padding: 6px 11px; border-radius: 999px; margin-bottom: 26px;
-  border: 1px solid hsl(var(--cz-border) / .14); color: hsl(var(--cz-muted-foreground));
-  background: hsl(var(--cz-secondary));
+  display: block; font-size: 14px; font-weight: 600; margin-bottom: 14px; color: hsl(var(--cz-faint));
+  font-variant-numeric: tabular-nums;
 }
-.cz .status-badge .sb-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
-.cz .status-badge.err  { color: hsl(var(--cz-fg)); border-color: hsl(var(--cz-border) / .18); background: hsl(var(--cz-secondary)); }
-.cz .status-badge.ok   { color: hsl(var(--cz-primary)); border-color: hsl(var(--cz-primary) / .3); background: hsl(var(--cz-primary) / .08); }
-.cz .status-badge.warn { color: hsl(var(--cz-amber)); border-color: hsl(var(--cz-amber) / .3); background: hsl(var(--cz-amber) / .08); }
-
-/* giant status-code glyph — sans (not mono) to avoid the slashed zero */
-.cz .status-code {
-  font-family: var(--cz-font-sans); font-weight: 700;
-  font-feature-settings: normal; font-variant-numeric: lining-nums;
-  font-size: clamp(5.5rem, 20vw, 12rem); line-height: .86;
-  letter-spacing: -.04em; margin: 0;
-  color: transparent;
-  -webkit-text-stroke: 1.5px hsl(var(--cz-border) / .5);
-  position: relative;
-}
-.cz .status-code .glow { -webkit-text-stroke: 0; color: hsl(var(--cz-fg)); }
+.cz .status-badge.ok { color: hsl(var(--cz-primary)); }
+.cz .status-badge.warn { color: hsl(var(--cz-blue)); }
 
 .cz .status-h1 {
-  font-size: clamp(1.5rem, 3.6vw, 2.2rem); line-height: 1.08; letter-spacing: -.025em;
-  font-weight: 600; margin: 18px 0 0; text-wrap: balance;
+  font-size: clamp(2rem, 4.4vw, 3rem); line-height: 1.05; letter-spacing: -.025em;
+  font-weight: 600; margin: 0; text-wrap: balance;
 }
 .cz .status-sub {
   font-size: 1.02rem; line-height: 1.6; color: hsl(var(--cz-muted-foreground));
-  margin: 14px auto 0; max-width: 46ch; text-wrap: pretty;
+  margin: 16px 0 0; max-width: 52ch; text-wrap: pretty;
 }
 
 /* terminal detail — borrows the forge's terminal look */
 .cz .status-term {
-  margin: 30px auto 0; max-width: 460px; text-align: left;
+  margin: 30px 0 0; max-width: 520px;
   border: 1px solid hsl(var(--cz-border) / .14); border-radius: 9px;
   background: hsl(var(--cz-card)); overflow: hidden;
-  box-shadow: 0 24px 60px -38px rgba(0,0,0,.9);
+  box-shadow: 0 24px 60px -38px hsl(var(--cz-shadow) / .35);
 }
 .cz .status-term .st-bar {
   display: flex; align-items: center; gap: 7px;
   padding: 9px 13px; border-bottom: 1px solid hsl(var(--cz-border) / .1);
   background: hsl(var(--cz-card-raised));
 }
-.cz .status-term .st-bar i { width: 9px; height: 9px; border-radius: 50%; background: hsl(var(--cz-border) / .18); }
-.cz .status-term .st-bar .st-name { margin-left: 6px; font-family: var(--cz-font-mono); font-size: 11.5px; color: hsl(var(--cz-faint)); }
+.cz .status-term .st-bar .st-name { font-family: var(--cz-font-mono); font-size: 11.5px; color: hsl(var(--cz-faint)); }
 .cz .status-term .st-body {
   padding: 14px 16px; font-family: var(--cz-font-mono); font-size: 12.5px; line-height: 1.85;
 }
 .cz .status-term .st-body .ln { white-space: pre-wrap; word-break: break-word; }
 .cz .status-term .p { color: hsl(var(--cz-primary)); user-select: none; }
 .cz .status-term .dim { color: hsl(var(--cz-faint)); }
-.cz .status-term .err { color: hsl(var(--cz-amber)); }
+.cz .status-term .err { color: hsl(var(--cz-rose)); }
 .cz .status-term .white { color: hsl(var(--cz-fg)); }
 .cz .status-term .ok { color: hsl(var(--cz-primary)); }
 
 /* actions */
-.cz .status-cta { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 30px; }
+.cz .status-cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 30px; }
 
 /* helpful links row */
-.cz .status-links { display: flex; flex-wrap: wrap; gap: 6px 22px; justify-content: center; margin-top: 28px; }
+.cz .status-links { display: flex; flex-wrap: wrap; gap: 6px 22px; margin-top: 28px; }
 .cz .status-links a {
   display: inline-flex; align-items: center; gap: 7px;
   font-size: 13.5px; color: hsl(var(--cz-muted-foreground));
@@ -107,7 +83,7 @@
 /* ============================================================
    LOADING
    ============================================================ */
-.cz .load-mark { position: relative; width: 78px; height: 78px; margin: 0 auto 30px; }
+.cz .load-mark { position: relative; width: 78px; height: 78px; margin: 0 0 30px; }
 .cz .load-mark .lm-logo {
   position: absolute; inset: 0; display: grid; place-items: center;
   color: hsl(var(--cz-fg));
@@ -127,7 +103,7 @@
 
 /* indeterminate progress bar */
 .cz .load-bar {
-  width: min(360px, 80vw); height: 3px; margin: 28px auto 0;
+  width: min(360px, 80vw); height: 3px; margin: 28px 0 0;
   border-radius: 999px; overflow: hidden;
   background: hsl(var(--cz-border) / .1); position: relative;
 }

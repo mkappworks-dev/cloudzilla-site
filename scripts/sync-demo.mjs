@@ -1,0 +1,187 @@
+#!/usr/bin/env node
+// Copies the app's static UI mockups into public/demo/app so /demo can serve them without the app's dev server.
+// Usage: node scripts/sync-demo.mjs [path-to-cloudzilla-app]   (default: ../cloudzilla-app, or $CLOUDZILLA_APP)
+import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const SITE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const APP = path.resolve(process.argv[2] ?? process.env.CLOUDZILLA_APP ?? path.join(SITE, '..', 'cloudzilla-app'));
+const MOCKS = path.join(APP, 'mockups');
+const OUT = path.join(SITE, 'public', 'demo', 'app');
+const TAILWIND = process.env.TAILWIND ?? path.join(APP, 'bin', 'tailwindcss');
+
+for (const p of [MOCKS, TAILWIND]) {
+  if (!fs.existsSync(p)) {
+    console.error(`missing: ${p}\nPass the cloudzilla-app checkout as the first argument; run \`make setup-tailwind\` there if bin/tailwindcss is absent.`);
+    process.exit(1);
+  }
+}
+
+fs.rmSync(OUT, { recursive: true, force: true });
+fs.mkdirSync(path.join(OUT, 'assets'), { recursive: true });
+
+execFileSync(TAILWIND, ['-i', path.join(MOCKS, 'input.css'), '-o', path.join(OUT, 'assets', 'tailwind.css'), '--minify'], {
+  stdio: ['ignore', 'ignore', 'inherit'],
+});
+for (const f of ['field-validation.js', 'settings-sections.js']) {
+  fs.copyFileSync(path.join(APP, 'cmd', 'server', 'frontend', 'static', f), path.join(OUT, 'assets', f));
+}
+
+// The bar is injected rather than added to the mocks so the app repo's mocks stay a faithful copy of the templ pages.
+const BAR = `<div id="cz-demo-bar" style="position:relative;z-index:100;display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;padding:7px 16px;font:500 12px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;background:#16171a;color:#fafaf9">
+<span>Static demo of the Cloudzilla UI. Sample data, nothing is saved.</span>
+<a href="/demo" style="color:inherit;text-decoration:underline">All screens</a>
+<a href="/" style="color:inherit;text-decoration:underline">cloudzilla.dev</a></div>`;
+
+// Framed by the site (src/components/LiveFrame.astro, DemoWindow.astro), a mock drops the bar and follows the site's
+// theme instead of its own. `?frag=` reduces it to one component: a CSS selector, `card:<selector>` or `text:<label>`
+// (the nearest bordered card around it), and the frame is told the component's height so it can size itself.
+const EMBED = `<script>
+(function () {
+  if (window.self === window.top) return;
+  var root = document.documentElement, KEY = 'cz-site-theme';
+  function theme() {
+    var t = null;
+    try { t = localStorage.getItem(KEY); } catch (e) {}
+    if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    root.classList.toggle('dark', t === 'dark');
+    root.classList.toggle('light', t === 'light');
+  }
+  theme();
+  addEventListener('storage', function (e) { if (e.key === KEY) theme(); });
+  addEventListener('message', function (e) { if (e.origin === location.origin && e.data === 'cz-theme') theme(); });
+  var bar = document.getElementById('cz-demo-bar');
+  if (bar) bar.remove();
+  var q = new URLSearchParams(location.search), frag = q.get('frag');
+  if (!frag) return;
+  function card(el) {
+    while (el && el !== document.body && !(el.classList.contains('border') && /rounded/.test(el.className))) el = el.parentElement;
+    return el === document.body ? null : el;
+  }
+  function resolve(spec, scope) {
+    scope = scope || document.querySelector('main') || document.body;
+    if (spec.indexOf('text:') === 0) {
+      var want = spec.slice(5), w = document.createTreeWalker(scope, NodeFilter.SHOW_TEXT), n;
+      while ((n = w.nextNode())) if (n.textContent.trim() === want) return card(n.parentElement);
+      return null;
+    }
+    if (spec.indexOf('card:') === 0) return card(scope.querySelector(spec.slice(5)));
+    return scope.querySelector(spec);
+  }
+  // '&click' puts a mock into one of its states first; '&hide' drops elements (comma-separated selectors).
+  if (q.get('click')) { var c = document.querySelector(q.get('click')); if (c) c.click(); }
+  (q.get('hide') || '').split(',').filter(Boolean).forEach(function (sel) {
+    try { document.querySelectorAll(sel).forEach(function (n) { n.remove(); }); } catch (e) { /* a bad selector hides nothing */ }
+  });
+  var el = resolve(frag);
+  if (!el) return;
+  // A narrower-than-frame component (the sign-in card) sits centered, as it does on its own page.
+  el.style.margin = '0 auto';
+  document.body.replaceChildren(el);
+  document.body.className = 'antialiased font-sans text-foreground';
+  document.body.style.cssText = 'margin:0;padding:1px;background:transparent';
+  root.style.background = 'transparent';
+  document.body.inert = true;
+  // '&wrap' lets long code lines wrap instead of running out of a narrow frame.
+  if (new URLSearchParams(location.search).has('wrap')) {
+    var css = document.createElement('style');
+    css.textContent = 'td:not(:has(div, p, button, table)), pre, code { white-space: pre-wrap !important; overflow-wrap: anywhere; }';
+    document.head.appendChild(css);
+  }
+  function post() {
+    // The rect is already in zoomed pixels; scrollHeight would never report less than the frame's current height.
+    parent.postMessage({ czFrame: true, h: Math.ceil(document.body.getBoundingClientRect().height) }, location.origin);
+  }
+  var pending = 0;
+  function refit() { clearTimeout(pending); pending = setTimeout(fit, 50); }
+  // '&until' ends the fragment at the bottom edge of an element inside it, so a long page stops on a card boundary.
+  function trim(z) {
+    if (!q.get('until')) return;
+    el.style.height = '';
+    var t = resolve(q.get('until'), el);
+    if (!t) return;
+    // The target can grow after layout settles (web fonts, script-drawn graphs) without any DOM mutation.
+    if (!t.czWatched) { t.czWatched = true; new ResizeObserver(refit).observe(t); }
+    // Rects come back in zoomed pixels; the height is set in CSS pixels.
+    el.style.height = Math.ceil((t.getBoundingClientRect().bottom - el.getBoundingClientRect().top) / z + 2) + 'px';
+    el.style.overflow = 'hidden';
+  }
+  // A component wider than the frame (a fixed-width job graph, say) is scaled down to fit rather than clipped.
+  function fit() {
+    // Measure unzoomed: trim() sets a CSS height, and rects taken under zoom would come back scaled.
+    document.body.style.zoom = '';
+    trim(1);
+    var extra = 0, cut = el.getBoundingClientRect().bottom;
+    el.querySelectorAll('*').forEach(function (n) {
+      // Content below the '&until' cut is hidden, so its wide log lines mustn't shrink what is shown.
+      if (n.getBoundingClientRect().top >= cut) return;
+      var d = n.scrollWidth - n.clientWidth;
+      if (d > extra && /auto|scroll/.test(getComputedStyle(n).overflowX)) extra = d;
+    });
+    var w = el.clientWidth;
+    if (extra > 4) {
+      var z = Math.max(0.5, w / (w + extra));
+      document.body.style.zoom = String(z);
+      trim(z);
+    }
+    post();
+  }
+  addEventListener('resize', fit);
+  // Some components (the CI job graph) are drawn by script after load; refit when they change.
+  new MutationObserver(refit).observe(el, { childList: true, subtree: true });
+  if (document.fonts) document.fonts.ready.then(refit);
+  fit();
+  new ResizeObserver(post).observe(document.body);
+  post();
+  // The parent's listener is a deferred module and may miss the first report.
+  addEventListener('load', post);
+  setTimeout(post, 600);
+})();
+</script>`;
+
+// Run in <head> so a mock paints in the right theme from the first frame. Framed, it takes the site's theme (as EMBED
+// does); opened on its own, it makes shell.js's pick early, since the mocks ship as class="dark" and shell.js runs last.
+const EMBED_HEAD = `<script>if (window.self !== window.top) { var t = null; try { t = localStorage.getItem('cz-site-theme'); } catch (e) {} if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; document.documentElement.className = t; } else { try { var s = localStorage.getItem('cz-theme'); if (s === 'light' || (!s && matchMedia('(prefers-color-scheme: light)').matches)) { document.documentElement.classList.remove('dark'); document.documentElement.classList.add('light'); } } catch (e) {} }</script>`;
+
+// The site's mark replaces the app's "cz" monogram wherever the mocks draw it (shell.js's header, the sign-in pages),
+// keeping each <svg>'s own size. Matched on the monogram's first path command.
+const MARK = '<path fill="currentColor" d="M10.5 8.5A5.5 5.5 0 0 1 21.5 8.5ZM23.5 10.5A5.5 5.5 0 0 1 23.5 21.5ZM21.5 23.5A5.5 5.5 0 0 1 10.5 23.5ZM8.5 21.5A5.5 5.5 0 0 1 8.5 10.5Z"></path><rect x="10.2" y="10.2" width="11.6" height="11.6" rx="1.2" fill="currentColor"></rect>';
+const MONOGRAM = /(<svg[^>]*>)(?:(?!<\/svg>)[\s\S])*?M11\.09 21\.77(?:(?!<\/svg>)[\s\S])*?<\/svg>/g;
+
+let pages = 0;
+for (const f of fs.readdirSync(MOCKS)) {
+  if (!/\.(html|js)$/.test(f) || f === 'server.js') continue;
+  let src = fs.readFileSync(path.join(MOCKS, f), 'utf8');
+  src = src.replace(MONOGRAM, (_, open) => `${open}${MARK}</svg>`);
+  if (f.endsWith('.html')) {
+    src = src
+      .replaceAll('"/assets/', '"assets/')
+      .replace('<head>', `<head>\n<meta name="robots" content="noindex" />\n${EMBED_HEAD}`)
+      .replace(/<body([^>]*)>/, (m) => `${m}\n${BAR}`)
+      .replace(/<\/body>(?![\s\S]*<\/body>)/, `${EMBED}\n</body>`);
+    pages++;
+  }
+  fs.writeFileSync(path.join(OUT, f), src);
+}
+
+// Screens drawn for features merged after the latest tag. Update when a release ships them.
+const NEXT_RELEASE = /^(actions|actions_run|actions_status_icons|admin_runners|repo_settings_ci|owner_packages|package_detail|repo_packages|security_secrets|security_secret_alert|org_team)\.html$/;
+
+const index = fs.readFileSync(path.join(MOCKS, 'index.html'), 'utf8');
+const groups = [...index.matchAll(/<section aria-labelledby="g-[^"]+">([\s\S]*?)<\/section>/g)].map(([, body]) => ({
+  title: body.match(/<h2[^>]*>([^<]+)<\/h2>/)[1].trim(),
+  screens: [...body.matchAll(/<a href="([^"]+\.html)"[^>]*>\s*<p[^>]*>([^<]*)<\/p>\s*<h3[^>]*>([^<]+)<\/h3>/g)].map(([, file, route, title]) => ({
+    file,
+    route: route.replace(/&amp;/g, '&'),
+    title: title.replace(/&amp;/g, '&').trim(),
+    next: NEXT_RELEASE.test(file),
+  })),
+}));
+const manifest = path.join(SITE, 'src', 'data', 'demo.json');
+fs.mkdirSync(path.dirname(manifest), { recursive: true });
+fs.writeFileSync(manifest, JSON.stringify(groups, null, 2) + '\n');
+
+const screens = groups.reduce((n, g) => n + g.screens.length, 0);
+console.log(`synced ${pages} mock pages (${screens} indexed screens) from ${MOCKS} -> ${path.relative(SITE, OUT)}`);

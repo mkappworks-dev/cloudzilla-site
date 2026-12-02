@@ -1,0 +1,15 @@
+---
+// The hero's live window: real mock pages in the site's theme, toured by a drawn pointer (see interactions.ts).
+// Pausing the tour hands the window back to the visitor to click around. /demo has every screen.
+interface Props { start?: string; }
+const { start = 'home' } = Astro.props;
+---
+<div class="window" data-demo-window>
+  <iframe id="demo-frame" src={`/demo/app/${start}.html`} title="Live Cloudzilla demo with sample data"></iframe>
+  <div class="window-pointer" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M3 2l13 7.2-5.6 1.4-2.7 5.2z" fill="#111" stroke="#fff" stroke-width="1.4" stroke-linejoin="round" /></svg></div>
+  <button type="button" class="window-pause" data-tour-toggle hidden aria-pressed="false">
+    <svg class="when-playing" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1" /><rect x="14" y="5" width="4" height="14" rx="1" /></svg>
+    <svg class="when-paused" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5v14l12-7z" /></svg>
+    <span data-tour-label>Pause tour</span>
+  </button>
+</div>

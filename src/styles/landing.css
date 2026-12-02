@@ -312,8 +312,10 @@
 }
 .cz .cta-panel h2 { margin: 0; font-size: clamp(2.2rem, 4.6vw, 3.75rem); line-height: 1; letter-spacing: -.04em; font-weight: 680; max-width: 17ch; text-wrap: balance; }
 .cz .cta-panel p { margin: 20px 0 0; font-size: clamp(1.02rem, 1.3vw, 1.15rem); color: hsl(var(--cz-muted-foreground)); max-width: 46ch; }
-.cz .cta-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 32px; }
+/* No wrap: the pair fits on one line at every width, given the short second label and the vertical diagram on tablets. */
+.cz .cta-actions { display: flex; gap: 10px; margin-top: 32px; }
 .cz .cta-net { display: block; width: 100%; height: auto; overflow: visible; }
+.cz .cta-net-v { display: none; }
 .cz .net-box { fill: hsl(var(--cz-card)); stroke: hsl(var(--cz-border) / .18); }
 .cz .net-bound { fill: none; stroke: hsl(var(--cz-border) / .35); stroke-width: 1.2; stroke-dasharray: 5 4; }
 .cz .net-wire { fill: none; stroke: hsl(var(--cz-border) / .3); stroke-width: 1.5; }
@@ -321,15 +323,17 @@
 .cz .net-load { fill: none; stroke: hsl(var(--cz-fg)); stroke-width: 2; stroke-linecap: round; stroke-dasharray: .22 .78; opacity: 0; }
 .cz .net-commit { fill: hsl(var(--cz-primary) / .1); stroke: hsl(var(--cz-primary)); stroke-width: 2; opacity: 0; }
 .cz .net-dot { fill: hsl(var(--cz-fg)); transform: translateX(214px); }
+.cz .cta-net-v .net-dot { transform: translateY(196px); }
 .cz .net-name { font: 600 11px var(--cz-font-sans); fill: hsl(var(--cz-fg)); text-anchor: middle; }
 .cz .net-mono { font: 500 9px var(--cz-font-mono); fill: hsl(var(--cz-faint)); text-anchor: middle; }
-.cz .net-bound-label { font-size: 10px; text-anchor: start; }
+.cz .net-bound-label { font-size: 10px; }
 /* The start state is set by script only, so without JS or with reduced motion the diagram shows finished.
    The dot is drawn under the boxes: it enters Cloudzilla, waits while the border loads, then sinks into PostgreSQL. */
 .cz .cta-net[data-anim] .net-bound, .cz .cta-net[data-anim] .net-bound-label { opacity: 0; }
 .cz .cta-net[data-anim] .net-dot { transform: none; }
 .cz .cta-net[data-anim="play"] .net-bound, .cz .cta-net[data-anim="play"] .net-bound-label { animation: cz-fade .6s var(--cz-ease) forwards; }
 .cz .cta-net[data-anim="play"] .net-dot { animation: cz-travel 3.9s linear .6s forwards; }
+.cz .cta-net-v[data-anim="play"] .net-dot { animation-name: cz-travel-v; }
 .cz .cta-net[data-anim="play"] .net-load { animation: cz-load 1.6s linear 1.7s forwards; }
 .cz .cta-net[data-anim="play"] .net-commit { animation: cz-commit 1.8s ease 4.4s forwards; }
 @keyframes cz-fade { to { opacity: 1; } }
@@ -338,6 +342,12 @@
   28.2%, 69.2% { transform: translateX(54px); }
   69.21% { transform: translateX(132px); animation-timing-function: cubic-bezier(.4, 0, .6, 1); }
   100% { transform: translateX(214px); }
+}
+@keyframes cz-travel-v {
+  0% { transform: none; animation-timing-function: cubic-bezier(.4, 0, .6, 1); }
+  28.2%, 69.2% { transform: translateY(66px); }
+  69.21% { transform: translateY(122px); animation-timing-function: cubic-bezier(.4, 0, .6, 1); }
+  100% { transform: translateY(196px); }
 }
 @keyframes cz-load {
   0% { opacity: 1; stroke-dashoffset: 0; }
@@ -460,8 +470,10 @@ html.sheet-lock { overflow: hidden; }
   .cz .cl-entry { grid-template-columns: 1fr; }
   .cz .cl-meta { border-right: 0; padding-bottom: 0; }
 }
-@media (max-width: 1000px) {
-  .cz .cta-panel { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
+@media (min-width: 701px) and (max-width: 1000px) {
+  .cz .cta-panel { grid-template-columns: minmax(0, 1fr) auto; }
+  .cz .cta-net-h { display: none; }
+  .cz .cta-net-v { display: block; width: 180px; margin-right: clamp(0px, 3vw, 32px); }
 }
 @media (max-width: 700px) {
   .cz .cta-panel { grid-template-columns: 1fr; }
@@ -481,7 +493,7 @@ html.sheet-lock { overflow: hidden; }
   .cz .product, .cz .products > li:nth-child(n) .product { padding: 24px var(--cz-pad); }
   .cz .cta-band { padding: 12px; }
   .cz .cta-panel { padding: 32px 20px; border-radius: 14px; }
-  .cz .cta-actions .btn { flex: 1 1 auto; }
+  .cz .cta-actions .btn { flex: 1 1 auto; padding: 0 12px; font-size: 15px; }
   .cz .flow-media { padding: 14px 16px 18px; }
   .cz .footer-top { grid-template-columns: 1fr 1fr; }
   .cz .hero-cta { align-self: stretch; }

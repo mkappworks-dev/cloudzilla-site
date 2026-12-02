@@ -331,15 +331,17 @@ function wireMenu() {
 
 // The closing diagram plays each time it comes into view, and resets only once fully off screen
 // so it never jumps back while partly visible.
+// There is one diagram per layout; the hidden one never intersects, so it waits in its start state until shown.
 function wireCtaDiagram() {
-  const diagram = document.querySelector<SVGElement>('.cta-net');
-  if (!diagram || !('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  diagram.dataset.anim = 'ready';
-  new IntersectionObserver((entries) => {
-    const ratio = entries[entries.length - 1].intersectionRatio;
-    if (ratio >= 0.6 && diagram.dataset.anim !== 'play') diagram.dataset.anim = 'play';
-    else if (ratio === 0) diagram.dataset.anim = 'ready';
-  }, { threshold: [0, 0.6] }).observe(diagram);
+  if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  document.querySelectorAll<SVGElement>('.cta-net').forEach((diagram) => {
+    diagram.dataset.anim = 'ready';
+    new IntersectionObserver((entries) => {
+      const ratio = entries[entries.length - 1].intersectionRatio;
+      if (ratio >= 0.6 && diagram.dataset.anim !== 'play') diagram.dataset.anim = 'play';
+      else if (ratio === 0) diagram.dataset.anim = 'ready';
+    }, { threshold: [0, 0.6] }).observe(diagram);
+  });
 }
 
 type Step = readonly [el: HTMLElement, at: number];

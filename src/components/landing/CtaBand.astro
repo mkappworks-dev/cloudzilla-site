@@ -8,10 +8,10 @@ import { LINKS } from '../../consts';
       <p>Click through every screen in the demo, or follow the self-host guide when you're ready to install.</p>
       <div class="cta-actions">
         <a class="btn btn-primary btn-lg" href="/demo">Explore the demo</a>
-        <a class="btn btn-secondary btn-lg" href={`${LINKS.docs}#install`}>Read the self-host guide</a>
+        <a class="btn btn-secondary btn-lg" href={`${LINKS.docs}#install`}>Self-host guide</a>
       </div>
     </div>
-    <svg class="cta-net" viewBox="0 20 368 140" role="img" aria-label="Your team pushes to Cloudzilla, which stores everything in PostgreSQL, both inside your own network">
+    <svg class="cta-net cta-net-h" viewBox="0 20 368 140" role="img" aria-label="Your team pushes to Cloudzilla, which stores everything in PostgreSQL, both inside your own network">
       <rect class="net-bound" x="112" y="28" width="252" height="122" rx="12" />
       <text class="net-mono net-bound-label" x="128" y="46">your network</text>
       <path class="net-wire" d="M84 98H128M224 98H256" />
@@ -30,6 +30,26 @@ import { LINKS } from '../../consts';
       <g class="net-icon" transform="translate(294 72) scale(.6667)"><ellipse cx="12" cy="5.5" rx="8" ry="3" /><path d="M4 5.5v13c0 1.7 3.6 3 8 3s8-1.3 8-3v-13M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3" /></g>
       <text class="net-name" x="302" y="106">PostgreSQL</text>
       <text class="net-mono" x="302" y="121">your data</text>
+    </svg>
+    <svg class="cta-net cta-net-v" viewBox="0 0 200 346" role="img" aria-label="Your team pushes to Cloudzilla, which stores everything in PostgreSQL, both inside your own network">
+      <rect class="net-bound" x="16" y="100" width="168" height="244" rx="12" />
+      <text class="net-mono net-bound-label" x="100" y="331">your network</text>
+      <path class="net-wire" d="M100 72V132M100 204V236" />
+      <circle class="net-dot" cx="100" cy="74" r="4" />
+      <rect class="net-box" x="50" y="0" width="100" height="72" rx="8" />
+      <g class="net-icon" transform="translate(92 10) scale(.6667)"><circle cx="9" cy="8" r="3.5" /><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 4.5a3.5 3.5 0 0 1 0 7M18 14c2 .8 3.5 2.9 3.5 6" /></g>
+      <text class="net-name" x="100" y="44">Your team</text>
+      <text class="net-mono" x="100" y="59">git push</text>
+      <rect class="net-box" x="50" y="132" width="100" height="72" rx="8" />
+      <path class="net-load" pathLength="1" d="M58 132H142A8 8 0 0 1 150 140V196A8 8 0 0 1 142 204H58A8 8 0 0 1 50 196V140A8 8 0 0 1 58 132Z" />
+      <g class="net-icon" transform="translate(92 142) scale(.6667)"><rect x="3" y="4" width="18" height="7" rx="2" /><rect x="3" y="13" width="18" height="7" rx="2" /><path d="M7 7.5h.01M7 16.5h.01" /></g>
+      <text class="net-name" x="100" y="176">cloudzilla</text>
+      <text class="net-mono" x="100" y="191">:8080  :2222</text>
+      <rect class="net-box" x="50" y="236" width="100" height="72" rx="8" />
+      <rect class="net-commit" x="50" y="236" width="100" height="72" rx="8" />
+      <g class="net-icon" transform="translate(92 246) scale(.6667)"><ellipse cx="12" cy="5.5" rx="8" ry="3" /><path d="M4 5.5v13c0 1.7 3.6 3 8 3s8-1.3 8-3v-13M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3" /></g>
+      <text class="net-name" x="100" y="280">PostgreSQL</text>
+      <text class="net-mono" x="100" y="295">your data</text>
     </svg>
   </div>
 </section>

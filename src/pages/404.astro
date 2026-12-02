@@ -9,15 +9,13 @@ import '../styles/status.css';
   <div class="status-page">
     <Nav />
     <main id="main" class="status-main">
-      <div class="grid-fade" aria-hidden="true"></div>
       <div class="status-inner">
-        <span class="status-badge"><span class="sb-dot"></span> Error · 404</span>
-        <p class="status-code"><span class="glow">4</span>0<span class="glow">4</span></p>
+        <span class="status-badge">HTTP 404</span>
         <h1 class="status-h1">No such ref.</h1>
         <p class="status-sub">This path doesn't resolve to anything on the server. The page may have moved, or the link was never valid.</p>
 
         <div class="status-term" aria-hidden="true">
-          <div class="st-bar"><i></i><i></i><i></i><span class="st-name">cloudzilla</span></div>
+          <div class="st-bar"><span class="st-name">cloudzilla</span></div>
           <div class="st-body">
             <div class="ln"><span class="p">$</span> git show <span class="white">HEAD:requested/page</span></div>
             <div class="ln"><span class="err">fatal:</span> <span class="dim">path 'requested/page' does not exist in 'HEAD'</span></div>

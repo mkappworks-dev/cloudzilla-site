@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+<meta name="robots" content="noindex" />
+<script>if (window.self !== window.top) { var t = null; try { t = localStorage.getItem('cz-site-theme'); } catch (e) {} if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; document.documentElement.className = t; } else { try { var s = localStorage.getItem('cz-theme'); if (s === 'light' || (!s && matchMedia('(prefers-color-scheme: light)').matches)) { document.documentElement.classList.remove('dark'); document.documentElement.classList.add('light'); } } catch (e) {} }</script>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Edit Home — Wiki — cloudzilla</title>
+<link rel="stylesheet" href="assets/tailwind.css" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Geist:wght@400;500;600&display=swap" rel="stylesheet" />
+</head>
+<body class="min-h-screen flex flex-col antialiased font-sans">
+<div id="cz-demo-bar" style="position:relative;z-index:100;display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;padding:7px 16px;font:500 12px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;background:#16171a;color:#fafaf9">
+<span>Static demo of the Cloudzilla UI. Sample data, nothing is saved.</span>
+<a href="/demo" style="color:inherit;text-decoration:underline">All screens</a>
+<a href="/" style="color:inherit;text-decoration:underline">cloudzilla.dev</a></div>
+<a href="#main-content" class="skip-link">Skip to main content</a>
+
+<div id="cz-header" data-repo-tab="wiki"></div>
+<script src="shell.js"></script>
+
+<main id="main-content" tabindex="-1" class="max-w-[1400px] mx-auto px-6 pt-6 pb-20 flex-1 w-full">
+<div class="space-y-6">
+
+  <section class="mb-6" aria-labelledby="wiki-title">
+    <p class="font-mono text-[11px] text-muted-foreground uppercase tracking-wider mb-2">
+      <a href="repo.html" class="hover:underline">cloudzilla</a>
+      <span aria-hidden="true">·</span>
+      <a href="wiki.html" class="hover:underline">Wiki</a>
+      <span aria-hidden="true">·</span>
+      <a href="wiki.html" class="hover:underline">Home</a>
+      <span aria-hidden="true">·</span>
+      Edit
+    </p>
+    <h1 id="wiki-title" class="text-2xl font-semibold tracking-tight">Edit: Home</h1>
+  </section>
+
+  <div class="grid grid-cols-1 lg:grid-cols-[220px_1fr] gap-8">
+    <aside aria-label="Wiki pages" class="order-last lg:order-first">
+      <p class="font-mono text-[11px] text-muted-foreground uppercase tracking-wider mb-2">Pages</p>
+      <ul id="wiki-page-list" class="space-y-0.5 text-[13px]">
+        <li><a href="wiki.html" class="block px-2 py-1.5 rounded-md font-medium bg-muted text-foreground" aria-current="page">Home</a></li>
+        <li><a href="wiki_architecture.html" class="block px-2 py-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/50">Architecture</a></li>
+        <li><a href="wiki_contributing.html" class="block px-2 py-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/50">Contributing</a></li>
+        <li><a href="wiki_code_of_conduct.html" class="block px-2 py-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/50">Code-of-Conduct</a></li>
+        <li><a href="wiki_setup_on_mac.html" class="block px-2 py-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/50">Setup-on-mac</a></li>
+        <li><a href="wiki_release_process.html" class="block px-2 py-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/50">Release-process</a></li>
+      </ul>
+      <a href="wiki_new.html" class="inline-block mt-3 text-[12px] text-muted-foreground hover:text-foreground px-2 py-1.5">+ New page</a>
+    </aside>
+
+    <article class="border border-border rounded-md bg-card p-6">
+      <form class="space-y-5" id="wiki-form">
+        <div>
+          <label for="wiki-page-title" class="block text-sm font-medium mb-1.5">Page title</label>
+          <input id="wiki-page-title" type="text" value="Home" class="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs transition-colors placeholder:text-muted-foreground" />
+          <p class="mt-1 text-[12px] text-muted-foreground">Letters, numbers, hyphens and underscores only. Changing this renames the page.</p>
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="wiki-content" class="block text-sm font-medium">Content (Markdown)</label>
+          <div class="border border-border rounded-md overflow-hidden">
+            <div data-markdown-editor data-rows="18" data-placeholder="Write your page in Markdown…"><textarea># Welcome to the Cloudzilla wiki
+
+This wiki holds project-wide documentation that doesn't fit in the README — design notes, runbooks, contributor onboarding, and the longer-form architecture decisions.
+
+## Pick a topic
+
+The sidebar on the left lists every wiki page.
+
+## Editing pages
+
+Anyone with write access can edit pages. Each save writes a commit to the wiki's bare repo.
+</textarea></div>
+          </div>
+        </div>
+
+        <div>
+          <label for="wiki-message" class="block text-sm font-medium mb-1.5">Commit message <span class="text-muted-foreground font-normal">(optional)</span></label>
+          <input id="wiki-message" type="text" name="message" placeholder="Update Home" class="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs transition-colors placeholder:text-muted-foreground" />
+        </div>
+
+        <div id="wiki-error" role="alert" class="hidden text-sm text-destructive bg-destructive/10 border border-destructive/40 rounded-md px-3 py-2"></div>
+
+        <div class="flex items-center gap-3 pt-1">
+          <button type="submit" class="inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors bg-primary text-primary-foreground hover:bg-primary/90 h-9 px-4 text-sm">Save page</button>
+          <a href="wiki.html" class="inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors hover:bg-accent hover:text-accent-foreground h-9 px-4 text-sm">Cancel</a>
+        </div>
+      </form>
+    </article>
+  </div>
+
+</div>
+</main>
+<div id="cz-footer"></div>
+<script src="markdown-editor.js"></script>
+<script>
+document.getElementById('wiki-form').addEventListener('submit', function (e) {
+  e.preventDefault();
+  location.href = 'wiki.html';
+});
+</script>
+<script>
+(function () {
+  if (window.self === window.top) return;
+  var root = document.documentElement, KEY = 'cz-site-theme';
+  function theme() {
+    var t = null;
+    try { t = localStorage.getItem(KEY); } catch (e) {}
+    if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    root.classList.toggle('dark', t === 'dark');
+    root.classList.toggle('light', t === 'light');
+  }
+  theme();
+  addEventListener('storage', function (e) { if (e.key === KEY) theme(); });
+  addEventListener('message', function (e) { if (e.origin === location.origin && e.data === 'cz-theme') theme(); });
+  var bar = document.getElementById('cz-demo-bar');
+  if (bar) bar.remove();
+  var q = new URLSearchParams(location.search), frag = q.get('frag');
+  if (!frag) return;
+  function card(el) {
+    while (el && el !== document.body && !(el.classList.contains('border') && /rounded/.test(el.className))) el = el.parentElement;
+    return el === document.body ? null : el;
+  }
+  function resolve(spec, scope) {
+    scope = scope || document.querySelector('main') || document.body;
+    if (spec.indexOf('text:') === 0) {
+      var want = spec.slice(5), w = document.createTreeWalker(scope, NodeFilter.SHOW_TEXT), n;
+      while ((n = w.nextNode())) if (n.textContent.trim() === want) return card(n.parentElement);
+      return null;
+    }
+    if (spec.indexOf('card:') === 0) return card(scope.querySelector(spec.slice(5)));
+    return scope.querySelector(spec);
+  }
+  // '&click' puts a mock into one of its states first; '&hide' drops elements (comma-separated selectors).
+  if (q.get('click')) { var c = document.querySelector(q.get('click')); if (c) c.click(); }
+  (q.get('hide') || '').split(',').filter(Boolean).forEach(function (sel) {
+    try { document.querySelectorAll(sel).forEach(function (n) { n.remove(); }); } catch (e) { /* a bad selector hides nothing */ }
+  });
+  var el = resolve(frag);
+  if (!el) return;
+  // A narrower-than-frame component (the sign-in card) sits centered, as it does on its own page.
+  el.style.margin = '0 auto';
+  document.body.replaceChildren(el);
+  document.body.className = 'antialiased font-sans text-foreground';
+  document.body.style.cssText = 'margin:0;padding:1px;background:transparent';
+  root.style.background = 'transparent';
+  document.body.inert = true;
+  // '&wrap' lets long code lines wrap instead of running out of a narrow frame.
+  if (new URLSearchParams(location.search).has('wrap')) {
+    var css = document.createElement('style');
+    css.textContent = 'td:not(:has(div, p, button, table)), pre, code { white-space: pre-wrap !important; overflow-wrap: anywhere; }';
+    document.head.appendChild(css);
+  }
+  function post() {
+    // The rect is already in zoomed pixels; scrollHeight would never report less than the frame's current height.
+    parent.postMessage({ czFrame: true, h: Math.ceil(document.body.getBoundingClientRect().height) }, location.origin);
+  }
+  var pending = 0;
+  function refit() { clearTimeout(pending); pending = setTimeout(fit, 50); }
+  // '&until' ends the fragment at the bottom edge of an element inside it, so a long page stops on a card boundary.
+  function trim(z) {
+    if (!q.get('until')) return;
+    el.style.height = '';
+    var t = resolve(q.get('until'), el);
+    if (!t) return;
+    // The target can grow after layout settles (web fonts, script-drawn graphs) without any DOM mutation.
+    if (!t.czWatched) { t.czWatched = true; new ResizeObserver(refit).observe(t); }
+    // Rects come back in zoomed pixels; the height is set in CSS pixels.
+    el.style.height = Math.ceil((t.getBoundingClientRect().bottom - el.getBoundingClientRect().top) / z + 2) + 'px';
+    el.style.overflow = 'hidden';
+  }
+  // A component wider than the frame (a fixed-width job graph, say) is scaled down to fit rather than clipped.
+  function fit() {
+    // Measure unzoomed: trim() sets a CSS height, and rects taken under zoom would come back scaled.
+    document.body.style.zoom = '';
+    trim(1);
+    var extra = 0, cut = el.getBoundingClientRect().bottom;
+    el.querySelectorAll('*').forEach(function (n) {
+      // Content below the '&until' cut is hidden, so its wide log lines mustn't shrink what is shown.
+      if (n.getBoundingClientRect().top >= cut) return;
+      var d = n.scrollWidth - n.clientWidth;
+      if (d > extra && /auto|scroll/.test(getComputedStyle(n).overflowX)) extra = d;
+    });
+    var w = el.clientWidth;
+    if (extra > 4) {
+      var z = Math.max(0.5, w / (w + extra));
+      document.body.style.zoom = String(z);
+      trim(z);
+    }
+    post();
+  }
+  addEventListener('resize', fit);
+  // Some components (the CI job graph) are drawn by script after load; refit when they change.
+  new MutationObserver(refit).observe(el, { childList: true, subtree: true });
+  if (document.fonts) document.fonts.ready.then(refit);
+  fit();
+  new ResizeObserver(post).observe(document.body);
+  post();
+  // The parent's listener is a deferred module and may miss the first report.
+  addEventListener('load', post);
+  setTimeout(post, 600);
+})();
+</script>
+</body>
+</html>

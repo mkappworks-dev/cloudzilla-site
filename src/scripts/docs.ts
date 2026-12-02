@@ -6,6 +6,7 @@
    by interactions.ts (loaded for every page via LandingLayout).
    ============================================================ */
 import { LINKS } from '../consts';
+import { bottomSheet } from './sheet';
 
 interface CmdkItem {
   title: string;
@@ -58,12 +59,7 @@ function wireSpy() {
   sections.forEach((s) => io.observe(s));
 }
 
-/* ---------- expandable section nav ----------
-   A section link that contains sub-headings (h3) gets a chevron and a
-   nested list of those sub-sections. Clicking the link expands it (and
-   navigates to the section); clicking just the chevron toggles without
-   navigating. The sub-nav is derived from the live article, so it stays
-   in sync with the content automatically. */
+// A section with sub-headings (h3) gets a nested list of them, shown while the section is the one being read.
 function wireSubnav() {
   document.querySelectorAll<HTMLAnchorElement>(".docs-nav .dn-link[href^='#']").forEach((link) => {
     const id = (link.getAttribute('href') ?? '').slice(1);
@@ -73,13 +69,6 @@ function wireSubnav() {
     if (!subs.length) return;
 
     link.classList.add('has-sub');
-    const chev = document.createElement('span');
-    chev.className = 'dn-chev';
-    chev.setAttribute('aria-hidden', 'true');
-    chev.innerHTML =
-      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
-    link.appendChild(chev);
-
     const list = document.createElement('div');
     list.className = 'dn-sub';
     subs.forEach((h3) => {
@@ -91,48 +80,22 @@ function wireSubnav() {
       list.appendChild(a);
     });
     link.after(list);
-
-    link.addEventListener('click', (e) => {
-      if (chev.contains(e.target as Node)) {
-        e.preventDefault();              // chevron: toggle only, no navigation
-        link.classList.toggle('open');
-      } else {
-        link.classList.add('open');      // link body: navigate and expand
-      }
-    });
   });
 
-  // open the section that matches the current hash (deep link to a sub-section)
   const hash = decodeURIComponent(location.hash.slice(1));
-  if (hash) {
-    const target = document.getElementById(hash);
-    const sec = target?.closest<HTMLElement>('.docs-section');
-    if (sec) {
-      document
-        .querySelector<HTMLElement>(`.docs-nav .dn-link.has-sub[href='#${CSS.escape(sec.id)}']`)
-        ?.classList.add('open');
-      if (target && target.tagName === 'H3') {
-        document
-          .querySelector<HTMLElement>(`.dn-sublink[href='#${CSS.escape(hash)}']`)
-          ?.classList.add('active');
-      }
-    }
+  if (hash && document.getElementById(hash)?.tagName === 'H3') {
+    document.querySelector<HTMLElement>(`.dn-sublink[href='#${CSS.escape(hash)}']`)?.classList.add('active');
   }
 }
 
-/* ---------- mobile section-nav toggle ---------- */
+// Below 860px the section menu opens from the sticky bar as a bottom sheet.
 function wireMobileNav() {
-  const nav = document.querySelector<HTMLElement>('.docs-nav');
   const bar = document.querySelector<HTMLElement>('.docs-mobile-bar');
-  const inner = nav?.querySelector<HTMLElement>('.docs-nav-inner');
-  if (!nav || !bar || !inner) return;
-  bar.addEventListener('click', () => nav.classList.toggle('open'));
-  // Close the mobile drawer after picking a destination, but NOT when
-  // expanding a parent section (the user is drilling in, keep it open).
+  const inner = document.querySelector<HTMLElement>('.docs-nav-inner');
+  if (!bar || !inner) return;
+  const sheet = bottomSheet(inner, '(max-width: 860px)', 'Contents', [bar]);
   inner.addEventListener('click', (e) => {
-    const link = (e.target as HTMLElement).closest<HTMLElement>('.dn-link, .dn-sublink');
-    if (!link || link.classList.contains('has-sub')) return;
-    if (window.matchMedia('(max-width: 860px)').matches) nav.classList.remove('open');
+    if ((e.target as HTMLElement).closest('.dn-link, .dn-sublink') && sheet.active) sheet.close();
   });
 }
 
@@ -302,7 +265,34 @@ function wireCmdk() {
   });
 }
 
+// Inline code (commands, variables, paths) copies on click; a code span inside a link stays a link.
+function wireInlineCopy() {
+  const codes = document.querySelectorAll<HTMLElement>('.docs-article code.ic');
+  codes.forEach((code) => {
+    if (code.closest('a')) return;
+    code.classList.add('copyable');
+    code.tabIndex = 0;
+    code.setAttribute('role', 'button');
+    code.setAttribute('aria-label', `Copy ${code.textContent ?? ''}`);
+    const copy = async () => {
+      let ok = false;
+      try {
+        await navigator.clipboard.writeText((code.textContent ?? '').trim());
+        ok = true;
+      } catch { /* clipboard denied or unavailable */ }
+      code.dataset.copied = ok ? 'Copied' : 'Copy failed';
+      clearTimeout(Number(code.dataset.copyTimer));
+      code.dataset.copyTimer = String(setTimeout(() => delete code.dataset.copied, 1200));
+    };
+    code.addEventListener('click', copy);
+    code.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); copy(); }
+    });
+  });
+}
+
 function init() {
+  wireInlineCopy();
   wireSubnav();
   wireSpy();
   wireMobileNav();

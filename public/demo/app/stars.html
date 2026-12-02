@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+<meta name="robots" content="noindex" />
+<script>if (window.self !== window.top) { var t = null; try { t = localStorage.getItem('cz-site-theme'); } catch (e) {} if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; document.documentElement.className = t; } else { try { var s = localStorage.getItem('cz-theme'); if (s === 'light' || (!s && matchMedia('(prefers-color-scheme: light)').matches)) { document.documentElement.classList.remove('dark'); document.documentElement.classList.add('light'); } } catch (e) {} }</script>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Starred repositories — Cloudzilla</title>
+<link rel="stylesheet" href="assets/tailwind.css" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Geist:wght@400;500;600&display=swap" rel="stylesheet" />
+</head>
+<body class="min-h-screen flex flex-col antialiased font-sans">
+<div id="cz-demo-bar" style="position:relative;z-index:100;display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;padding:7px 16px;font:500 12px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;background:#16171a;color:#fafaf9">
+<span>Static demo of the Cloudzilla UI. Sample data, nothing is saved.</span>
+<a href="/demo" style="color:inherit;text-decoration:underline">All screens</a>
+<a href="/" style="color:inherit;text-decoration:underline">cloudzilla.dev</a></div>
+
+<a href="#main-content" class="skip-link">Skip to main content</a>
+
+<div id="cz-header" data-account-tab="stars"></div>
+<script src="shell.js"></script>
+
+<main id="main-content" tabindex="-1" class="max-w-[1400px] mx-auto px-6 pt-6 pb-20 flex-1 w-full">
+  <div class="space-y-5">
+    <h1 class="text-2xl font-semibold tracking-tight">Starred repositories</h1>
+
+    <div class="flex flex-wrap gap-2" id="langs"></div>
+
+    <ol class="rounded-md border border-border bg-card divide-y divide-border overflow-hidden" id="rows"></ol>
+  </div>
+</main>
+
+<div id="cz-footer"></div>
+
+<script>
+(function () {
+  var STARS = [
+    { o: 'openforge', n: 'runner', d: 'Sandboxed CI runner written in Go', lang: 'Go', when: '5 days ago' },
+    { o: 'acme-corp', n: 'api', priv: true, d: 'Public API for the Acme platform', lang: 'Go', when: '2 days ago' },
+    { o: 'stitch-labs', n: 'loom', d: 'Tiny HTMX component toolkit', lang: 'TypeScript', when: '2 weeks ago' },
+    { o: 'benchlabs', n: 'bench-kit', d: 'Micro-benchmark harness for Go services', lang: 'Go', when: '3 weeks ago' },
+    { o: 'kiyo', n: 'tracer', d: 'Distributed tracing sidecar', lang: 'Rust', when: '1 month ago' },
+    { o: 'daisy', n: 'dotfiles', d: '', lang: 'Lua', when: '2 months ago' }
+  ];
+  var ON = 'inline-flex items-center rounded-full px-3 py-1 text-xs font-medium bg-primary text-primary-foreground';
+  var OFF = 'inline-flex items-center rounded-full px-3 py-1 text-xs font-medium bg-secondary text-secondary-foreground hover:bg-secondary/80';
+  var lang = '';
+  function render() {
+    var langs = STARS.map(function (s) { return s.lang; }).filter(function (l, i, a) { return l && a.indexOf(l) === i; }).sort();
+    document.getElementById('langs').innerHTML = ['All'].concat(langs).map(function (l) {
+      var v = l === 'All' ? '' : l;
+      return '<a href="#" data-lang="' + v + '" class="' + (v === lang ? ON : OFF) + '">' + l + '</a>';
+    }).join('');
+    document.getElementById('rows').innerHTML = STARS.filter(function (s) { return !lang || s.lang === lang; }).map(function (s) {
+      return '<li><a href="repo.html" class="block px-4 py-3 hover:bg-muted/50"><div class="text-[13px] font-medium"><span class="text-muted-foreground">' + s.o + '/</span><span class="hover:underline">' + s.n + '</span>' +
+        (s.priv ? '<span class="ml-1.5 text-[11px] text-muted-foreground">Private</span>' : '') + '</div>' +
+        (s.d ? '<div class="mt-1 text-[12px] text-muted-foreground">' + s.d + '</div>' : '') +
+        '<div class="mt-1.5 flex items-center gap-3 text-[12px] text-muted-foreground"><span>' + s.lang + '</span><time class="font-mono text-xs text-muted-foreground/70">Updated ' + s.when + '</time></div></a></li>';
+    }).join('');
+  }
+  document.getElementById('langs').addEventListener('click', function (e) {
+    var a = e.target.closest('a'); if (!a) return; e.preventDefault(); lang = a.dataset.lang; render();
+  });
+  render();
+})();
+</script>
+
+<script>
+(function () {
+  if (window.self === window.top) return;
+  var root = document.documentElement, KEY = 'cz-site-theme';
+  function theme() {
+    var t = null;
+    try { t = localStorage.getItem(KEY); } catch (e) {}
+    if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    root.classList.toggle('dark', t === 'dark');
+    root.classList.toggle('light', t === 'light');
+  }
+  theme();
+  addEventListener('storage', function (e) { if (e.key === KEY) theme(); });
+  addEventListener('message', function (e) { if (e.origin === location.origin && e.data === 'cz-theme') theme(); });
+  var bar = document.getElementById('cz-demo-bar');
+  if (bar) bar.remove();
+  var q = new URLSearchParams(location.search), frag = q.get('frag');
+  if (!frag) return;
+  function card(el) {
+    while (el && el !== document.body && !(el.classList.contains('border') && /rounded/.test(el.className))) el = el.parentElement;
+    return el === document.body ? null : el;
+  }
+  function resolve(spec, scope) {
+    scope = scope || document.querySelector('main') || document.body;
+    if (spec.indexOf('text:') === 0) {
+      var want = spec.slice(5), w = document.createTreeWalker(scope, NodeFilter.SHOW_TEXT), n;
+      while ((n = w.nextNode())) if (n.textContent.trim() === want) return card(n.parentElement);
+      return null;
+    }
+    if (spec.indexOf('card:') === 0) return card(scope.querySelector(spec.slice(5)));
+    return scope.querySelector(spec);
+  }
+  // '&click' puts a mock into one of its states first; '&hide' drops elements (comma-separated selectors).
+  if (q.get('click')) { var c = document.querySelector(q.get('click')); if (c) c.click(); }
+  (q.get('hide') || '').split(',').filter(Boolean).forEach(function (sel) {
+    try { document.querySelectorAll(sel).forEach(function (n) { n.remove(); }); } catch (e) { /* a bad selector hides nothing */ }
+  });
+  var el = resolve(frag);
+  if (!el) return;
+  // A narrower-than-frame component (the sign-in card) sits centered, as it does on its own page.
+  el.style.margin = '0 auto';
+  document.body.replaceChildren(el);
+  document.body.className = 'antialiased font-sans text-foreground';
+  document.body.style.cssText = 'margin:0;padding:1px;background:transparent';
+  root.style.background = 'transparent';
+  document.body.inert = true;
+  // '&wrap' lets long code lines wrap instead of running out of a narrow frame.
+  if (new URLSearchParams(location.search).has('wrap')) {
+    var css = document.createElement('style');
+    css.textContent = 'td:not(:has(div, p, button, table)), pre, code { white-space: pre-wrap !important; overflow-wrap: anywhere; }';
+    document.head.appendChild(css);
+  }
+  function post() {
+    // The rect is already in zoomed pixels; scrollHeight would never report less than the frame's current height.
+    parent.postMessage({ czFrame: true, h: Math.ceil(document.body.getBoundingClientRect().height) }, location.origin);
+  }
+  var pending = 0;
+  function refit() { clearTimeout(pending); pending = setTimeout(fit, 50); }
+  // '&until' ends the fragment at the bottom edge of an element inside it, so a long page stops on a card boundary.
+  function trim(z) {
+    if (!q.get('until')) return;
+    el.style.height = '';
+    var t = resolve(q.get('until'), el);
+    if (!t) return;
+    // The target can grow after layout settles (web fonts, script-drawn graphs) without any DOM mutation.
+    if (!t.czWatched) { t.czWatched = true; new ResizeObserver(refit).observe(t); }
+    // Rects come back in zoomed pixels; the height is set in CSS pixels.
+    el.style.height = Math.ceil((t.getBoundingClientRect().bottom - el.getBoundingClientRect().top) / z + 2) + 'px';
+    el.style.overflow = 'hidden';
+  }
+  // A component wider than the frame (a fixed-width job graph, say) is scaled down to fit rather than clipped.
+  function fit() {
+    // Measure unzoomed: trim() sets a CSS height, and rects taken under zoom would come back scaled.
+    document.body.style.zoom = '';
+    trim(1);
+    var extra = 0, cut = el.getBoundingClientRect().bottom;
+    el.querySelectorAll('*').forEach(function (n) {
+      // Content below the '&until' cut is hidden, so its wide log lines mustn't shrink what is shown.
+      if (n.getBoundingClientRect().top >= cut) return;
+      var d = n.scrollWidth - n.clientWidth;
+      if (d > extra && /auto|scroll/.test(getComputedStyle(n).overflowX)) extra = d;
+    });
+    var w = el.clientWidth;
+    if (extra > 4) {
+      var z = Math.max(0.5, w / (w + extra));
+      document.body.style.zoom = String(z);
+      trim(z);
+    }
+    post();
+  }
+  addEventListener('resize', fit);
+  // Some components (the CI job graph) are drawn by script after load; refit when they change.
+  new MutationObserver(refit).observe(el, { childList: true, subtree: true });
+  if (document.fonts) document.fonts.ready.then(refit);
+  fit();
+  new ResizeObserver(post).observe(document.body);
+  post();
+  // The parent's listener is a deferred module and may miss the first report.
+  addEventListener('load', post);
+  setTimeout(post, 600);
+})();
+</script>
+</body>
+</html>

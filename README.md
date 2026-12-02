@@ -6,7 +6,8 @@ Built with [Astro](https://astro.build) 7 and [Tailwind CSS](https://tailwindcss
 
 ## What's here
 
-- **Landing page** (`/`) — hero, feature grid, architecture diagram, quickstart, screenshot carousel, roadmap, and CTA.
+- **Landing page** (`/`) — a live demo window, three highlight rows, operations, feature index, demo teaser, and install. Light and dark themes.
+- **Demo** (`/demo`) — an index of the app's static UI mockups, served from `public/demo/app/`.
 - **Docs** (`/docs`) — a standalone single-page self-host guide (install, configuration, Git access, backups, upgrading).
 - **Changelog** (`/changelog`) — rendered from [`src/changelog.md`](src/changelog.md).
 - **Status pages** — `403`, `404`, `500`, `loading`, and `maintenance` variants intended to be served by the app.
@@ -30,6 +31,7 @@ bun run dev      # start the dev server at http://localhost:4321
 | `bun run dev`     | Start the local dev server with hot reload. |
 | `bun run build`   | Build the static site to `./dist`.          |
 | `bun run preview` | Preview the production build locally.       |
+| `bun run sync-demo` | Copy the app's mockups into `/demo` (see below). |
 
 ## Project structure
 
@@ -40,12 +42,26 @@ src/
 ├── components/   # Landing and docs UI components
 ├── scripts/      # Client-side islands (interactions, carousel, docs search)
 ├── styles/       # Global tokens + landing/docs/status CSS
-├── consts.ts     # Site metadata, links, stack, and screenshot data
+├── consts.ts     # Site metadata, links, and changelog data
 └── changelog.md  # Source for the /changelog page
-public/           # Static assets (favicon, screenshots)
+public/           # Static assets (favicon, OG image, demo mockups)
 ```
 
 Editing site copy, links, or the version badge? Most of it lives in [`src/consts.ts`](src/consts.ts).
+
+## The demo
+
+`/demo/app/` holds the app's own static mockups (`cloudzilla-app/mockups`), compiled with the app's Tailwind build.
+Refresh it after the mockups change, with the app checked out next to this repo (or its path as the argument):
+
+```sh
+bun run sync-demo                 # reads ../cloudzilla-app
+node scripts/sync-demo.mjs ~/src/cloudzilla-app
+```
+
+It also writes `src/data/demo.json`, the screen index `/demo` renders. Screens for features merged after the latest tag
+are listed in `NEXT_RELEASE` in the script; trim it when a release ships them. The landing page embeds the same
+pages live (`DemoWindow.astro`, `LiveFrame.astro`), so there are no product screenshots to keep up to date.
 
 ## Notes
 

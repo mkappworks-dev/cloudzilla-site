@@ -4,105 +4,15 @@ import Nav from '../components/landing/Nav.astro';
 import Footer from '../components/landing/Footer.astro';
 import CodeBlock from '../components/docs/CodeBlock.astro';
 import { LINKS } from '../consts';
+import CONFIG from '../data/config.json';
+import { DOCKER_START as cbDocker, DOCKER_MIGRATE as cbMigrate, COMPOSE as cbCompose, FROM_SOURCE as cbBinary } from '../snippets';
 import '../styles/docs.css';
 
-// Code snippets: `copy` is the raw clipboard text, `html` is the
-// syntax-span markup injected via set:html. Defined here (JS strings) so
-// literal braces — e.g. the Caddyfile — never collide with Astro's `{ }`.
-const cbDocker = {
-  copy: `docker run -d --name cloudzilla \\
-  -p 8080:8080 -p 2222:2222 \\
-  -v cloudzilla_data:/data \\
-  -e CZ_DATABASE_DSN=postgres://cz:secret@db:5432/cloudzilla?sslmode=disable \\
-  -e CZ_SERVER_BASE_URL=https://git.example.com \\
-  -e CZ_AUTH_JWT_SECRET=replace-with-a-long-random-string \\
-  ghcr.io/mkappworks-dev/cloudzilla-app:v0.7.0
-
-# run migrations once — the CLI is bundled in the same image
-docker exec -it cloudzilla /app/cz-admin migrate`,
-  html: `<span class="c-prompt">$</span> docker run -d <span class="c-flag">--name</span> cloudzilla <span class="c-flag">\\</span>
-    <span class="c-flag">-p</span> 8080:8080 <span class="c-flag">-p</span> 2222:2222 <span class="c-flag">\\</span>
-    <span class="c-flag">-v</span> cloudzilla_data:/data <span class="c-flag">\\</span>
-    <span class="c-flag">-e</span> CZ_DATABASE_DSN=<span class="c-str">postgres://cz:secret@db:5432/cloudzilla?sslmode=disable</span> <span class="c-flag">\\</span>
-    <span class="c-flag">-e</span> CZ_SERVER_BASE_URL=<span class="c-str">https://git.example.com</span> <span class="c-flag">\\</span>
-    <span class="c-flag">-e</span> CZ_AUTH_JWT_SECRET=<span class="c-str">replace-with-a-long-random-string</span> <span class="c-flag">\\</span>
-    ghcr.io/mkappworks-dev/cloudzilla-app:v0.7.0
-
-<span class="c-comment"># run migrations once — the CLI is bundled in the same image</span>
-<span class="c-prompt">$</span> docker exec -it cloudzilla /app/cz-admin migrate
-<span class="c-comment"># then open http://localhost:8080 — first visit redirects to /setup</span>`,
-};
-
-const cbCompose = {
-  copy: `services:
-  cloudzilla:
-    image: ghcr.io/mkappworks-dev/cloudzilla-app:v0.7.0
-    ports: ["8080:8080", "2222:2222"]
-    volumes: ["cloudzilla_data:/data"]
-    environment:
-      CZ_DATABASE_DSN: postgres://cz:secret@db:5432/cloudzilla?sslmode=disable
-      CZ_SERVER_BASE_URL: https://git.example.com
-      CZ_AUTH_JWT_SECRET: replace-with-a-long-random-string
-      CZ_AUTH_COOKIE_SECURE: "true"
-      CZ_SECURITY_SECRET_KEY: replace-with-at-least-32-random-bytes
-    depends_on: [db]
-  db:
-    image: postgres:18-alpine
-    environment:
-      POSTGRES_USER: cz
-      POSTGRES_PASSWORD: secret
-      POSTGRES_DB: cloudzilla
-    volumes: ["czdata:/var/lib/postgresql"]
-volumes:
-  czdata:
-  cloudzilla_data:`,
-  html: `<span class="c-comment">services:</span>
-  cloudzilla:
-    image: ghcr.io/mkappworks-dev/cloudzilla-app:v0.7.0
-    ports: [<span class="c-str">"8080:8080"</span>, <span class="c-str">"2222:2222"</span>]
-    volumes: [<span class="c-str">"cloudzilla_data:/data"</span>]
-    environment:
-      CZ_DATABASE_DSN: <span class="c-str">postgres://cz:secret@db:5432/cloudzilla?sslmode=disable</span>
-      CZ_SERVER_BASE_URL: <span class="c-str">https://git.example.com</span>
-      CZ_AUTH_JWT_SECRET: <span class="c-str">replace-with-a-long-random-string</span>
-      CZ_AUTH_COOKIE_SECURE: <span class="c-str">"true"</span>
-      CZ_SECURITY_SECRET_KEY: <span class="c-str">replace-with-at-least-32-random-bytes</span>
-    depends_on: [db]
-  db:
-    image: postgres:18-alpine
-    environment:
-      POSTGRES_USER: cz
-      POSTGRES_PASSWORD: secret
-      POSTGRES_DB: cloudzilla
-    volumes: [<span class="c-str">"czdata:/var/lib/postgresql"</span>]
-volumes:
-  czdata:
-  cloudzilla_data:`,
-};
-
-const cbBinary = {
-  copy: `git clone https://github.com/mkappworks-dev/cloudzilla-app.git
-cd cloudzilla-app
-make build   # produces dist/cloudzilla (server) and dist/cz-admin (admin)
-
-export CZ_DATABASE_DSN=postgres://localhost/cloudzilla?sslmode=disable
-export CZ_AUTH_JWT_SECRET=replace-with-a-long-random-string
-./dist/cz-admin migrate   # apply migrations once
-./dist/cloudzilla               # start the server on :8080`,
-  html: `<span class="c-prompt">$</span> git clone https://github.com/mkappworks-dev/cloudzilla-app.git
-<span class="c-prompt">$</span> cd cloudzilla-app
-<span class="c-prompt">$</span> make build   <span class="c-comment"># produces dist/cloudzilla (server) and dist/cz-admin (admin)</span>
-
-<span class="c-prompt">$</span> export CZ_DATABASE_DSN=<span class="c-str">postgres://localhost/cloudzilla?sslmode=disable</span>
-<span class="c-prompt">$</span> export CZ_AUTH_JWT_SECRET=<span class="c-str">replace-with-a-long-random-string</span>
-<span class="c-prompt">$</span> ./dist/cz-admin migrate   <span class="c-comment"># apply migrations once</span>
-<span class="c-prompt">$</span> ./dist/cloudzilla               <span class="c-comment"># start the server on :8080</span>`,
-};
-
+// Snippets are JS strings so literal braces (the Caddyfile) never collide with Astro's `{ }`.
 const cbSsh = {
   copy: `git clone ssh://git@git.example.com:2222/acme/forge.git`,
   html: `<span class="c-prompt">$</span> git clone ssh://git@git.example.com:2222/acme/forge.git
-<span class="c-comment"># 2222 is the default SSH git port — see CZ_GIT_SSH_PORT</span>`,
+<span class="c-comment"># 2222 is the default SSH git port (CZ_GIT_SSH_PORT)</span>`,
 };
 
 const cbHttps = {
@@ -145,28 +55,33 @@ cz pr list`,
 <span class="c-prompt">$</span> cz pr list`,
 };
 
+// Every setting in v0.7.0's docs/configuration.md; descriptions keep its `code` spans.
+const codeSpans = (t: string) => t.split('`').map((part, i) => (i % 2 ? `<code class="ic">${part}</code>` : part)).join('');
+
 const description =
-  'Documentation for Cloudzilla — a minimal, self-hosted Git forge. Install, configure, and operate a single-binary forge backed by PostgreSQL.';
+  'Documentation for Cloudzilla, a self-hosted Git forge. Install, configure, and operate a single-binary forge backed by PostgreSQL.';
 ---
 <LandingLayout title="Docs" description={description}>
   <Nav />
 
-  <main id="main">
-    <div class="wrap">
-      <div class="docs">
-
-        <!-- left: section nav -->
-        <aside class="docs-nav" aria-label="Documentation sections">
+  <main id="main" class="sheet">
+    <section class="cl-head">
+      <h1 class="cl-title">Self-host Cloudzilla</h1>
+      <p class="cl-sub">One binary and a PostgreSQL database: no <code class="ic">git</code> to install, no message queue, no search service. This guide takes you from a fresh host to a running forge.</p>
+    </section>
+    <section class="docs">
+      <aside class="docs-nav" aria-label="Documentation sections">
+        <div class="docs-nav-sticky">
           <button class="docs-search-trigger" data-cmdk-open aria-label="Search docs">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
-            <span class="dst-label">Search docs…</span>
+            <span class="dst-label">Search</span>
             <kbd class="dst-kbd"><span>⌘</span>K</kbd>
           </button>
-          <div class="docs-mobile-bar">
+          <button type="button" class="docs-mobile-bar" aria-controls="docs-contents">
             <span class="mb-now"><span class="mb-k">Docs</span> <span data-mb-now>Introduction</span></span>
             <svg class="mb-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
-          </div>
-          <div class="docs-nav-inner">
+          </button>
+          <div class="docs-nav-inner" id="docs-contents">
             <div class="dn-group">
               <p class="dn-label">Getting started</p>
               <a class="dn-link" href="#introduction">Introduction</a>
@@ -182,6 +97,12 @@ const description =
               <a class="dn-link" href="#cz-client">Command-line client</a>
             </div>
             <div class="dn-group">
+              <p class="dn-label">Integrations</p>
+              <a class="dn-link" href="#sso">Single sign-on</a>
+              <a class="dn-link" href="#webhooks">Webhooks</a>
+              <a class="dn-link" href="#import">Import &amp; mirrors</a>
+            </div>
+            <div class="dn-group">
               <p class="dn-label">Administration</p>
               <a class="dn-link" href="#backups">Backups</a>
               <a class="dn-link" href="#upgrading">Upgrading</a>
@@ -192,266 +113,302 @@ const description =
               <a class="dn-link" href={LINKS.changelog}>Changelog</a>
             </div>
           </div>
-        </aside>
+        </div>
+      </aside>
 
-        <!-- center: article -->
-        <article class="docs-article">
-          <p class="docs-kicker">Getting started</p>
-          <h1 class="docs-h1">Self-host Cloudzilla</h1>
-          <p class="docs-lede">Cloudzilla is a single static binary backed by PostgreSQL. There is no <code class="ic">git</code> executable to install, no message queue, and no separate search service — this guide takes you from a fresh host to a running forge.</p>
+      <article class="docs-article">
+        <section class="docs-section" id="introduction">
+          <h2>Introduction</h2>
+          <p>Everything Cloudzilla needs at runtime is the binary itself and a PostgreSQL database. Git transport (smart HTTP and SSH) is implemented in pure Go via <code class="ic">go-git</code>, full-text search runs on Postgres <code class="ic">tsvector</code>, and the UI is server-rendered HTML over the wire. That means a deployment is two moving parts you already know how to operate.</p>
+          <div class="callout tip">
+            <span class="co-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1h6c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2z"/></svg></span>
+            <p><strong>In a hurry?</strong> Skip to <a class="ilink" href="#install">Installation</a>: Docker, a <code class="ic">CZ_DATABASE_DSN</code>, and one <code class="ic">migrate</code> command get you a forge on port <code class="ic">8080</code>.</p>
+          </div>
+          <h3>What you'll need</h3>
+          <ul class="dl">
+            <li>A Linux host (amd64 or arm64), or Docker on any platform.</li>
+            <li><strong>PostgreSQL 14+</strong>, managed or self-run. It's the only runtime dependency. The bundled Compose stack runs PostgreSQL 18.</li>
+            <li>Two open ports: one for HTTP (default <code class="ic">8080</code>) and one for SSH Git access (default <code class="ic">2222</code>).</li>
+          </ul>
+        </section>
+        <section class="docs-section" id="install">
+          <h2>Installation</h2>
+          <p>Pick whichever fits your stack. Each ships the same server binary plus a small bundled admin CLI (<code class="ic">cz-admin</code>) that runs database migrations. Docker is the quickest way to a running instance.</p>
 
-          <!-- Introduction -->
-          <section class="docs-section" id="introduction">
-            <h2>Introduction</h2>
-            <p>Everything Cloudzilla needs at runtime is the binary itself and a PostgreSQL database. Git transport (smart HTTP and SSH) is implemented in pure Go via <code class="ic">go-git</code>, full-text search runs on Postgres <code class="ic">tsvector</code>, and the UI is server-rendered HTML over the wire. That means a deployment is two moving parts you already know how to operate.</p>
-            <div class="callout tip">
-              <span class="co-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1h6c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2z"/></svg></span>
-              <p><strong>In a hurry?</strong> Skip to <a class="ilink" href="#install">Installation</a> — Docker, a <code class="ic">CZ_DATABASE_DSN</code>, and one <code class="ic">migrate</code> command get you a forge on port <code class="ic">8080</code>.</p>
-            </div>
-            <h3>What you'll need</h3>
-            <ul class="dl">
-              <li>A Linux host (amd64 or arm64), or Docker on any platform.</li>
-              <li><strong>PostgreSQL 14+</strong> — managed or self-run; it's the only runtime dependency. The bundled Compose stack runs PostgreSQL 18.</li>
-              <li>Two open ports: one for HTTP (default <code class="ic">8080</code>) and one for SSH Git access (default <code class="ic">2222</code>).</li>
-            </ul>
-          </section>
+          <h3>Docker</h3>
+          <p>Pull the alpha image and point it at a database. The schema isn't applied automatically: run <code class="ic">cz-admin migrate</code> once (it's bundled in the image), and the database only needs to exist and be reachable.</p>
+          <CodeBlock caption="start the container" copy={cbDocker.copy} html={cbDocker.html} />
+          <CodeBlock caption="migrate once" copy={cbMigrate.copy} html={cbMigrate.html} />
+          <p>Then open <code class="ic">http://localhost:8080</code>; the first visit redirects to <code class="ic">/setup</code>.</p>
 
-          <!-- Installation -->
-          <section class="docs-section" id="install">
-            <h2>Installation</h2>
-            <p>Pick whichever fits your stack. Each ships the same server binary plus a small bundled admin CLI (<code class="ic">cz-admin</code>) that runs database migrations — Docker is the fastest path to a running instance.</p>
+          <h3>Docker Compose</h3>
+          <p>If you want Postgres alongside it, this is the whole stack. After it's up, apply migrations once with <code class="ic">docker compose exec cloudzilla /app/cz-admin migrate</code>:</p>
+          <CodeBlock caption="docker-compose.yml" copy={cbCompose.copy} html={cbCompose.html} />
 
-            <h3>Docker</h3>
-            <p>Pull the alpha image and point it at a database. The schema isn't applied automatically — run <code class="ic">cz-admin migrate</code> once (it's bundled in the image), and the database only needs to exist and be reachable.</p>
-            <CodeBlock caption="docker" copy={cbDocker.copy} html={cbDocker.html} />
+          <h3>From source</h3>
+          <p>There's no release artifact for this yet. Build it with <code class="ic">make build</code>, which embeds templates and compiled CSS into two static binaries (the server and the admin CLI). No Node.js or runtime to install.</p>
+          <CodeBlock caption="build & run" copy={cbBinary.copy} html={cbBinary.html} />
+        </section>
+        <section class="docs-section" id="first-run">
+          <h2>First run</h2>
+          <p>Once you've run <code class="ic">cz-admin migrate</code> against an empty database, the server waits for you to create the first account.</p>
+          <ol class="docs-steps">
+            <li><strong>Run migrations.</strong> Apply the schema once with <code class="ic">cz-admin migrate</code> (see <a class="ilink" href="#install">Installation</a>). It's safe to re-run, since applied migrations are skipped.</li>
+            <li><strong>Open the instance.</strong> Visit <code class="ic">http://localhost:8080</code>. The first request redirects to <code class="ic">/setup</code>.</li>
+            <li><strong>Create the superadmin.</strong> The first account created at <code class="ic">/setup</code> becomes the instance owner, with full admin rights including user and org management.</li>
+            <li><strong>Add an SSH key.</strong> Under <em>Settings → SSH keys</em>, paste your public key so you can push over SSH. See <a class="ilink" href="#git-access">Git access</a>.</li>
+            <li><strong>Create a repository</strong> and push your first commit. That's a working forge.</li>
+          </ol>
+          <div class="callout note">
+            <span class="co-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></span>
+            <p>To invite more users when open registration is off, the superadmin manages invites and the <code class="ic">allow_registration</code> setting from <em>Admin → Settings</em>.</p>
+          </div>
+        </section>
+        <section class="docs-section" id="configuration">
+          <h2>Configuration</h2>
+          <p>Cloudzilla reads a <code class="ic">config.yaml</code> file, environment variables, or both. Env vars (all prefixed <code class="ic">CZ_</code>) override the file, so containerized deployments can skip the file entirely. Dots in a config key map to underscores: <code class="ic">auth.jwt_secret</code> → <code class="ic">CZ_AUTH_JWT_SECRET</code>. The essentials:</p>
+          <table class="opt-table">
+            <thead>
+              <tr><th>Variable</th><th>Description</th><th>Default</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="k"><code class="ic">CZ_DATABASE_DSN</code></td>
+                <td class="d">PostgreSQL connection string. <span class="req">required</span></td>
+                <td class="def">none</td>
+              </tr>
+              <tr>
+                <td class="k"><code class="ic">CZ_SERVER_BASE_URL</code></td>
+                <td class="d">Public URL of the instance. Used in clone URLs, webhooks, and OAuth callbacks.</td>
+                <td class="def">http://localhost:8080</td>
+              </tr>
+              <tr>
+                <td class="k"><code class="ic">CZ_SERVER_PORT</code></td>
+                <td class="d">Port the web server binds to.</td>
+                <td class="def">8080</td>
+              </tr>
+              <tr>
+                <td class="k"><code class="ic">CZ_GIT_SSH_PORT</code></td>
+                <td class="d">Port the built-in Git SSH server binds to.</td>
+                <td class="def">2222</td>
+              </tr>
+              <tr>
+                <td class="k"><code class="ic">CZ_GIT_REPOS_ROOT</code></td>
+                <td class="d">Filesystem path for bare Git repository storage.</td>
+                <td class="def">./git-repos</td>
+              </tr>
+              <tr>
+                <td class="k"><code class="ic">CZ_AUTH_JWT_SECRET</code></td>
+                <td class="d">Signing secret for JWT session cookies. <span class="req">set in prod</span></td>
+                <td class="def">dev default</td>
+              </tr>
+              <tr>
+                <td class="k"><code class="ic">CZ_AUTH_COOKIE_SECURE</code></td>
+                <td class="d">Set the <code class="ic">Secure</code> flag on cookies. Turn it on when serving over HTTPS.</td>
+                <td class="def">false</td>
+              </tr>
+              <tr>
+                <td class="k"><code class="ic">CZ_SECURITY_SECRET_KEY</code></td>
+                <td class="d">Encrypts credentials the server must read back later, such as pull-mirror tokens. At least 32 bytes. <span class="req">set in prod</span></td>
+                <td class="def">none</td>
+              </tr>
+              <tr>
+                <td class="k"><code class="ic">CZ_SERVER_TRUSTED_PROXIES</code></td>
+                <td class="d">Reverse-proxy IPs / CIDRs whose <code class="ic">X-Forwarded-For</code> is believed. Needed for per-IP rate limits behind a proxy.</td>
+                <td class="def">none</td>
+              </tr>
+              <tr>
+                <td class="k"><code class="ic">CZ_STORAGE_BACKEND</code></td>
+                <td class="d">Where uploads such as avatars live: <code class="ic">local</code> or <code class="ic">s3</code> (set the <code class="ic">CZ_STORAGE_S3_*</code> variables for any S3-compatible bucket).</td>
+                <td class="def">local</td>
+              </tr>
+              <tr>
+                <td class="k"><code class="ic">CZ_RATE_LIMIT_ENABLED</code></td>
+                <td class="d">Rate-limit pages, API, Git-over-HTTP, archives, and search per user and per IP. Budgets are tunable via <code class="ic">CZ_RATE_LIMIT_*</code>.</td>
+                <td class="def">true</td>
+              </tr>
+              <tr>
+                <td class="k"><code class="ic">CZ_QUOTA_USER_REPOS</code> · <code class="ic">CZ_QUOTA_ORG_REPOS</code></td>
+                <td class="d">Live repositories each user / organization may own. Over the limit, create, fork, import and transfer are refused with 403.</td>
+                <td class="def">0 (unlimited)</td>
+              </tr>
+              <tr>
+                <td class="k"><code class="ic">CZ_QUOTA_USER_STORAGE_BYTES</code> · <code class="ic">CZ_QUOTA_ORG_STORAGE_BYTES</code></td>
+                <td class="d">Disk, in bytes, each user's / organization's repositories and wikis may use together. Pushes are capped at the space left.</td>
+                <td class="def">0 (unlimited)</td>
+              </tr>
+              <tr>
+                <td class="k"><code class="ic">CZ_METRICS_LISTEN_ADDR</code></td>
+                <td class="d">Address of a separate listener serving Prometheus <code class="ic">/metrics</code>. Off when empty.</td>
+                <td class="def">none</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="callout warn">
+            <span class="co-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg></span>
+            <p>Always set <code class="ic">CZ_AUTH_JWT_SECRET</code> and <code class="ic">CZ_SECURITY_SECRET_KEY</code> to long, fixed random strings in production. The built-in JWT default is a known dev placeholder, and leaving it in place lets anyone forge session tokens.</p>
+          </div>
 
-            <h3>Docker Compose</h3>
-            <p>If you want Postgres alongside it, this is the whole stack. After it's up, apply migrations once with <code class="ic">docker compose exec cloudzilla /app/cz-admin migrate</code>:</p>
-            <CodeBlock caption="docker-compose.yml" copy={cbCompose.copy} html={cbCompose.html} />
+          <h3>Email &amp; OAuth (optional)</h3>
+          <p>Both are off until configured. Set <code class="ic">CZ_SMTP_HOST</code> (plus <code class="ic">CZ_SMTP_PORT</code>, <code class="ic">CZ_SMTP_USERNAME</code>, <code class="ic">CZ_SMTP_PASSWORD</code>, <code class="ic">CZ_SMTP_FROM</code>, <code class="ic">CZ_SMTP_TLS</code>) to enable email notifications, email-verified sign-up, and password reset by email. For Google sign-in, set <code class="ic">CZ_OAUTH_GOOGLE_CLIENT_ID</code>, <code class="ic">CZ_OAUTH_GOOGLE_CLIENT_SECRET</code>, and <code class="ic">CZ_OAUTH_GOOGLE_REDIRECT_URL</code> (must match the URI registered in the Google console).</p>
 
-            <h3>From source</h3>
-            <p>No release artifact yet — build it with <code class="ic">make build</code>, which embeds templates and compiled CSS into two static binaries (the server and the admin CLI). No Node.js or runtime to install.</p>
-            <CodeBlock caption="build & run" copy={cbBinary.copy} html={cbBinary.html} />
-          </section>
-
-          <!-- First run -->
-          <section class="docs-section" id="first-run">
-            <h2>First run</h2>
-            <p>Once you've run <code class="ic">cz-admin migrate</code> against an empty database, the server waits for you to create the first account.</p>
-            <ol class="docs-steps">
-              <li><strong>Run migrations.</strong> Apply the schema once with <code class="ic">cz-admin migrate</code> (see <a class="ilink" href="#install">Installation</a>). It's safe to re-run — applied migrations are skipped.</li>
-              <li><strong>Open the instance.</strong> Visit <code class="ic">http://localhost:8080</code>. The first request redirects to <code class="ic">/setup</code>.</li>
-              <li><strong>Create the superadmin.</strong> The first account created at <code class="ic">/setup</code> becomes the instance owner — full admin rights, including user and org management.</li>
-              <li><strong>Add an SSH key.</strong> Under <em>Settings → SSH keys</em>, paste your public key so you can push over SSH. See <a class="ilink" href="#git-access">Git access</a>.</li>
-              <li><strong>Create a repository</strong> and push your first commit. That's a working forge.</li>
-            </ol>
-            <div class="callout note">
-              <span class="co-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></span>
-              <p>To invite more users when open registration is off, the superadmin manages invites and the <code class="ic">allow_registration</code> setting from <em>Admin → Settings</em>.</p>
-            </div>
-          </section>
-
-          <!-- Configuration -->
-          <section class="docs-section" id="configuration">
-            <h2>Configuration</h2>
-            <p>Cloudzilla reads a <code class="ic">config.yaml</code> file, environment variables, or both — env vars (all prefixed <code class="ic">CZ_</code>) override the file, so containerized deployments can skip the file entirely. Dots in a config key map to underscores: <code class="ic">auth.jwt_secret</code> → <code class="ic">CZ_AUTH_JWT_SECRET</code>. The essentials:</p>
+          <h3>All variables</h3>
+          <p>The table above covers what most installs set. Everything else, from timeouts to rate-limit budgets and S3 storage, is listed here with its default.</p>
+          <details class="all-vars">
+            <summary>Show all {CONFIG.length} variables</summary>
             <table class="opt-table">
               <thead>
                 <tr><th>Variable</th><th>Description</th><th>Default</th></tr>
               </thead>
               <tbody>
-                <tr>
-                  <td class="k"><code class="ic">CZ_DATABASE_DSN</code></td>
-                  <td class="d">PostgreSQL connection string. <span class="req">required</span></td>
-                  <td class="def">—</td>
-                </tr>
-                <tr>
-                  <td class="k"><code class="ic">CZ_SERVER_BASE_URL</code></td>
-                  <td class="d">Public URL of the instance. Used in clone URLs, webhooks, and OAuth callbacks.</td>
-                  <td class="def">http://localhost:8080</td>
-                </tr>
-                <tr>
-                  <td class="k"><code class="ic">CZ_SERVER_PORT</code></td>
-                  <td class="d">Port the web server binds to.</td>
-                  <td class="def">8080</td>
-                </tr>
-                <tr>
-                  <td class="k"><code class="ic">CZ_GIT_SSH_PORT</code></td>
-                  <td class="d">Port the built-in Git SSH server binds to.</td>
-                  <td class="def">2222</td>
-                </tr>
-                <tr>
-                  <td class="k"><code class="ic">CZ_GIT_REPOS_ROOT</code></td>
-                  <td class="d">Filesystem path for bare Git repository storage.</td>
-                  <td class="def">./git-repos</td>
-                </tr>
-                <tr>
-                  <td class="k"><code class="ic">CZ_AUTH_JWT_SECRET</code></td>
-                  <td class="d">Signing secret for JWT session cookies. <span class="req">set in prod</span></td>
-                  <td class="def">dev default</td>
-                </tr>
-                <tr>
-                  <td class="k"><code class="ic">CZ_AUTH_COOKIE_SECURE</code></td>
-                  <td class="d">Set the <code class="ic">Secure</code> flag on cookies — enable when serving over HTTPS.</td>
-                  <td class="def">false</td>
-                </tr>
-                <tr>
-                  <td class="k"><code class="ic">CZ_SECURITY_SECRET_KEY</code></td>
-                  <td class="d">Encrypts credentials the server must read back later, such as pull-mirror tokens. At least 32 bytes. <span class="req">set in prod</span></td>
-                  <td class="def">—</td>
-                </tr>
-                <tr>
-                  <td class="k"><code class="ic">CZ_SERVER_TRUSTED_PROXIES</code></td>
-                  <td class="d">Reverse-proxy IPs / CIDRs whose <code class="ic">X-Forwarded-For</code> is believed. Needed for per-IP rate limits behind a proxy.</td>
-                  <td class="def">—</td>
-                </tr>
-                <tr>
-                  <td class="k"><code class="ic">CZ_STORAGE_BACKEND</code></td>
-                  <td class="d">Where uploads such as avatars live: <code class="ic">local</code> or <code class="ic">s3</code> (set the <code class="ic">CZ_STORAGE_S3_*</code> variables for any S3-compatible bucket).</td>
-                  <td class="def">local</td>
-                </tr>
-                <tr>
-                  <td class="k"><code class="ic">CZ_RATE_LIMIT_ENABLED</code></td>
-                  <td class="d">Rate-limit pages, API, Git-over-HTTP, archives, and search per user and per IP. Budgets are tunable via <code class="ic">CZ_RATE_LIMIT_*</code>.</td>
-                  <td class="def">true</td>
-                </tr>
-                <tr>
-                  <td class="k"><code class="ic">CZ_QUOTA_USER_REPOS</code> · <code class="ic">CZ_QUOTA_ORG_REPOS</code></td>
-                  <td class="d">Live repositories each user / organization may own. Over the limit, create, fork, import and transfer are refused with 403.</td>
-                  <td class="def">0 (unlimited)</td>
-                </tr>
-                <tr>
-                  <td class="k"><code class="ic">CZ_QUOTA_USER_STORAGE_BYTES</code> · <code class="ic">CZ_QUOTA_ORG_STORAGE_BYTES</code></td>
-                  <td class="d">Disk, in bytes, each user's / organization's repositories and wikis may use together. Pushes are capped at the space left.</td>
-                  <td class="def">0 (unlimited)</td>
-                </tr>
-                <tr>
-                  <td class="k"><code class="ic">CZ_METRICS_LISTEN_ADDR</code></td>
-                  <td class="d">Address of a separate listener serving Prometheus <code class="ic">/metrics</code>. Off when empty.</td>
-                  <td class="def">—</td>
-                </tr>
+                {CONFIG.map((c) => (
+                  <tr>
+                    <td class="k"><code class="ic">{c.env}</code></td>
+                    <td class="d" set:html={codeSpans(c.desc) + '.'} />
+                    <td class="def">{c.default || 'none'}</td>
+                  </tr>
+                ))}
               </tbody>
             </table>
-            <div class="callout warn">
-              <span class="co-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg></span>
-              <p>Always set <code class="ic">CZ_AUTH_JWT_SECRET</code> and <code class="ic">CZ_SECURITY_SECRET_KEY</code> to long, fixed random strings in production. The built-in JWT default is a known dev placeholder — leaving it in place lets anyone forge session tokens.</p>
-            </div>
+          </details>
+        </section>
+        <section class="docs-section" id="git-access">
+          <h2>Git access</h2>
+          <p>Cloudzilla speaks both smart HTTP and SSH out of the box, both implemented in pure Go. There is no system <code class="ic">git</code> binary involved on the server side.</p>
+          <h3>Over SSH</h3>
+          <p>Add your public key under <em>Settings → SSH keys</em>, then clone using the instance's SSH port (default <code class="ic">2222</code>):</p>
+          <CodeBlock caption="clone over ssh" copy={cbSsh.copy} html={cbSsh.html} />
+          <div class="callout note">
+            <span class="co-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></span>
+            <p>The server's SSH host key is generated on first boot (<code class="ic">CZ_GIT_SSH_HOST_KEY</code>, persisted in the data volume). Keep it stable across restarts: replacing it makes clients report <code class="ic">REMOTE HOST IDENTIFICATION HAS CHANGED</code>.</p>
+          </div>
+          <h3>Over HTTPS</h3>
+          <p>Use a <strong>personal access token</strong> as the password. Generate one under <em>Settings → Tokens</em>. Tokens can be scoped read-only or read/write per repository.</p>
+          <CodeBlock caption="clone over https" copy={cbHttps.copy} html={cbHttps.html} />
+          <h3>Protected branches</h3>
+          <p>A branch protection rule can also <strong>require a pull request</strong>. A matching branch can then change only by merging a PR: direct pushes, force pushes, deletes and browser edits are refused, with no admin bypass. It's off by default, so existing rules behave as before.</p>
+        </section>
+        <section class="docs-section" id="reverse-proxy">
+          <h2>Reverse proxy &amp; TLS</h2>
+          <p>For production, terminate TLS at a reverse proxy and forward HTTP traffic to Cloudzilla. SSH stays a direct TCP passthrough on its own port. A minimal Caddy config:</p>
+          <CodeBlock caption="Caddyfile" copy={cbCaddy.copy} html={cbCaddy.html} />
+          <div class="callout note">
+            <span class="co-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></span>
+            <p>Set <code class="ic">CZ_SERVER_BASE_URL</code> to the public HTTPS URL so generated clone links, webhooks, and OAuth callbacks point at the proxy rather than the internal port. Behind TLS, also set <code class="ic">CZ_AUTH_COOKIE_SECURE=true</code> so session cookies carry the <code class="ic">Secure</code> flag.</p>
+          </div>
+        </section>
+        <section class="docs-section" id="monitoring">
+          <h2>Health &amp; metrics</h2>
+          <p>Two unauthenticated probe endpoints answer on the main HTTP port, ahead of all middleware: no log line, no cookie, no rate limit.</p>
+          <ul class="dl">
+            <li><strong><code class="ic">/healthz</code></strong>: liveness, <code class="ic">200 ok</code> whenever the process serves HTTP. The Docker image's <code class="ic">HEALTHCHECK</code> uses it.</li>
+            <li><strong><code class="ic">/readyz</code></strong>: readiness, <code class="ic">200</code> when the database, applied migrations, and repository storage all check out, otherwise <code class="ic">503</code>. Use it for load-balancer and Kubernetes readiness probes.</li>
+          </ul>
+          <p>For Prometheus, set <code class="ic">CZ_METRICS_LISTEN_ADDR</code> (for example <code class="ic">127.0.0.1:9090</code>) to start a second listener that serves only <code class="ic">GET /metrics</code>.</p>
+          <div class="callout warn">
+            <span class="co-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg></span>
+            <p>The metrics port has no authentication. Bind it to loopback or a private network only Prometheus can reach. Don't publish it and don't proxy it.</p>
+          </div>
+        </section>
+        <section class="docs-section" id="cz-client">
+          <h2>Command-line client</h2>
+          <p><code class="ic">cz</code> is a remote client for a Cloudzilla host: repositories, issues and pull requests from your terminal, plus a raw <code class="ic">cz api</code> command. It talks to the HTTP API only, so it runs on any machine that can reach the server, not just the host. It's separate from <code class="ic">cz-admin</code>, the operator tool that runs on the server.</p>
+          <p>Each release attaches a standalone <code class="ic">cz</code> archive per platform, with a checksum. The server archive and Docker image don't include it.</p>
+          <CodeBlock caption="cz" copy={cbCz.copy} html={cbCz.html} />
+          <p><code class="ic">cz auth login</code> uses the device flow: it prints a one-time code and a URL, you sign in and approve in a browser (2FA works), and <code class="ic">cz</code> stores the token it's issued in your OS keychain. For CI, set <code class="ic">CZ_HOST</code> and <code class="ic">CZ_TOKEN</code> instead, or pipe a token with <code class="ic">--with-token</code>.</p>
+        </section>
+        <section class="docs-section" id="sso">
+          <h2>Single sign-on</h2>
+          <p>A superadmin turns on LDAP or SAML 2.0 at <code class="ic">/admin/sso</code>. There are no environment variables for it: the settings are stored in the database, and saving them or switching a provider on asks for the superadmin's password (and 2FA code), because whoever controls the directory can sign in as its users.</p>
+          <table class="opt-table">
+            <thead>
+              <tr><th>Provider</th><th>Required</th><th>Optional</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="k">LDAP</td><td class="d">Host, bind DN template</td><td class="d">Port (389), base DN, TLS</td></tr>
+              <tr><td class="k">SAML&nbsp;2.0</td><td class="d">Entity ID, IdP sign-in URL, ACS URL, IdP certificate</td><td class="d">none</td></tr>
+            </tbody>
+          </table>
+          <h3>LDAP</h3>
+          <p>Cloudzilla binds as the DN built from the template and the username, for example <code class="ic">uid=%s,ou=people,dc=example,dc=com</code>. There is no search step, so the template alone decides who signs in. The directory returns no email, so a new account gets <code class="ic">&lt;username&gt;@ldap.local</code>.</p>
+          <h3>SAML</h3>
+          <p>Sign-in starts from Cloudzilla (SP-initiated). Register <code class="ic">https://git.example.com/auth/saml/callback</code> as the ACS URL in your identity provider, or give it the metadata at <code class="ic">/auth/saml/metadata</code>. Paste the IdP's signing certificate as base64 without the PEM header. Assertions must be signed with SHA-256 or better; encrypted assertions and IdP-initiated sign-in aren't supported yet.</p>
+          <h3>Accounts</h3>
+          <p>The first sign-in creates an account when registration is open. An existing account with the same email is not linked automatically, since only the identity provider vouches for that address. Users with 2FA still enter their code, and suspended accounts can't sign in.</p>
+        </section>
 
-            <h3>Email &amp; OAuth (optional)</h3>
-            <p>Both are off until configured. Set <code class="ic">CZ_SMTP_HOST</code> (plus <code class="ic">CZ_SMTP_PORT</code>, <code class="ic">CZ_SMTP_USERNAME</code>, <code class="ic">CZ_SMTP_PASSWORD</code>, <code class="ic">CZ_SMTP_FROM</code>, <code class="ic">CZ_SMTP_TLS</code>) to enable email notifications, email-verified sign-up, and password reset by email. For Google sign-in, set <code class="ic">CZ_OAUTH_GOOGLE_CLIENT_ID</code>, <code class="ic">CZ_OAUTH_GOOGLE_CLIENT_SECRET</code>, and <code class="ic">CZ_OAUTH_GOOGLE_REDIRECT_URL</code> (must match the URI registered in the Google console).</p>
-          </section>
+        <section class="docs-section" id="webhooks">
+          <h2>Webhooks</h2>
+          <p>Add webhooks under a repository's <em>Settings → Webhooks</em>. Cloudzilla sends a POST for <code class="ic">push</code>, <code class="ic">issues</code> and <code class="ic">pull_request</code> events, and with a secret set, signs each one with <code class="ic">X-Hub-Signature-256</code> the way GitHub does, so existing receivers verify it unchanged.</p>
+          <p>A delivery that fails or gets a non-2xx answer is retried after 1 minute, 5 minutes, 30 minutes and 2 hours. Every delivery is kept with its response code, and can be sent again from the same page.</p>
+          <div class="callout note">
+            <span class="co-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></span>
+            <p>Webhooks can't reach loopback, private or CGNAT addresses (a Tailscale <code class="ic">100.x</code> address, for example). For receivers on your own network, set <code class="ic">CZ_WEBHOOK_ALLOW_LOCAL_NETWORKS=true</code>.</p>
+          </div>
+        </section>
 
-          <!-- Git access -->
-          <section class="docs-section" id="git-access">
-            <h2>Git access</h2>
-            <p>Cloudzilla speaks both smart HTTP and SSH out of the box, both implemented in pure Go. There is no system <code class="ic">git</code> binary involved on the server side.</p>
-            <h3>Over SSH</h3>
-            <p>Add your public key under <em>Settings → SSH keys</em>, then clone using the instance's SSH port (default <code class="ic">2222</code>):</p>
-            <CodeBlock caption="clone over ssh" copy={cbSsh.copy} html={cbSsh.html} />
-            <div class="callout note">
-              <span class="co-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></span>
-              <p>The server's SSH host key is generated on first boot (<code class="ic">CZ_GIT_SSH_HOST_KEY</code>, persisted in the data volume). Keep it stable across restarts — replacing it makes clients report <code class="ic">REMOTE HOST IDENTIFICATION HAS CHANGED</code>.</p>
-            </div>
-            <h3>Over HTTPS</h3>
-            <p>Use a <strong>personal access token</strong> as the password — generate one under <em>Settings → Tokens</em>. Tokens can be scoped read-only or read/write per repository.</p>
-            <CodeBlock caption="clone over https" copy={cbHttps.copy} html={cbHttps.html} />
-            <h3>Protected branches</h3>
-            <p>A branch protection rule can also <strong>require a pull request</strong>. A matching branch can then change only by merging a PR: direct pushes, force pushes, deletes and browser edits are refused, with no admin bypass. It's off by default, so existing rules behave as before.</p>
-          </section>
+        <section class="docs-section" id="import">
+          <h2>Import &amp; mirrors</h2>
+          <p>The <em>Import</em> button on the dashboard (<code class="ic">/repos/import</code>) copies a Git repository from another host over HTTP or HTTPS: every branch and tag, with HEAD on the source's default branch. Issues, pull requests, wikis, releases and LFS objects aren't imported. Put credentials in the username and token fields, never in the URL; they're used for that one clone and not stored.</p>
+          <h3>Pull mirrors</h3>
+          <p>Tick <strong>Keep this repository in sync</strong> to make the copy a read-only pull mirror. It fetches on an interval (10 minutes to a week, 8 hours by default) and follows force pushes and deleted branches, and pushes from the upstream fire the mirror's push webhooks. A mirror's token is stored encrypted, so it needs <code class="ic">CZ_SECURITY_SECRET_KEY</code>.</p>
+          <div class="callout note">
+            <span class="co-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></span>
+            <p>Sources on private networks are refused by default. Set <code class="ic">CZ_IMPORT_ALLOW_LOCAL_NETWORKS</code> or <code class="ic">CZ_MIRROR_ALLOW_LOCAL_NETWORKS</code> to <code class="ic">true</code> to import or mirror from a server on your own network.</p>
+          </div>
+        </section>
 
-          <!-- Reverse proxy -->
-          <section class="docs-section" id="reverse-proxy">
-            <h2>Reverse proxy &amp; TLS</h2>
-            <p>For production, terminate TLS at a reverse proxy and forward HTTP traffic to Cloudzilla. SSH stays a direct TCP passthrough on its own port. A minimal Caddy config:</p>
-            <CodeBlock caption="Caddyfile" copy={cbCaddy.copy} html={cbCaddy.html} />
-            <div class="callout note">
-              <span class="co-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></span>
-              <p>Set <code class="ic">CZ_SERVER_BASE_URL</code> to the public HTTPS URL so generated clone links, webhooks, and OAuth callbacks point at the proxy rather than the internal port. Behind TLS, also set <code class="ic">CZ_AUTH_COOKIE_SECURE=true</code> so session cookies carry the <code class="ic">Secure</code> flag.</p>
-            </div>
-          </section>
-
-          <!-- Monitoring -->
-          <section class="docs-section" id="monitoring">
-            <h2>Health &amp; metrics</h2>
-            <p>Two unauthenticated probe endpoints answer on the main HTTP port, ahead of all middleware — no log line, no cookie, no rate limit.</p>
-            <ul class="dl">
-              <li><strong><code class="ic">/healthz</code></strong> — liveness: <code class="ic">200 ok</code> whenever the process serves HTTP. The Docker image's <code class="ic">HEALTHCHECK</code> uses it.</li>
-              <li><strong><code class="ic">/readyz</code></strong> — readiness: <code class="ic">200</code> when the database, applied migrations, and repository storage all check out, otherwise <code class="ic">503</code>. Use it for load-balancer and Kubernetes readiness probes.</li>
-            </ul>
-            <p>For Prometheus, set <code class="ic">CZ_METRICS_LISTEN_ADDR</code> (for example <code class="ic">127.0.0.1:9090</code>) to start a second listener that serves only <code class="ic">GET /metrics</code>.</p>
-            <div class="callout warn">
-              <span class="co-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg></span>
-              <p>The metrics port has no authentication. Bind it to loopback or a private network only Prometheus can reach — don't publish it and don't proxy it.</p>
-            </div>
-          </section>
-
-          <!-- CLI client -->
-          <section class="docs-section" id="cz-client">
-            <h2>Command-line client</h2>
-            <p><code class="ic">cz</code> is a remote client for a Cloudzilla host: repositories, issues and pull requests from your terminal, plus a raw <code class="ic">cz api</code> command. It talks to the HTTP API only, so it runs on any machine that can reach the server — not just the host. It's separate from <code class="ic">cz-admin</code>, the operator tool that runs on the server.</p>
-            <p>Each release attaches a standalone <code class="ic">cz</code> archive per platform, with a checksum. The server archive and Docker image don't include it.</p>
-            <CodeBlock caption="cz" copy={cbCz.copy} html={cbCz.html} />
-            <p><code class="ic">cz auth login</code> uses the device flow: it prints a one-time code and a URL, you sign in and approve in a browser (2FA works), and <code class="ic">cz</code> stores the token it's issued in your OS keychain. For CI, set <code class="ic">CZ_HOST</code> and <code class="ic">CZ_TOKEN</code> instead, or pipe a token with <code class="ic">--with-token</code>.</p>
-          </section>
-
-          <!-- Backups -->
-          <section class="docs-section" id="backups">
-            <h2>Backups</h2>
-            <p><code class="ic">cz-admin backup</code> writes everything an instance needs to one tar archive: the database, every repository, the local storage root, and the SSH host key. It needs <code class="ic">pg_dump</code> on the host, at least as new as your server's PostgreSQL (the Docker image bundles it).</p>
-            <p>Output goes to a temporary file and is renamed on success, so a failed run leaves no partial archive. Use <code class="ic">--output -</code> to stream to stdout.</p>
-            <CodeBlock caption="backup" copy={cbBackup.copy} html={cbBackup.html} />
-            <div class="callout warn">
-              <span class="co-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg></span>
-              <p>The archive holds secrets, including the SSH host key. Store it encrypted.</p>
-            </div>
-            <h3>Restore</h3>
-            <p><code class="ic">cz-admin restore</code> rebuilds an <em>empty</em> instance: it refuses a database that already has tables, a non-empty repository root, an unknown archive version, or an unsafe tar entry — all checked before anything is written. It then restores the database, extracts the repositories, writes the host key, applies any newer migrations, and prints a report of repositories missing a directory or a row. Sign-ins survive only if <code class="ic">CZ_AUTH_JWT_SECRET</code> is unchanged.</p>
-            <CodeBlock caption="restore" copy={cbRestore.copy} html={cbRestore.html} />
-          </section>
-
-          <!-- Upgrading -->
-          <section class="docs-section" id="upgrading">
-            <h2>Upgrading</h2>
-            <p>Upgrades are a binary (or image tag) swap, followed by a migration run. The server doesn't migrate on its own, so run the bundled CLI after pulling the new version.</p>
-            <ol class="docs-steps">
-              <li><strong>Back up</strong> first with <code class="ic">cz-admin backup</code> — see <a class="ilink" href="#backups">Backups</a>.</li>
-              <li><strong>Pull the new tag</strong> (e.g. bump <code class="ic">v0.6.0</code> → <code class="ic">v0.7.0</code>).</li>
-              <li><strong>Run migrations</strong> with the new <code class="ic">cz-admin migrate</code>, then restart the container or service.</li>
-              <li><strong>Watch the logs</strong> — the instance reports it's serving once it's up.</li>
-            </ol>
-            <div class="callout warn">
-              <span class="co-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg></span>
-              <p><strong>Postgres 17 → 18 (since v0.5.0).</strong> The Compose stack now runs <code class="ic">postgres:18-alpine</code>, which can't open a volume created by 17. <code class="ic">pg_dump -Fc</code> first, remove only the Postgres volume (not <code class="ic">down -v</code>), start the new stack, and <code class="ic">pg_restore</code>.</p>
-            </div>
-            <div class="callout warn">
-              <span class="co-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg></span>
-              <p><strong><code class="ic">cloudzilla-cli</code> is now <code class="ic">cz-admin</code> (since v0.7.0).</strong> Update scripts, cron jobs, and <code class="ic">docker compose exec</code> calls. Audit-log rows written after the rename name the actor <code class="ic">cz-admin</code>; older rows keep <code class="ic">cloudzilla-cli</code>.</p>
-            </div>
-            <div class="callout note">
-              <span class="co-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></span>
-              <p><code class="ic">healthz</code> and <code class="ic">readyz</code> are now reserved owner names, and migration <code class="ic">082</code> refuses to run while two accounts have emails that differ only by case. Fix any such accounts, then run <code class="ic">cz-admin migrate</code> again.</p>
-            </div>
-            <div class="callout tip">
-              <span class="co-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1h6c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2z"/></svg></span>
-              <p>Cloudzilla is in alpha — read the <a class="ilink" href={LINKS.changelog}>changelog</a> before upgrading. Breaking changes are called out there per release.</p>
-            </div>
-
-            <!-- pager -->
-            <nav class="docs-pager" aria-label="More">
-              <a class="prev" href="/#quickstart">
-                <div class="pg-dir">← Overview</div>
-                <div class="pg-title">Quickstart on the landing page</div>
-              </a>
-              <a class="next" href={LINKS.changelog}>
-                <div class="pg-dir">Next →</div>
-                <div class="pg-title">Changelog</div>
-              </a>
-            </nav>
-          </section>
-        </article>
-
-      </div><!-- /docs -->
-    </div><!-- /wrap -->
+        <section class="docs-section" id="backups">
+          <h2>Backups</h2>
+          <p><code class="ic">cz-admin backup</code> writes everything an instance needs to one tar archive: the database, every repository, the local storage root, and the SSH host key. It needs <code class="ic">pg_dump</code> on the host, at least as new as your server's PostgreSQL (the Docker image bundles it).</p>
+          <p>Output goes to a temporary file and is renamed on success, so a failed run leaves no partial archive. Use <code class="ic">--output -</code> to stream to stdout.</p>
+          <CodeBlock caption="backup" copy={cbBackup.copy} html={cbBackup.html} />
+          <div class="callout warn">
+            <span class="co-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg></span>
+            <p>The archive holds secrets, including the SSH host key. Store it encrypted.</p>
+          </div>
+          <h3>Restore</h3>
+          <p><code class="ic">cz-admin restore</code> rebuilds an <em>empty</em> instance: it refuses a database that already has tables, a non-empty repository root, an unknown archive version, or an unsafe tar entry, all checked before anything is written. It then restores the database, extracts the repositories, writes the host key, applies any newer migrations, and prints a report of repositories missing a directory or a row. Sign-ins survive only if <code class="ic">CZ_AUTH_JWT_SECRET</code> is unchanged.</p>
+          <CodeBlock caption="restore" copy={cbRestore.copy} html={cbRestore.html} />
+        </section>
+        <section class="docs-section" id="upgrading">
+          <h2>Upgrading</h2>
+          <p>Upgrades are a binary (or image tag) swap, followed by a migration run. The server doesn't migrate on its own, so run the bundled CLI after pulling the new version.</p>
+          <ol class="docs-steps">
+            <li><strong>Back up</strong> first with <code class="ic">cz-admin backup</code> (see <a class="ilink" href="#backups">Backups</a>).</li>
+            <li><strong>Pull the new tag</strong> (e.g. bump <code class="ic">v0.6.0</code> → <code class="ic">v0.7.0</code>).</li>
+            <li><strong>Run migrations</strong> with the new <code class="ic">cz-admin migrate</code>, then restart the container or service.</li>
+            <li><strong>Watch the logs.</strong> The instance reports that it's serving once it's up.</li>
+          </ol>
+          <div class="callout warn">
+            <span class="co-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg></span>
+            <p><strong>Postgres 17 → 18 (since v0.5.0).</strong> The Compose stack now runs <code class="ic">postgres:18-alpine</code>, which can't open a volume created by 17. <code class="ic">pg_dump -Fc</code> first, remove only the Postgres volume (not <code class="ic">down -v</code>), start the new stack, and <code class="ic">pg_restore</code>.</p>
+          </div>
+          <div class="callout warn">
+            <span class="co-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg></span>
+            <p><strong><code class="ic">cloudzilla-cli</code> is now <code class="ic">cz-admin</code> (since v0.7.0).</strong> Update scripts, cron jobs, and <code class="ic">docker compose exec</code> calls. Audit-log rows written after the rename name the actor <code class="ic">cz-admin</code>; older rows keep <code class="ic">cloudzilla-cli</code>.</p>
+          </div>
+          <div class="callout note">
+            <span class="co-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></span>
+            <p><code class="ic">healthz</code> and <code class="ic">readyz</code> are now reserved owner names, and migration <code class="ic">082</code> refuses to run while two accounts have emails that differ only by case. Fix any such accounts, then run <code class="ic">cz-admin migrate</code> again.</p>
+          </div>
+          <div class="callout tip">
+            <span class="co-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1h6c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2z"/></svg></span>
+            <p>Cloudzilla is in alpha, so read the <a class="ilink" href={LINKS.changelog}>changelog</a> before upgrading. Breaking changes are called out there per release.</p>
+          </div>
+          <nav class="docs-pager" aria-label="More">
+            <a class="prev" href="/#install">
+              <div class="pg-dir">← Overview</div>
+              <div class="pg-title">Install on the home page</div>
+            </a>
+            <a class="next" href={LINKS.changelog}>
+              <div class="pg-dir">Next →</div>
+              <div class="pg-title">Changelog</div>
+            </a>
+          </nav>
+        </section>
+      </article>
+    </section>
   </main>
 
   <!-- command palette (⌘K) -->

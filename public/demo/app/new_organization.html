@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+<meta name="robots" content="noindex" />
+<script>if (window.self !== window.top) { var t = null; try { t = localStorage.getItem('cz-site-theme'); } catch (e) {} if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; document.documentElement.className = t; } else { try { var s = localStorage.getItem('cz-theme'); if (s === 'light' || (!s && matchMedia('(prefers-color-scheme: light)').matches)) { document.documentElement.classList.remove('dark'); document.documentElement.classList.add('light'); } } catch (e) {} }</script>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>New organization — Cloudzilla</title>
+<link rel="stylesheet" href="assets/tailwind.css" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Geist:wght@400;500;600&display=swap" rel="stylesheet" />
+</head>
+<body class="min-h-screen flex flex-col antialiased font-sans">
+<div id="cz-demo-bar" style="position:relative;z-index:100;display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;padding:7px 16px;font:500 12px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;background:#16171a;color:#fafaf9">
+<span>Static demo of the Cloudzilla UI. Sample data, nothing is saved.</span>
+<a href="/demo" style="color:inherit;text-decoration:underline">All screens</a>
+<a href="/" style="color:inherit;text-decoration:underline">cloudzilla.dev</a></div>
+<a href="#main-content" class="skip-link">Skip to main content</a>
+
+<div id="cz-header"></div>
+<script src="shell.js"></script>
+
+<main id="main-content" tabindex="-1" class="max-w-[1400px] mx-auto px-6 pt-6 pb-20 flex-1 w-full">
+<div class="space-y-6">
+
+  <section aria-labelledby="no-title">
+    <p class="font-mono text-[11px] text-muted-foreground uppercase tracking-wider mb-2">
+      <a href="organizations.html" class="hover:underline">Organizations</a> · New
+    </p>
+    <h1 id="no-title" class="text-2xl font-semibold tracking-tight">Tell us about your organization</h1>
+    <p class="mt-1 text-[13px] text-muted-foreground">Set up an organization to collaborate on repositories with your team.</p>
+  </section>
+
+  <div class="grid lg:grid-cols-[1fr_280px] gap-8">
+    <div class="min-w-0">
+      <form id="no-form" method="post" action="#" class="space-y-5 rounded-md border border-border bg-card p-6">
+
+        <div class="space-y-1.5">
+          <label for="org-name" class="block text-sm font-medium">
+            Organization name <span class="text-destructive" aria-hidden="true">*</span>
+          </label>
+          <input type="text" id="org-name" name="name" required pattern="[A-Za-z0-9._\-]+" placeholder="my-organization" class="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs transition-colors placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50 font-mono" />
+          <p class="text-[11px] text-muted-foreground">This will be the URL: <span class="font-mono">/<span class="text-foreground" id="org-slug-preview">my-organization</span></span>. Letters, numbers, dots, dashes, and underscores only.</p>
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="org-description" class="block text-sm font-medium">
+            Description <span class="text-muted-foreground font-normal">(optional)</span>
+          </label>
+          <input type="text" id="org-description" name="description" placeholder="What is this organization for?" class="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs transition-colors placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50" />
+        </div>
+
+        <p class="border-t border-border pt-5 text-sm text-muted-foreground">You will be the owner of this organization.</p>
+
+        <div class="border-t border-border pt-5">
+          <label class="flex items-start gap-3 cursor-pointer">
+            <input type="checkbox" name="accept_tos" id="accept-tos" required class="h-4 w-4 shrink-0 rounded-sm border border-input bg-transparent accent-ring checked:bg-ring checked:border-ring disabled:cursor-not-allowed disabled:opacity-50 mt-0.5" />
+            <span class="text-sm">I understand I'm responsible for this organization's content and conduct, and I agree to the <a href="terms.html" target="_blank" rel="noopener" class="underline underline-offset-2">Terms of Service</a>.</span>
+          </label>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-border">
+          <a href="organizations.html" class="inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors disabled:opacity-50 disabled:pointer-events-none border border-input bg-transparent hover:bg-accent hover:text-accent-foreground h-9 px-4 text-sm">Cancel</a>
+          <button type="submit" id="no-submit" disabled class="inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors disabled:opacity-50 disabled:pointer-events-none bg-primary text-primary-foreground hover:bg-primary/90 h-9 px-4 text-sm opacity-50 cursor-not-allowed">Create organization</button>
+        </div>
+      </form>
+    </div>
+
+    <aside class="space-y-6" aria-label="About organizations">
+      <section aria-labelledby="no-about">
+        <h2 id="no-about" class="text-[12px] font-medium text-muted-foreground mb-2">About organizations</h2>
+        <p class="text-[13px] text-muted-foreground leading-relaxed">An organization is a shared account where multiple people own and manage repositories together. Access is granted at the organization level, so you set permissions in one place instead of per repository.</p>
+      </section>
+      <section aria-labelledby="no-tips" class="border-t border-border pt-5">
+        <h2 id="no-tips" class="text-[12px] font-medium text-muted-foreground mb-2">Good to know</h2>
+        <ul class="space-y-2 text-[13px] text-muted-foreground leading-relaxed">
+          <li>Organization names must be unique across Cloudzilla and form the URL of every repository under the organization.</li>
+          <li>You'll be the owner with full admin rights, and can promote others to owner later from organization settings.</li>
+          <li>Once the organization exists you can create repositories under it.</li>
+          <li>Visibility (public/private) is set per repository, not at the organization level.</li>
+        </ul>
+      </section>
+    </aside>
+  </div>
+</div>
+</main>
+
+<div id="cz-footer"></div>
+<script>
+(function () {
+  var name = document.getElementById('org-name');
+  var tos = document.getElementById('accept-tos');
+  var submit = document.getElementById('no-submit');
+  var preview = document.getElementById('org-slug-preview');
+  function sync() {
+    var ok = name.value.trim() !== '' && tos.checked;
+    submit.disabled = !ok;
+    submit.classList.toggle('opacity-50', !ok);
+    submit.classList.toggle('cursor-not-allowed', !ok);
+    preview.textContent = name.value.trim() || 'my-organization';
+  }
+  name.addEventListener('input', sync);
+  tos.addEventListener('change', sync);
+  document.getElementById('no-form').addEventListener('submit', function (e) { e.preventDefault(); });
+  sync();
+})();
+</script>
+<script>
+(function () {
+  if (window.self === window.top) return;
+  var root = document.documentElement, KEY = 'cz-site-theme';
+  function theme() {
+    var t = null;
+    try { t = localStorage.getItem(KEY); } catch (e) {}
+    if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    root.classList.toggle('dark', t === 'dark');
+    root.classList.toggle('light', t === 'light');
+  }
+  theme();
+  addEventListener('storage', function (e) { if (e.key === KEY) theme(); });
+  addEventListener('message', function (e) { if (e.origin === location.origin && e.data === 'cz-theme') theme(); });
+  var bar = document.getElementById('cz-demo-bar');
+  if (bar) bar.remove();
+  var q = new URLSearchParams(location.search), frag = q.get('frag');
+  if (!frag) return;
+  function card(el) {
+    while (el && el !== document.body && !(el.classList.contains('border') && /rounded/.test(el.className))) el = el.parentElement;
+    return el === document.body ? null : el;
+  }
+  function resolve(spec, scope) {
+    scope = scope || document.querySelector('main') || document.body;
+    if (spec.indexOf('text:') === 0) {
+      var want = spec.slice(5), w = document.createTreeWalker(scope, NodeFilter.SHOW_TEXT), n;
+      while ((n = w.nextNode())) if (n.textContent.trim() === want) return card(n.parentElement);
+      return null;
+    }
+    if (spec.indexOf('card:') === 0) return card(scope.querySelector(spec.slice(5)));
+    return scope.querySelector(spec);
+  }
+  // '&click' puts a mock into one of its states first; '&hide' drops elements (comma-separated selectors).
+  if (q.get('click')) { var c = document.querySelector(q.get('click')); if (c) c.click(); }
+  (q.get('hide') || '').split(',').filter(Boolean).forEach(function (sel) {
+    try { document.querySelectorAll(sel).forEach(function (n) { n.remove(); }); } catch (e) { /* a bad selector hides nothing */ }
+  });
+  var el = resolve(frag);
+  if (!el) return;
+  // A narrower-than-frame component (the sign-in card) sits centered, as it does on its own page.
+  el.style.margin = '0 auto';
+  document.body.replaceChildren(el);
+  document.body.className = 'antialiased font-sans text-foreground';
+  document.body.style.cssText = 'margin:0;padding:1px;background:transparent';
+  root.style.background = 'transparent';
+  document.body.inert = true;
+  // '&wrap' lets long code lines wrap instead of running out of a narrow frame.
+  if (new URLSearchParams(location.search).has('wrap')) {
+    var css = document.createElement('style');
+    css.textContent = 'td:not(:has(div, p, button, table)), pre, code { white-space: pre-wrap !important; overflow-wrap: anywhere; }';
+    document.head.appendChild(css);
+  }
+  function post() {
+    // The rect is already in zoomed pixels; scrollHeight would never report less than the frame's current height.
+    parent.postMessage({ czFrame: true, h: Math.ceil(document.body.getBoundingClientRect().height) }, location.origin);
+  }
+  var pending = 0;
+  function refit() { clearTimeout(pending); pending = setTimeout(fit, 50); }
+  // '&until' ends the fragment at the bottom edge of an element inside it, so a long page stops on a card boundary.
+  function trim(z) {
+    if (!q.get('until')) return;
+    el.style.height = '';
+    var t = resolve(q.get('until'), el);
+    if (!t) return;
+    // The target can grow after layout settles (web fonts, script-drawn graphs) without any DOM mutation.
+    if (!t.czWatched) { t.czWatched = true; new ResizeObserver(refit).observe(t); }
+    // Rects come back in zoomed pixels; the height is set in CSS pixels.
+    el.style.height = Math.ceil((t.getBoundingClientRect().bottom - el.getBoundingClientRect().top) / z + 2) + 'px';
+    el.style.overflow = 'hidden';
+  }
+  // A component wider than the frame (a fixed-width job graph, say) is scaled down to fit rather than clipped.
+  function fit() {
+    // Measure unzoomed: trim() sets a CSS height, and rects taken under zoom would come back scaled.
+    document.body.style.zoom = '';
+    trim(1);
+    var extra = 0, cut = el.getBoundingClientRect().bottom;
+    el.querySelectorAll('*').forEach(function (n) {
+      // Content below the '&until' cut is hidden, so its wide log lines mustn't shrink what is shown.
+      if (n.getBoundingClientRect().top >= cut) return;
+      var d = n.scrollWidth - n.clientWidth;
+      if (d > extra && /auto|scroll/.test(getComputedStyle(n).overflowX)) extra = d;
+    });
+    var w = el.clientWidth;
+    if (extra > 4) {
+      var z = Math.max(0.5, w / (w + extra));
+      document.body.style.zoom = String(z);
+      trim(z);
+    }
+    post();
+  }
+  addEventListener('resize', fit);
+  // Some components (the CI job graph) are drawn by script after load; refit when they change.
+  new MutationObserver(refit).observe(el, { childList: true, subtree: true });
+  if (document.fonts) document.fonts.ready.then(refit);
+  fit();
+  new ResizeObserver(post).observe(document.body);
+  post();
+  // The parent's listener is a deferred module and may miss the first report.
+  addEventListener('load', post);
+  setTimeout(post, 600);
+})();
+</script>
+</body>
+</html>

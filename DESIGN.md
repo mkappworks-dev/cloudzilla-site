@@ -1,0 +1,78 @@
+# Design
+
+The site is a ruled sheet: one centred column bounded by hairline rails, cut into sections by full-width hairlines,
+with cells that share borders instead of floating as cards. The real Cloudzilla UI carries the page; type and colour
+stay quiet around it. Tokens live in `src/styles/landing.css` (site) and `src/styles/global.css` (Tailwind).
+
+## Theme
+
+- Light is the default; `<html data-theme="dark">` switches. The pre-paint script in `LandingLayout.astro` picks the
+  saved choice (`localStorage['cz-site-theme']`) or the OS preference, and `[data-theme-toggle]` buttons flip it.
+- Every colour is an HSL-channel token (`--cz-*`) used as `hsl(var(--x) / alpha)`. `--cz-border` is always used with an
+  alpha (`.1` for rules, `.14–.3` for controls). Never hard-code black or white; use `--cz-shadow` for shadows.
+
+| Token | Light | Dark | Use |
+| --- | --- | --- | --- |
+| `--cz-bg` | `60 9% 98%` | `228 9% 6%` | page |
+| `--cz-fg` | `228 8% 10%` | `0 0% 93%` | text, primary button |
+| `--cz-card` / `--cz-card-raised` | white / `60 6% 96%` | `228 8% 9%` / `228 7% 12%` | frames / media cells |
+| `--cz-muted-foreground` / `--cz-faint` | 34% / 42% L | 70% / 60% L | secondary text / captions (both pass 4.5:1) |
+| `--cz-primary` | `152 72% 27%` | `150 58% 56%` | forge green: "added" states and code strings only |
+
+No orange, red or amber accents and no saturated colour bands (owner's call); rose/amber exist only for code and error
+semantics. Section contrast comes from `--cz-card-raised` cells, never from a colour field.
+
+## Type
+
+- Schibsted Grotesk Variable for everything; JetBrains Mono Variable only for code, commands and routes.
+- Headings weight 650, tracking −0.028 to −0.032em, no trailing periods. Hero `clamp(2.3rem, 4.8vw, 4rem)`, section `.h2`
+  `clamp(1.85rem, 3.4vw, 2.75rem)`, body 16px, lede ~1.1rem in `--cz-muted-foreground`.
+- No eyebrows or kicker labels above headings, no uppercase tracked mono labels, no section numbers.
+
+## Layout
+
+- `.sheet` (max 1200px) carries the rails; `.pad` applies the side gutter `--cz-pad` (20–64px). Sections stack with a
+  1px top rule; split rows (`.flow-row`, `.next`) use 5/7 columns and a shared vertical rule.
+- Feature-row media sits on `--cz-sunken`, an inset 14px-radius panel on desktop (full-bleed when stacked) that is darker than the page in dark mode so the app's cards stay in front; the demo window has a 12px radius, 1px border and soft two-layer shadow.
+- Home order follows a product-site rhythm: centred hero (headline, one-line subtitle, two CTAs, demo window), a 4×2 ruled product grid, the
+  alternating feature rows, one install section (the `docker run` steps, with Compose, source builds and operations
+  detail left to /docs), then one closing CTA panel on the same `--cz-sunken` ground as the feature-row media, with
+  the standard buttons and a diagram (beside the text, or below it under 700px) of team to Cloudzilla to PostgreSQL
+  inside "your network".
+- Below 1000px the product grid goes to two columns; below 640px the rails drop, products stack to one column and
+  the demo window opens on the dashboard.
+
+## Components
+
+- Buttons: `.btn-primary` (ink on paper, inverts in dark) and `.btn-secondary` (card with border). 44px tall; `.btn-sm` 36px.
+- Logo: `Logo.astro`, four semicircles around a solid square, drawn in `currentColor` so it works on either
+  theme; `public/favicon.svg` is the same mark and follows the OS theme.
+- Product visuals are the app itself, never screenshots. `DemoWindow.astro` frames a full mock page (toured by a pointer, clickable once paused; it and /demo swap between
+  two stacked frames so a page change never flashes a blank document)
+  and `LiveFrame.astro` embeds one component via `?frag=` (a selector, `card:<selector>` or `text:<label>`). Both are
+  same-origin iframes of `/demo/app/`; the script `sync-demo.mjs` injects makes them follow the site theme, report
+  their height, and scale a too-wide component down instead of clipping it.
+- Code: `.codewin` (landing) and `CodeBlock.astro` (docs) share the `.c-*` highlight classes and `[data-copy]` buttons,
+  which say "Copy failed" when the clipboard refuses.
+- The demo window's tabs follow the WAI-ARIA pattern (arrow keys).
+
+## Motion
+
+Three authored moments, each with a finished state when JS is off or motion is reduced:
+- the hero demo window rises on load, then a drawn pointer tours Dashboard, repository, a folder and a file from its
+  side panel, a pull request (scrolling from comments to checks), its changed files, an Actions run and a package by
+  clicking the app's own links, looping while on screen; a Pause tour button hands it back;
+- each feature row's live frame replays a short story when scrolled to: the review's merge box steps through Changes
+  requested, Review required and Ready to merge as each comment lands (rewritten in place, so the trimmed frame never
+  changes height); CI jobs fill column by column then Succeeded; a package stops at v0.4.0 (latest), then v0.4.1
+  publishes and becomes latest while the title line, pull command and digest follow it, then its pull counts tick up
+  to their real values; a drawn pointer visits the Users and Audit log admin tabs, then on Single sign-on clicks into
+  each SAML field as the identity provider details type in, clicks Save, then turns the switch on (the only row with a
+  pointer, since it is the only one a person does by hand; its frame is watched, not clicked, so `LiveFrame` renders
+  it with `link={false}`). Stories are set per row with `LiveFrame`'s `play` and the `STORIES` map in
+  `interactions.ts`;
+- the closing diagram's network outline fades in and a packet travels into Cloudzilla, waits while its border loads,
+  then commits to PostgreSQL with a brief green highlight, each time it scrolls into view.
+
+Hover transitions are 150–200ms colour/border only.
+Everything respects `prefers-reduced-motion`.

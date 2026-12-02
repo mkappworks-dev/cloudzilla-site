@@ -1,8 +1,8 @@
 ---
 import '../styles/global.css';
 import '../styles/landing.css';
-import geistSans from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url';
-import geistMono from '@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2?url';
+import sansFont from '@fontsource-variable/schibsted-grotesk/files/schibsted-grotesk-latin-wght-normal.woff2?url';
+import monoFont from '@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2?url';
 import { SITE } from '../consts';
 
 interface Props { title?: string; description?: string; image?: string; noindex?: boolean; }
@@ -12,20 +12,33 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImageURL = new URL(image, Astro.site);
 ---
 <!doctype html>
-<html lang="en" class="dark">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <!-- Runs before first paint so a saved dark preference never flashes light. -->
+    <script is:inline>
+      (function () {
+        var t = null;
+        try { t = localStorage.getItem('cz-site-theme'); } catch (e) {}
+        if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.dataset.theme = t;
+      })();
+    </script>
+    <!-- The PNGs sit on a white tile so the black mark still reads where SVG is not rendered or the backdrop is dark. -->
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png" />
+    <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="canonical" href={canonical} />
     {noindex && <meta name="robots" content="noindex,follow" />}
 
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#000000" />
+    <meta name="theme-color" content="#FAFAF9" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0E0F11" media="(prefers-color-scheme: dark)" />
 
-    <link rel="preload" href={geistSans} as="font" type="font/woff2" crossorigin="anonymous" />
-    <link rel="preload" href={geistMono} as="font" type="font/woff2" crossorigin="anonymous" />
+    <link rel="preload" href={sansFont} as="font" type="font/woff2" crossorigin="anonymous" />
+    <link rel="preload" href={monoFont} as="font" type="font/woff2" crossorigin="anonymous" />
 
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
@@ -34,8 +47,8 @@ const ogImageURL = new URL(image, Astro.site);
     <meta property="og:site_name" content={SITE.name} />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content={ogImageURL} />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
+    <meta property="og:image:width" content="2400" />
+    <meta property="og:image:height" content="1260" />
     <meta property="og:image:alt" content={`${SITE.name} — ${SITE.tagline}`} />
 
     <meta name="twitter:card" content="summary_large_image" />
@@ -43,8 +56,16 @@ const ogImageURL = new URL(image, Astro.site);
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImageURL} />
   </head>
-  <body class="min-h-screen">
-    <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-foreground focus:px-3 focus:py-2 focus:text-background">Skip to content</a>
+  <body>
+    <Fragment set:html={`<!--
+THESIS: The real Cloudzilla UI carries the page on a ruled sheet; refuses the dark grid-fade, glow and icon-bento template.
+OWN-WORLD: Off-white (or graphite) sheet bounded by 1px vertical rails, sections split by full-width hairlines, cells sharing borders, Schibsted Grotesk + JetBrains Mono for code only, ink buttons, one forge-green field for operations.
+STORY: A team lead sees a real pull request, learns it is one Go binary plus PostgreSQL, scans what ships, clicks through the demo, installs.
+FIRST VIEWPORT: Centred headline, one-line subtitle and two actions over the full-width live demo window.
+FORM: Category standard (user-chosen canon at linear.app / zed.dev / ghostty.org craft, ruled-sheet grammar per soloterm.com); seed 769e7e16.
+FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, and DESIGN.md
+-->`} />
+    <a href="#main" class="skip-link">Skip to content</a>
     <div class="cz">
       <slot />
     </div>

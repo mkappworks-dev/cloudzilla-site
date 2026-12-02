@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+<meta name="robots" content="noindex" />
+<script>if (window.self !== window.top) { var t = null; try { t = localStorage.getItem('cz-site-theme'); } catch (e) {} if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; document.documentElement.className = t; } else { try { var s = localStorage.getItem('cz-theme'); if (s === 'light' || (!s && matchMedia('(prefers-color-scheme: light)').matches)) { document.documentElement.classList.remove('dark'); document.documentElement.classList.add('light'); } } catch (e) {} }</script>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Packages · mkappworks/cloudzilla — Cloudzilla</title>
+<link rel="stylesheet" href="assets/tailwind.css" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Geist:wght@400;500;600&display=swap" rel="stylesheet" />
+</head>
+<body class="min-h-screen flex flex-col antialiased font-sans">
+<div id="cz-demo-bar" style="position:relative;z-index:100;display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;padding:7px 16px;font:500 12px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;background:#16171a;color:#fafaf9">
+<span>Static demo of the Cloudzilla UI. Sample data, nothing is saved.</span>
+<a href="/demo" style="color:inherit;text-decoration:underline">All screens</a>
+<a href="/" style="color:inherit;text-decoration:underline">cloudzilla.dev</a></div>
+<a href="#main-content" class="skip-link">Skip to main content</a>
+
+<div id="cz-header" data-repo-tab="packages"></div>
+
+<main id="main-content" tabindex="-1" class="max-w-[1400px] mx-auto px-6 pt-6 pb-20 flex-1 w-full">
+  <div class="flex flex-col gap-6">
+
+    <div class="flex flex-wrap items-center gap-2 rounded-md border border-dashed border-border px-3 py-2 text-[12px] text-muted-foreground" aria-label="Mock state">
+      <span class="font-mono text-[10px] uppercase tracking-wider">Mock state</span>
+      <button type="button" data-mock-state="list" class="h-7 px-2.5 rounded-md border border-border hover:bg-accent aria-pressed:bg-accent aria-pressed:text-foreground">Packages</button>
+      <button type="button" data-mock-state="publish" class="h-7 px-2.5 rounded-md border border-border hover:bg-accent aria-pressed:bg-accent aria-pressed:text-foreground">Publish panel open</button>
+      <button type="button" data-mock-state="empty" class="h-7 px-2.5 rounded-md border border-border hover:bg-accent aria-pressed:bg-accent aria-pressed:text-foreground">Empty</button>
+      <span class="ml-auto">Other pages: <a href="package_detail.html" class="underline hover:text-foreground">package_detail.html</a> · <a href="owner_packages.html" class="underline hover:text-foreground">owner_packages.html</a></span>
+    </div>
+
+    <section class="flex flex-wrap items-start justify-between gap-4" aria-labelledby="packages-title">
+      <div class="min-w-0">
+        <h1 id="packages-title" class="text-2xl font-semibold tracking-tight">Packages</h1>
+        <p class="mt-1 text-[13px] text-muted-foreground">Container images and files published from this repository. They follow its visibility and access.</p>
+      </div>
+      <div class="relative" data-when="list publish" data-publish>
+        <button type="button" data-publish-btn aria-expanded="false" aria-haspopup="dialog" class="inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors border border-input bg-transparent hover:bg-accent hover:text-accent-foreground h-9 px-4 text-sm">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+          Publish
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M7 10l5 5 5-5"></path></svg>
+        </button>
+        <div hidden data-publish-panel role="dialog" aria-label="Publish a package" class="absolute right-0 top-full mt-1.5 z-50 w-[420px] max-w-[calc(100vw-3rem)] rounded-md border border-border bg-popover text-popover-foreground shadow-md p-3">
+          <div class="flex items-center gap-0.5 mb-2.5 p-0.5 bg-muted border border-border rounded-md" role="tablist" aria-label="Package type">
+            <button type="button" role="tab" data-ptab="container" aria-selected="true" class="flex-1 px-2.5 py-1 rounded-sm text-[12px] bg-card text-foreground shadow-xs">Container</button>
+            <button type="button" role="tab" data-ptab="generic" aria-selected="false" class="flex-1 px-2.5 py-1 rounded-sm text-[12px] text-muted-foreground hover:text-foreground">Generic file</button>
+          </div>
+          <pre data-ppanel="container" class="font-mono text-[11px] text-muted-foreground p-2 rounded-sm border border-border bg-muted overflow-x-auto whitespace-pre">docker login localhost:8080 -u malith
+docker tag myapp localhost:8080/mkappworks/myapp:1.0.0
+docker push localhost:8080/mkappworks/myapp:1.0.0</pre>
+          <pre data-ppanel="generic" hidden class="font-mono text-[11px] text-muted-foreground p-2 rounded-sm border border-border bg-muted overflow-x-auto whitespace-pre">curl -X PUT -H "Authorization: Bearer $CZ_TOKEN" \
+  --upload-file dist/app.tar.gz \
+  http://localhost:8080/api/repos/mkappworks/cloudzilla/packages/generic/app/1.0.0/app.tar.gz</pre>
+          <p class="text-[11px] text-muted-foreground mt-2">Sign in with a personal access token that has <span class="font-mono">packages:write</span> as the password. <a href="#" class="text-foreground hover:underline">Create a token</a></p>
+        </div>
+      </div>
+    </section>
+
+    <div data-when="list publish" class="flex flex-col gap-4">
+      <form onsubmit="return false">
+        <nav class="flex flex-wrap items-center gap-1 border-b border-border text-sm" aria-label="Package type">
+          <a href="#" aria-current="page" class="px-3 py-2.5 border-b -mb-px border-foreground text-foreground font-medium inline-flex items-center gap-1.5">
+            All
+            <span class="ml-0.5 text-[11px] text-muted-foreground font-mono" aria-label="4 items">4</span>
+          </a>
+          <a href="#" class="px-3 py-2.5 border-b -mb-px border-transparent text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5">
+            Container
+            <span class="ml-0.5 text-[11px] text-muted-foreground font-mono" aria-label="2 items">2</span>
+          </a>
+          <a href="#" class="px-3 py-2.5 border-b -mb-px border-transparent text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5">
+            Generic
+            <span class="ml-0.5 text-[11px] text-muted-foreground font-mono" aria-label="2 items">2</span>
+          </a>
+          <div class="ml-auto pb-1.5 hidden sm:block">
+            <label for="pkg-filter" class="sr-only">Filter packages by name</label>
+            <div class="relative">
+              <svg class="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4.3-4.3"></path></svg>
+              <input id="pkg-filter" type="search" name="q" placeholder="Filter by name" class="w-56 h-8 pl-8 pr-3 text-[13px] bg-card border border-border rounded-md placeholder:text-muted-foreground focus:outline-hidden focus:ring-2 focus:ring-ring"/>
+            </div>
+          </div>
+        </nav>
+      </form>
+
+      <section class="rounded-md border border-border bg-card overflow-hidden" aria-labelledby="pkg-table">
+        <h2 id="pkg-table" class="sr-only">Packages in mkappworks/cloudzilla</h2>
+        <table class="w-full caption-bottom text-sm">
+          <thead class="[&_tr]:border-b [&_tr]:border-border">
+            <tr class="border-b border-border">
+              <th scope="col" class="h-10 px-4 text-left align-middle text-[11px] font-medium text-muted-foreground font-mono uppercase tracking-wider">Package</th>
+              <th scope="col" class="h-10 px-4 text-left align-middle text-[11px] font-medium text-muted-foreground font-mono uppercase tracking-wider hidden md:table-cell">Type</th>
+              <th scope="col" class="h-10 px-4 text-left align-middle text-[11px] font-medium text-muted-foreground font-mono uppercase tracking-wider">Latest</th>
+              <th scope="col" class="h-10 px-4 text-left align-middle text-[11px] font-medium text-muted-foreground font-mono uppercase tracking-wider text-right hidden sm:table-cell">Downloads</th>
+              <th scope="col" class="h-10 px-4 text-left align-middle text-[11px] font-medium text-muted-foreground font-mono uppercase tracking-wider text-right hidden sm:table-cell">Updated</th>
+            </tr>
+          </thead>
+          <tbody class="[&_tr:last-child]:border-0">
+            <tr class="border-b border-border transition-colors hover:bg-muted/50">
+              <th scope="row" class="p-4 align-middle font-normal text-left">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <svg class="text-muted-foreground shrink-0" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" role="img" aria-label="Container image"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
+                  <div class="min-w-0">
+                    <a href="package_detail.html?state=container" class="text-[13px] font-medium hover:underline font-mono">cloudzilla-server</a>
+                  </div>
+                </div>
+              </th>
+              <td class="p-4 align-middle hidden md:table-cell"><span class="inline-flex items-center gap-1.5 h-[22px] px-2 rounded-full border text-[11px] font-medium border-border text-foreground">Container</span></td>
+              <td class="p-4 align-middle"><code class="font-mono px-2 py-0.5 bg-muted text-foreground border border-border rounded-sm text-[12px]">v0.4.1</code></td>
+              <td class="p-4 align-middle text-right font-mono text-[12px] hidden sm:table-cell">1,284</td>
+              <td class="p-4 align-middle text-right text-[12px] text-muted-foreground hidden sm:table-cell"><time datetime="2026-11-05T16:20:00Z">yesterday</time></td>
+            </tr>
+            <tr class="border-b border-border transition-colors hover:bg-muted/50">
+              <th scope="row" class="p-4 align-middle font-normal text-left">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <svg class="text-muted-foreground shrink-0" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" role="img" aria-label="Generic package"><polyline points="21 8 21 21 3 21 3 8"></polyline><rect x="1" y="3" width="22" height="5"></rect><line x1="10" y1="12" x2="14" y2="12"></line></svg>
+                  <div class="min-w-0">
+                    <a href="package_detail.html?state=generic" class="text-[13px] font-medium hover:underline font-mono">cz-cli</a>
+                  </div>
+                </div>
+              </th>
+              <td class="p-4 align-middle hidden md:table-cell"><span class="inline-flex items-center gap-1.5 h-[22px] px-2 rounded-full border text-[11px] font-medium border-border text-foreground">Generic</span></td>
+              <td class="p-4 align-middle"><code class="font-mono px-2 py-0.5 bg-muted text-foreground border border-border rounded-sm text-[12px]">0.4.1</code></td>
+              <td class="p-4 align-middle text-right font-mono text-[12px] hidden sm:table-cell text-muted-foreground">—</td>
+              <td class="p-4 align-middle text-right text-[12px] text-muted-foreground hidden sm:table-cell"><time datetime="2026-11-05T16:24:00Z">yesterday</time></td>
+            </tr>
+            <tr class="border-b border-border transition-colors hover:bg-muted/50">
+              <th scope="row" class="p-4 align-middle font-normal text-left">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <svg class="text-muted-foreground shrink-0" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" role="img" aria-label="Container image"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
+                  <div class="min-w-0">
+                    <a href="package_detail.html?state=container" class="text-[13px] font-medium hover:underline font-mono">cloudzilla-runner</a>
+                  </div>
+                </div>
+              </th>
+              <td class="p-4 align-middle hidden md:table-cell"><span class="inline-flex items-center gap-1.5 h-[22px] px-2 rounded-full border text-[11px] font-medium border-border text-foreground">Container</span></td>
+              <td class="p-4 align-middle"><code class="font-mono px-2 py-0.5 bg-muted text-foreground border border-border rounded-sm text-[12px]">v0.5.0-rc.1</code></td>
+              <td class="p-4 align-middle text-right font-mono text-[12px] hidden sm:table-cell">212</td>
+              <td class="p-4 align-middle text-right text-[12px] text-muted-foreground hidden sm:table-cell"><time datetime="2026-11-03T10:00:00Z">3 days ago</time></td>
+            </tr>
+            <tr class="border-b border-border transition-colors hover:bg-muted/50">
+              <th scope="row" class="p-4 align-middle font-normal text-left">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <svg class="text-muted-foreground shrink-0" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" role="img" aria-label="Generic package"><polyline points="21 8 21 21 3 21 3 8"></polyline><rect x="1" y="3" width="22" height="5"></rect><line x1="10" y1="12" x2="14" y2="12"></line></svg>
+                  <div class="min-w-0">
+                    <a href="package_detail.html?state=generic" class="text-[13px] font-medium hover:underline font-mono">migrations-bundle</a>
+                  </div>
+                </div>
+              </th>
+              <td class="p-4 align-middle hidden md:table-cell"><span class="inline-flex items-center gap-1.5 h-[22px] px-2 rounded-full border text-[11px] font-medium border-border text-foreground">Generic</span></td>
+              <td class="p-4 align-middle"><code class="font-mono px-2 py-0.5 bg-muted text-foreground border border-border rounded-sm text-[12px]">2026.11.02</code></td>
+              <td class="p-4 align-middle text-right font-mono text-[12px] hidden sm:table-cell text-muted-foreground">—</td>
+              <td class="p-4 align-middle text-right text-[12px] text-muted-foreground hidden sm:table-cell"><time datetime="2026-11-02T10:00:00Z">4 days ago</time></td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+    </div>
+
+    <section data-when="empty" class="bg-background border border-border rounded-lg p-8">
+      <p class="text-center text-muted-foreground">No packages published yet.</p>
+      <p class="mt-2 text-center text-sm text-muted-foreground">Push a container image or upload a file with a personal access token that has <span class="font-mono">packages:write</span>.</p>
+      <div class="mt-6 grid gap-6 lg:grid-cols-2">
+        <div class="min-w-0">
+          <h2 class="text-[13px] font-medium">Container image</h2>
+          <p class="mt-1 text-[12px] text-muted-foreground">Use the token as the password. An image whose <span class="font-mono">org.opencontainers.image.source</span> label points here is linked to this repository.</p>
+          <pre class="mt-3 text-xs text-foreground bg-muted rounded-sm p-3 overflow-x-auto font-mono">echo "$CZ_TOKEN" | docker login localhost:8080 \
+  -u malith --password-stdin
+docker tag cloudzilla localhost:8080/mkappworks/cloudzilla:v0.1.0
+docker push localhost:8080/mkappworks/cloudzilla:v0.1.0</pre>
+        </div>
+        <div class="min-w-0">
+          <h2 class="text-[13px] font-medium">Generic file</h2>
+          <p class="mt-1 text-[12px] text-muted-foreground">One PUT per file. The URL names the package, its version and the file.</p>
+          <pre class="mt-3 text-xs text-foreground bg-muted rounded-sm p-3 overflow-x-auto font-mono">curl -X PUT \
+  -H "Authorization: Bearer $CZ_TOKEN" \
+  --upload-file dist/cz-cli_linux_amd64.tar.gz \
+  http://localhost:8080/api/repos/mkappworks/cloudzilla/packages/generic/cz-cli/0.1.0/cz-cli_linux_amd64.tar.gz</pre>
+        </div>
+      </div>
+      <p class="mt-6 text-center text-sm text-muted-foreground">Pulling from a private repository needs <span class="font-mono">packages:read</span>. <a href="#" class="text-foreground hover:underline">Create a token in Settings → Access tokens</a></p>
+    </section>
+
+  </div>
+</main>
+
+<div id="cz-footer"></div>
+<script src="shell.js"></script>
+<script>
+  (function () {
+
+    var wrap = document.querySelector('[data-publish]');
+    var btn = wrap.querySelector('[data-publish-btn]');
+    var panel = wrap.querySelector('[data-publish-panel]');
+    function setOpen(open) { panel.hidden = !open; btn.setAttribute('aria-expanded', String(open)); }
+    btn.addEventListener('click', function () { setOpen(panel.hidden); });
+    document.addEventListener('click', function (e) { if (!wrap.contains(e.target)) setOpen(false); });
+    var ON = ['bg-card', 'text-foreground', 'shadow-xs'], OFF = ['text-muted-foreground', 'hover:text-foreground'];
+    wrap.querySelectorAll('[data-ptab]').forEach(function (t) {
+      t.addEventListener('click', function () {
+        wrap.querySelectorAll('[data-ptab]').forEach(function (o) {
+          var on = o === t;
+          ON.forEach(function (c) { o.classList.toggle(c, on); });
+          OFF.forEach(function (c) { o.classList.toggle(c, !on); });
+          o.setAttribute('aria-selected', String(on));
+        });
+        wrap.querySelectorAll('[data-ppanel]').forEach(function (p) { p.hidden = p.dataset.ppanel !== t.dataset.ptab; });
+      });
+    });
+
+    function show(state) {
+      document.querySelectorAll('[data-when]').forEach(function (el) {
+        el.toggleAttribute('hidden', el.dataset.when.split(' ').indexOf(state) < 0);
+      });
+      document.querySelectorAll('[data-mock-state]').forEach(function (b) {
+        b.setAttribute('aria-pressed', String(b.dataset.mockState === state));
+      });
+      setOpen(state === 'publish');
+    }
+    document.querySelectorAll('[data-mock-state]').forEach(function (b) {
+      b.addEventListener('click', function (e) { e.stopPropagation(); show(b.dataset.mockState); });
+    });
+    show(new URLSearchParams(location.search).get('state') || 'list');
+  })();
+</script>
+<script>
+(function () {
+  if (window.self === window.top) return;
+  var root = document.documentElement, KEY = 'cz-site-theme';
+  function theme() {
+    var t = null;
+    try { t = localStorage.getItem(KEY); } catch (e) {}
+    if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    root.classList.toggle('dark', t === 'dark');
+    root.classList.toggle('light', t === 'light');
+  }
+  theme();
+  addEventListener('storage', function (e) { if (e.key === KEY) theme(); });
+  addEventListener('message', function (e) { if (e.origin === location.origin && e.data === 'cz-theme') theme(); });
+  var bar = document.getElementById('cz-demo-bar');
+  if (bar) bar.remove();
+  var q = new URLSearchParams(location.search), frag = q.get('frag');
+  if (!frag) return;
+  function card(el) {
+    while (el && el !== document.body && !(el.classList.contains('border') && /rounded/.test(el.className))) el = el.parentElement;
+    return el === document.body ? null : el;
+  }
+  function resolve(spec, scope) {
+    scope = scope || document.querySelector('main') || document.body;
+    if (spec.indexOf('text:') === 0) {
+      var want = spec.slice(5), w = document.createTreeWalker(scope, NodeFilter.SHOW_TEXT), n;
+      while ((n = w.nextNode())) if (n.textContent.trim() === want) return card(n.parentElement);
+      return null;
+    }
+    if (spec.indexOf('card:') === 0) return card(scope.querySelector(spec.slice(5)));
+    return scope.querySelector(spec);
+  }
+  // '&click' puts a mock into one of its states first; '&hide' drops elements (comma-separated selectors).
+  if (q.get('click')) { var c = document.querySelector(q.get('click')); if (c) c.click(); }
+  (q.get('hide') || '').split(',').filter(Boolean).forEach(function (sel) {
+    try { document.querySelectorAll(sel).forEach(function (n) { n.remove(); }); } catch (e) { /* a bad selector hides nothing */ }
+  });
+  var el = resolve(frag);
+  if (!el) return;
+  // A narrower-than-frame component (the sign-in card) sits centered, as it does on its own page.
+  el.style.margin = '0 auto';
+  document.body.replaceChildren(el);
+  document.body.className = 'antialiased font-sans text-foreground';
+  document.body.style.cssText = 'margin:0;padding:1px;background:transparent';
+  root.style.background = 'transparent';
+  document.body.inert = true;
+  // '&wrap' lets long code lines wrap instead of running out of a narrow frame.
+  if (new URLSearchParams(location.search).has('wrap')) {
+    var css = document.createElement('style');
+    css.textContent = 'td:not(:has(div, p, button, table)), pre, code { white-space: pre-wrap !important; overflow-wrap: anywhere; }';
+    document.head.appendChild(css);
+  }
+  function post() {
+    // The rect is already in zoomed pixels; scrollHeight would never report less than the frame's current height.
+    parent.postMessage({ czFrame: true, h: Math.ceil(document.body.getBoundingClientRect().height) }, location.origin);
+  }
+  var pending = 0;
+  function refit() { clearTimeout(pending); pending = setTimeout(fit, 50); }
+  // '&until' ends the fragment at the bottom edge of an element inside it, so a long page stops on a card boundary.
+  function trim(z) {
+    if (!q.get('until')) return;
+    el.style.height = '';
+    var t = resolve(q.get('until'), el);
+    if (!t) return;
+    // The target can grow after layout settles (web fonts, script-drawn graphs) without any DOM mutation.
+    if (!t.czWatched) { t.czWatched = true; new ResizeObserver(refit).observe(t); }
+    // Rects come back in zoomed pixels; the height is set in CSS pixels.
+    el.style.height = Math.ceil((t.getBoundingClientRect().bottom - el.getBoundingClientRect().top) / z + 2) + 'px';
+    el.style.overflow = 'hidden';
+  }
+  // A component wider than the frame (a fixed-width job graph, say) is scaled down to fit rather than clipped.
+  function fit() {
+    // Measure unzoomed: trim() sets a CSS height, and rects taken under zoom would come back scaled.
+    document.body.style.zoom = '';
+    trim(1);
+    var extra = 0, cut = el.getBoundingClientRect().bottom;
+    el.querySelectorAll('*').forEach(function (n) {
+      // Content below the '&until' cut is hidden, so its wide log lines mustn't shrink what is shown.
+      if (n.getBoundingClientRect().top >= cut) return;
+      var d = n.scrollWidth - n.clientWidth;
+      if (d > extra && /auto|scroll/.test(getComputedStyle(n).overflowX)) extra = d;
+    });
+    var w = el.clientWidth;
+    if (extra > 4) {
+      var z = Math.max(0.5, w / (w + extra));
+      document.body.style.zoom = String(z);
+      trim(z);
+    }
+    post();
+  }
+  addEventListener('resize', fit);
+  // Some components (the CI job graph) are drawn by script after load; refit when they change.
+  new MutationObserver(refit).observe(el, { childList: true, subtree: true });
+  if (document.fonts) document.fonts.ready.then(refit);
+  fit();
+  new ResizeObserver(post).observe(document.body);
+  post();
+  // The parent's listener is a deferred module and may miss the first report.
+  addEventListener('load', post);
+  setTimeout(post, 600);
+})();
+</script>
+</body>
+</html>

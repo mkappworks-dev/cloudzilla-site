@@ -1,0 +1,53 @@
+---
+import LiveFrame from '../LiveFrame.astro';
+
+// Each row embeds a live piece of the demo; see LiveFrame.astro for the fragment options.
+const MOCK_BAR = 'div:has(> [data-mock-state])';
+const rows = [
+  {
+    title: 'Review every change before it lands',
+    body: 'People and bots review in one timeline, and nothing merges until the required reviews and checks pass.',
+    points: ['Suggested changes, applied in one click', 'Auto-merge once checks pass', 'Protected branches that require review'],
+    frame: { page: 'pr', frag: 'div.min-w-0:has(> #pr-timeline)', hide: '#pr-description, #pr-timeline > li:nth-child(-n+3), [data-when^="pr=open viewer=reviewer"], ul.divide-y > li:first-child, ul.divide-y > li:last-child, footer [data-when="head=same"], footer button.ml-auto', until: 'text:Ready to merge', h: 540, narrow: { frag: 'text:Ready to merge', height: 340 }, play: 'review', title: 'A pull request review: a bot requests changes, the maintainer replies with a fix, the bot approves, and the pull request is ready to merge' },
+  },
+  {
+    title: 'CI that speaks GitHub Actions',
+    body: 'Workflows use a documented subset of GitHub Actions, so most pipelines move over with little change.',
+    points: ['Jobs, logs and artifacts for every run', 'Your own runners, per instance or repository', 'Required checks that block the merge'],
+    frame: { play: 'ci', page: 'actions_run', frag: 'main > div', click: '[data-mock-state="success"]', hide: MOCK_BAR, until: 'card:#graph-heading', h: 420, narrow: { frag: 'main > div', click: '[data-mock-state="success"]', hide: MOCK_BAR, until: 'card:#graph-heading', height: 420 }, title: 'A successful CI run with its job graph' },
+    next: true,
+  },
+  {
+    title: 'Publish images and packages next to the code',
+    body: 'Push container images and packages to the same server that hosts your code.',
+    points: ['Works with docker push and docker pull', 'Generic packages for any other file', 'Storage counts toward each owner\'s quota'],
+    frame: { play: 'packages', page: 'package_detail', query: 'state=container', frag: 'main > div', hide: MOCK_BAR, until: 'text:Tags', h: 640, narrow: { frag: 'text:Tags', height: 300 }, title: 'A container image package with its install command and tags' },
+    next: true,
+  },
+  {
+    title: 'Enterprise sign-in, without an enterprise tier',
+    body: 'Password, Google, LDAP or SAML 2.0, with two-factor checked on every way in.',
+    points: ['Single sign-on, set up from the admin pages', 'Tokens limited to the scopes you pick', 'Suspend an account and it\'s signed out everywhere'],
+    frame: { play: 'sso', link: false, page: 'sso_settings', frag: 'main > div', hide: 'div.rounded-lg:has(#sso-ldap-form), nav[aria-label="Admin sections"] a[href="admin_settings.html"]', h: 700, title: 'The admin pages: Users, Audit log, then Single sign-on, where an admin fills in the SAML identity provider details, saves, and turns SAML on' },
+  },
+];
+---
+<section id="product">
+  <div class="pad sec-head">
+    <h2 class="h2">Familiar from the first day</h2>
+    <p class="lede">Pull requests, issues and settings are where GitHub taught your team to look for them, so switching is mostly a matter of moving the code.</p>
+  </div>
+  {rows.map((r, i) => (
+    <div class:list={['flow-row', { flip: i % 2 === 1 }]}>
+      <div class="flow-text">
+        <h3>{r.title}{r.next && <span class="pill green">Next release</span>}</h3>
+        <p>{r.body}</p>
+        <ul>{r.points.map((p) => <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>{p}</li>)}</ul>
+      </div>
+      <div class="flow-media">
+        <LiveFrame page={r.frame.page} frag={r.frame.frag} title={r.frame.title} height={r.frame.h}
+          until={r.frame.until} hide={r.frame.hide} click={r.frame.click} query={r.frame.query} wrap={r.frame.wrap} narrow={r.frame.narrow} play={r.frame.play} link={r.frame.link} />
+      </div>
+    </div>
+  ))}
+</section>

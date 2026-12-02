@@ -1,0 +1,356 @@
+[
+ {
+  "key": "server.port",
+  "env": "CZ_SERVER_PORT",
+  "default": "8080",
+  "desc": "HTTP listen port"
+ },
+ {
+  "key": "server.host",
+  "env": "CZ_SERVER_HOST",
+  "default": "0.0.0.0",
+  "desc": "HTTP listen address"
+ },
+ {
+  "key": "server.base_url",
+  "env": "CZ_SERVER_BASE_URL",
+  "default": "http://localhost:8080",
+  "desc": "Public base URL (used for CORS, OAuth, emails, noreply commit addresses)"
+ },
+ {
+  "key": "server.read_timeout",
+  "env": "CZ_SERVER_READ_TIMEOUT",
+  "default": "15s",
+  "desc": "HTTP read timeout"
+ },
+ {
+  "key": "server.write_timeout",
+  "env": "CZ_SERVER_WRITE_TIMEOUT",
+  "default": "15s",
+  "desc": "HTTP write timeout"
+ },
+ {
+  "key": "server.trusted_proxies",
+  "env": "CZ_SERVER_TRUSTED_PROXIES",
+  "default": "",
+  "desc": "Comma-separated reverse-proxy IPs/CIDRs whose `X-Forwarded-For` is believed"
+ },
+ {
+  "key": "database.dsn",
+  "env": "CZ_DATABASE_DSN",
+  "default": "local dev DSN",
+  "desc": "PostgreSQL connection string"
+ },
+ {
+  "key": "database.max_open_conns",
+  "env": "CZ_DATABASE_MAX_OPEN_CONNS",
+  "default": "10",
+  "desc": "Max open DB connections"
+ },
+ {
+  "key": "database.max_idle_conns",
+  "env": "CZ_DATABASE_MAX_IDLE_CONNS",
+  "default": "5",
+  "desc": "Max idle DB connections"
+ },
+ {
+  "key": "auth.jwt_secret",
+  "env": "CZ_AUTH_JWT_SECRET",
+  "default": "dev placeholder",
+  "desc": "JWT signing secret: change in production"
+ },
+ {
+  "key": "auth.jwt_expiry",
+  "env": "CZ_AUTH_JWT_EXPIRY",
+  "default": "24h",
+  "desc": "JWT token lifetime"
+ },
+ {
+  "key": "auth.cookie_name",
+  "env": "CZ_AUTH_COOKIE_NAME",
+  "default": "cz_token",
+  "desc": "httpOnly cookie name"
+ },
+ {
+  "key": "auth.cookie_secure",
+  "env": "CZ_AUTH_COOKIE_SECURE",
+  "default": "false",
+  "desc": "Set `Secure` flag on cookies (enable for HTTPS)"
+ },
+ {
+  "key": "git.repos_root",
+  "env": "CZ_GIT_REPOS_ROOT",
+  "default": "./git-repos",
+  "desc": "Bare git repo storage path"
+ },
+ {
+  "key": "git.ssh_port",
+  "env": "CZ_GIT_SSH_PORT",
+  "default": "2222",
+  "desc": "SSH server port for git operations"
+ },
+ {
+  "key": "git.ssh_host_key",
+  "env": "CZ_GIT_SSH_HOST_KEY",
+  "default": "./cloudzilla_host_key",
+  "desc": "SSH host key file (auto-generated if missing)"
+ },
+ {
+  "key": "oauth.google_client_id",
+  "env": "CZ_OAUTH_GOOGLE_CLIENT_ID",
+  "default": "",
+  "desc": "Google OAuth client ID (empty = disabled)"
+ },
+ {
+  "key": "oauth.google_client_secret",
+  "env": "CZ_OAUTH_GOOGLE_CLIENT_SECRET",
+  "default": "",
+  "desc": "Google OAuth client secret"
+ },
+ {
+  "key": "oauth.google_redirect_url",
+  "env": "CZ_OAUTH_GOOGLE_REDIRECT_URL",
+  "default": "http://localhost:8080/auth/google/callback",
+  "desc": "OAuth redirect URI (must match Google Console)"
+ },
+ {
+  "key": "smtp.host",
+  "env": "CZ_SMTP_HOST",
+  "default": "",
+  "desc": "SMTP server host (empty = email disabled). Also enables email-verified signup, email verification and password reset emails"
+ },
+ {
+  "key": "smtp.port",
+  "env": "CZ_SMTP_PORT",
+  "default": "587",
+  "desc": "SMTP server port"
+ },
+ {
+  "key": "smtp.username",
+  "env": "CZ_SMTP_USERNAME",
+  "default": "",
+  "desc": "SMTP username"
+ },
+ {
+  "key": "smtp.password",
+  "env": "CZ_SMTP_PASSWORD",
+  "default": "",
+  "desc": "SMTP password"
+ },
+ {
+  "key": "smtp.from",
+  "env": "CZ_SMTP_FROM",
+  "default": "noreply@localhost",
+  "desc": "From address for outgoing email"
+ },
+ {
+  "key": "smtp.tls",
+  "env": "CZ_SMTP_TLS",
+  "default": "false",
+  "desc": "Use TLS for SMTP connection"
+ },
+ {
+  "key": "import.allow_local_networks",
+  "env": "CZ_IMPORT_ALLOW_LOCAL_NETWORKS",
+  "default": "false",
+  "desc": "Let repository imports reach loopback, private and link-local addresses"
+ },
+ {
+  "key": "import.timeout",
+  "env": "CZ_IMPORT_TIMEOUT",
+  "default": "30m",
+  "desc": "Time limit for one repository import"
+ },
+ {
+  "key": "webhook.allow_local_networks",
+  "env": "CZ_WEBHOOK_ALLOW_LOCAL_NETWORKS",
+  "default": "false",
+  "desc": "Let webhooks be created for and delivered to loopback, private and link-local addresses"
+ },
+ {
+  "key": "rate_limit.enabled",
+  "env": "CZ_RATE_LIMIT_ENABLED",
+  "default": "true",
+  "desc": "Rate-limit every request that isn't a static asset"
+ },
+ {
+  "key": "rate_limit.window",
+  "env": "CZ_RATE_LIMIT_WINDOW",
+  "default": "1h",
+  "desc": "Length of the window each budget covers"
+ },
+ {
+  "key": "rate_limit.core.authenticated",
+  "env": "CZ_RATE_LIMIT_CORE_AUTHENTICATED",
+  "default": "5000",
+  "desc": "Pages and `/api/*` per signed-in bucket"
+ },
+ {
+  "key": "rate_limit.core.anonymous",
+  "env": "CZ_RATE_LIMIT_CORE_ANONYMOUS",
+  "default": "1000",
+  "desc": "Pages and `/api/*` per client IP"
+ },
+ {
+  "key": "rate_limit.git.authenticated",
+  "env": "CZ_RATE_LIMIT_GIT_AUTHENTICATED",
+  "default": "1000",
+  "desc": "Git-over-HTTP requests per signed-in bucket"
+ },
+ {
+  "key": "rate_limit.git.anonymous",
+  "env": "CZ_RATE_LIMIT_GIT_ANONYMOUS",
+  "default": "200",
+  "desc": "Git-over-HTTP requests per client IP"
+ },
+ {
+  "key": "rate_limit.archive.authenticated",
+  "env": "CZ_RATE_LIMIT_ARCHIVE_AUTHENTICATED",
+  "default": "100",
+  "desc": "Archive downloads per signed-in bucket"
+ },
+ {
+  "key": "rate_limit.archive.anonymous",
+  "env": "CZ_RATE_LIMIT_ARCHIVE_ANONYMOUS",
+  "default": "20",
+  "desc": "Archive downloads per client IP"
+ },
+ {
+  "key": "rate_limit.search.authenticated",
+  "env": "CZ_RATE_LIMIT_SEARCH_AUTHENTICATED",
+  "default": "600",
+  "desc": "Searches per signed-in bucket"
+ },
+ {
+  "key": "rate_limit.search.anonymous",
+  "env": "CZ_RATE_LIMIT_SEARCH_ANONYMOUS",
+  "default": "60",
+  "desc": "Searches per client IP"
+ },
+ {
+  "key": "quota.user.repos",
+  "env": "CZ_QUOTA_USER_REPOS",
+  "default": "0",
+  "desc": "Live repositories each user may own. `0` is unlimited"
+ },
+ {
+  "key": "quota.user.storage_bytes",
+  "env": "CZ_QUOTA_USER_STORAGE_BYTES",
+  "default": "0",
+  "desc": "Disk, in bytes, each user's repositories and wikis may use together"
+ },
+ {
+  "key": "quota.org.repos",
+  "env": "CZ_QUOTA_ORG_REPOS",
+  "default": "0",
+  "desc": "Live repositories each organization may own"
+ },
+ {
+  "key": "quota.org.storage_bytes",
+  "env": "CZ_QUOTA_ORG_STORAGE_BYTES",
+  "default": "0",
+  "desc": "Disk, in bytes, each organization's repositories and wikis may use together"
+ },
+ {
+  "key": "storage.backend",
+  "env": "CZ_STORAGE_BACKEND",
+  "default": "local",
+  "desc": "Where uploaded files such as avatars go: `local` or `s3`"
+ },
+ {
+  "key": "storage.local.root",
+  "env": "CZ_STORAGE_LOCAL_ROOT",
+  "default": "./storage",
+  "desc": "Directory for the `local` backend"
+ },
+ {
+  "key": "storage.s3.endpoint",
+  "env": "CZ_STORAGE_S3_ENDPOINT",
+  "default": "AWS",
+  "desc": "Endpoint URL of an S3-compatible server (R2, B2, Garage, versitygw)"
+ },
+ {
+  "key": "storage.s3.region",
+  "env": "CZ_STORAGE_S3_REGION",
+  "default": "us-east-1",
+  "desc": "Bucket region (`auto` for R2)"
+ },
+ {
+  "key": "storage.s3.bucket",
+  "env": "CZ_STORAGE_S3_BUCKET",
+  "default": "",
+  "desc": "Bucket name; required for `s3`"
+ },
+ {
+  "key": "storage.s3.access_key_id",
+  "env": "CZ_STORAGE_S3_ACCESS_KEY_ID",
+  "default": "",
+  "desc": "Static key; empty uses the AWS default credential chain"
+ },
+ {
+  "key": "storage.s3.secret_access_key",
+  "env": "CZ_STORAGE_S3_SECRET_ACCESS_KEY",
+  "default": "",
+  "desc": "Static secret; set with `access_key_id` or not at all"
+ },
+ {
+  "key": "storage.s3.path_style",
+  "env": "CZ_STORAGE_S3_PATH_STYLE",
+  "default": "false",
+  "desc": "Path-style URLs, needed by most self-hosted S3 servers"
+ },
+ {
+  "key": "storage.s3.prefix",
+  "env": "CZ_STORAGE_S3_PREFIX",
+  "default": "",
+  "desc": "Key prefix, so several instances can share a bucket"
+ },
+ {
+  "key": "mirror.enabled",
+  "env": "CZ_MIRROR_ENABLED",
+  "default": "true",
+  "desc": "Sync pull mirrors and offer mirror options. When off, existing mirrors stay read-only"
+ },
+ {
+  "key": "mirror.allow_local_networks",
+  "env": "CZ_MIRROR_ALLOW_LOCAL_NETWORKS",
+  "default": "false",
+  "desc": "Let pull mirrors reach loopback, private and link-local addresses"
+ },
+ {
+  "key": "mirror.min_interval",
+  "env": "CZ_MIRROR_MIN_INTERVAL",
+  "default": "10m",
+  "desc": "Shortest sync interval a mirror may use"
+ },
+ {
+  "key": "mirror.default_interval",
+  "env": "CZ_MIRROR_DEFAULT_INTERVAL",
+  "default": "8h",
+  "desc": "Sync interval for new mirrors (at most `720h`)"
+ },
+ {
+  "key": "mirror.max_concurrent",
+  "env": "CZ_MIRROR_MAX_CONCURRENT",
+  "default": "3",
+  "desc": "Syncs running at once on each server instance"
+ },
+ {
+  "key": "mirror.timeout",
+  "env": "CZ_MIRROR_TIMEOUT",
+  "default": "30m",
+  "desc": "Time limit for one sync"
+ },
+ {
+  "key": "security.secret_key",
+  "env": "CZ_SECURITY_SECRET_KEY",
+  "default": "",
+  "desc": "Key that encrypts stored credentials, such as mirror tokens. At least 32 bytes"
+ },
+ {
+  "key": "metrics.listen_addr",
+  "env": "CZ_METRICS_LISTEN_ADDR",
+  "default": "",
+  "desc": "Address of a second listener that serves only `GET /metrics`, e.g. `127.0.0.1:9090`. Empty turns it off"
+ }
+]

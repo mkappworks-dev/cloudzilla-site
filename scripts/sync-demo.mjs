@@ -167,7 +167,7 @@ for (const f of fs.readdirSync(MOCKS)) {
 }
 
 // Screens drawn for features merged after the latest tag. Update when a release ships them.
-const NEXT_RELEASE = /^(actions|actions_run|actions_status_icons|admin_runners|repo_settings_ci|owner_packages|package_detail|repo_packages|security_secrets|security_secret_alert|org_team)\.html$/;
+const NEXT_RELEASE = /^$/;
 
 const index = fs.readFileSync(path.join(MOCKS, 'index.html'), 'utf8');
 const groups = [...index.matchAll(/<section aria-labelledby="g-[^"]+">([\s\S]*?)<\/section>/g)].map(([, body]) => ({

@@ -285,37 +285,37 @@
         "file": "security_secrets.html",
         "route": "/{owner}/{repo}/security/secrets",
         "title": "Security alerts",
-        "next": true
+        "next": false
       },
       {
         "file": "security_secret_alert.html",
         "route": "/{owner}/{repo}/security/secrets/{n}",
         "title": "Security alert",
-        "next": true
+        "next": false
       },
       {
         "file": "actions.html",
         "route": "/{owner}/{repo}/actions",
         "title": "Actions",
-        "next": true
+        "next": false
       },
       {
         "file": "actions_run.html",
         "route": "/{owner}/{repo}/actions/runs/{n}",
         "title": "Actions run",
-        "next": true
+        "next": false
       },
       {
         "file": "repo_settings_ci.html",
         "route": "/{owner}/{repo}/settings/ci",
         "title": "Repository CI/CD settings",
-        "next": true
+        "next": false
       },
       {
         "file": "actions_status_icons.html",
         "route": "commit list, PR header, file tree",
         "title": "Commit status icons",
-        "next": true
+        "next": false
       }
     ]
   },
@@ -460,19 +460,19 @@
         "file": "repo_packages.html",
         "route": "/{owner}/{repo}/packages",
         "title": "Repository packages",
-        "next": true
+        "next": false
       },
       {
         "file": "package_detail.html",
         "route": "/{owner}/{repo}/packages/{type}/{name}",
         "title": "Package detail",
-        "next": true
+        "next": false
       },
       {
         "file": "owner_packages.html",
         "route": "/{owner}?tab=packages",
         "title": "Owner packages",
-        "next": true
+        "next": false
       }
     ]
   },
@@ -536,7 +536,7 @@
         "file": "org_team.html",
         "route": "/orgs/{org}/teams/{slug}",
         "title": "Team",
-        "next": true
+        "next": false
       },
       {
         "file": "topic.html",
@@ -606,7 +606,7 @@
         "file": "admin_runners.html",
         "route": "/admin/runners",
         "title": "Runners",
-        "next": true
+        "next": false
       },
       {
         "file": "forbidden.html",

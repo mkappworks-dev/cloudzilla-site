@@ -11,6 +11,7 @@ const description = `Click through ${total} screens of the Cloudzilla UI with sa
 // The hero's window opens on the dashboard; this one opens somewhere the hero doesn't go.
 const START = 'repo.html';
 const first = demo.flatMap((g) => g.screens).find((s) => s.file === START)!;
+const hasNext = demo.some((g) => g.screens.some((s) => s.next));
 // Marks screens for features merged after the latest tag, in the list and in the intro.
 const NEXT_ICON = '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>';
 const OPEN_ICON = '<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>';
@@ -20,7 +21,7 @@ const OPEN_ICON = '<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 
   <main id="main" class="sheet">
     <section class="demo-hero pad">
       <h1 class="cl-title">Every screen, with sample data</h1>
-      <p class="cl-sub">All {total} pages, from the dashboard to the admin console. Click around inside any of them; screens marked <svg class="db-next-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" set:html={NEXT_ICON} /> arrive in the next release. Nothing is saved.</p>
+      <p class="cl-sub">All {total} pages, from the dashboard to the admin console. Click around inside any of them{hasNext && <>; screens marked <svg class="db-next-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" set:html={NEXT_ICON} /> arrive in the next release</>}. Nothing is saved.</p>
     </section>
 
     <section class="demo-browser" data-demo-browser>

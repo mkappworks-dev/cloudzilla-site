@@ -78,6 +78,12 @@
   "desc": "Set `Secure` flag on cookies (enable for HTTPS)"
  },
  {
+  "key": "auth.admin_mode_ttl",
+  "env": "CZ_AUTH_ADMIN_MODE_TTL",
+  "default": "1h",
+  "desc": "How long a superadmin's admin mode lasts once entered"
+ },
+ {
   "key": "git.repos_root",
   "env": "CZ_GIT_REPOS_ROOT",
   "default": "./git-repos",
@@ -228,6 +234,18 @@
   "desc": "Searches per client IP"
  },
  {
+  "key": "rate_limit.registry.authenticated",
+  "env": "CZ_RATE_LIMIT_REGISTRY_AUTHENTICATED",
+  "default": "20000",
+  "desc": "Container registry (`/v2/*`) requests per signed-in bucket, keyed on the registry token's user; `/v2/token` counts as `core`"
+ },
+ {
+  "key": "rate_limit.registry.anonymous",
+  "env": "CZ_RATE_LIMIT_REGISTRY_ANONYMOUS",
+  "default": "2000",
+  "desc": "Container registry requests per client IP"
+ },
+ {
   "key": "quota.user.repos",
   "env": "CZ_QUOTA_USER_REPOS",
   "default": "0",
@@ -250,6 +268,18 @@
   "env": "CZ_QUOTA_ORG_STORAGE_BYTES",
   "default": "0",
   "desc": "Disk, in bytes, each organization's repositories and wikis may use together"
+ },
+ {
+  "key": "quota.user.package_bytes",
+  "env": "CZ_QUOTA_USER_PACKAGE_BYTES",
+  "default": "0",
+  "desc": "Bytes of packages (container blobs and generic files) under each user's name. Separate from `storage_bytes`"
+ },
+ {
+  "key": "quota.org.package_bytes",
+  "env": "CZ_QUOTA_ORG_PACKAGE_BYTES",
+  "default": "0",
+  "desc": "The same for each organization"
  },
  {
   "key": "storage.backend",
@@ -342,10 +372,172 @@
   "desc": "Time limit for one sync"
  },
  {
+  "key": "secret_scanning.push_protection",
+  "env": "CZ_SECRET_SCANNING_PUSH_PROTECTION",
+  "default": "true",
+  "desc": "Refuse a push that adds a high-confidence secret. When off, scanning still runs and alerts after the push"
+ },
+ {
+  "key": "secret_scanning.max_blob_bytes",
+  "env": "CZ_SECRET_SCANNING_MAX_BLOB_BYTES",
+  "default": "1048576",
+  "desc": "Blobs larger than this are not scanned"
+ },
+ {
+  "key": "secret_scanning.push_timeout",
+  "env": "CZ_SECRET_SCANNING_PUSH_TIMEOUT",
+  "default": "10s",
+  "desc": "Time limit for scanning one push; past it the push is allowed and scanned after the push"
+ },
+ {
+  "key": "secret_scanning.max_blobs",
+  "env": "CZ_SECRET_SCANNING_MAX_BLOBS",
+  "default": "5000",
+  "desc": "Most blobs scanned before a push is allowed and scanned after the push"
+ },
+ {
+  "key": "secret_scanning.backfill_timeout",
+  "env": "CZ_SECRET_SCANNING_BACKFILL_TIMEOUT",
+  "default": "5m",
+  "desc": "Time one history scan of a repository may take; past it the scan stops and the Security page says it is incomplete"
+ },
+ {
+  "key": "secret_scanning.backfill_max_blobs",
+  "env": "CZ_SECRET_SCANNING_BACKFILL_MAX_BLOBS",
+  "default": "200000",
+  "desc": "Distinct files one history scan reads before it stops as incomplete"
+ },
+ {
+  "key": "ci.enabled",
+  "env": "CZ_CI_ENABLED",
+  "default": "true",
+  "desc": "Create workflow Runs from pushes, pull requests and dispatches. Off creates none; history stays"
+ },
+ {
+  "key": "ci.max_jobs_per_run",
+  "env": "CZ_CI_MAX_JOBS_PER_RUN",
+  "default": "50",
+  "desc": "Most Jobs one Run may have after matrix expansion; a workflow over it fails the Run with a message"
+ },
+ {
+  "key": "ci.max_steps_per_run",
+  "env": "CZ_CI_MAX_STEPS_PER_RUN",
+  "default": "200",
+  "desc": "Most Steps one Run may have after matrix expansion"
+ },
+ {
+  "key": "ci.max_queued_runs_per_repo",
+  "env": "CZ_CI_MAX_QUEUED_RUNS_PER_REPO",
+  "default": "20",
+  "desc": "Queued Runs a repository may hold; the oldest queued Run is cancelled when a new one arrives past it"
+ },
+ {
+  "key": "ci.max_concurrent_runs_per_repo",
+  "env": "CZ_CI_MAX_CONCURRENT_RUNS_PER_REPO",
+  "default": "5",
+  "desc": "Runs of one repository that may be running at once; a Job of another Run waits in the queue"
+ },
+ {
+  "key": "ci.max_job_minutes",
+  "env": "CZ_CI_MAX_JOB_MINUTES",
+  "default": "360",
+  "desc": "Highest `timeout-minutes` a workflow may set on a Job"
+ },
+ {
+  "key": "ci.max_log_bytes",
+  "env": "CZ_CI_MAX_LOG_BYTES",
+  "default": "20971520 (20 MiB)",
+  "desc": "Most log bytes kept per Job; the rest is dropped after one truncation line"
+ },
+ {
+  "key": "ci.max_artifact_bytes",
+  "env": "CZ_CI_MAX_ARTIFACT_BYTES",
+  "default": "104857600 (100 MiB)",
+  "desc": "Largest artifact a Job may upload, in bytes"
+ },
+ {
+  "key": "ci.max_artifacts_per_run",
+  "env": "CZ_CI_MAX_ARTIFACTS_PER_RUN",
+  "default": "10",
+  "desc": "Most artifacts one Run attempt may upload"
+ },
+ {
+  "key": "ci.log_retention",
+  "env": "CZ_CI_LOG_RETENTION",
+  "default": "720h (30 days)",
+  "desc": "How long Job logs are kept; Run rows and statuses are kept for good"
+ },
+ {
+  "key": "ci.artifact_retention",
+  "env": "CZ_CI_ARTIFACT_RETENTION",
+  "default": "720h (30 days)",
+  "desc": "How long artifacts are kept"
+ },
+ {
+  "key": "registry.enabled",
+  "env": "CZ_REGISTRY_ENABLED",
+  "default": "true",
+  "desc": "`false` makes `/v2` answer `404`"
+ },
+ {
+  "key": "registry.max_blob_bytes",
+  "env": "CZ_REGISTRY_MAX_BLOB_BYTES",
+  "default": "5368709120 (5 GiB)",
+  "desc": "Largest blob one upload may be"
+ },
+ {
+  "key": "registry.max_sessions_per_user",
+  "env": "CZ_REGISTRY_MAX_SESSIONS_PER_USER",
+  "default": "10",
+  "desc": "Open blob upload sessions per user"
+ },
+ {
+  "key": "registry.max_inflight_bytes_per_user",
+  "env": "CZ_REGISTRY_MAX_INFLIGHT_BYTES_PER_USER",
+  "default": "10737418240 (10 GiB)",
+  "desc": "Bytes a user's open upload sessions may hold together"
+ },
+ {
+  "key": "registry.max_pending_per_user",
+  "env": "CZ_REGISTRY_MAX_PENDING_PER_USER",
+  "default": "20",
+  "desc": "Pending packages (named by a blob upload, not yet linked by a manifest push) per user"
+ },
+ {
+  "key": "registry.upload_ttl",
+  "env": "CZ_REGISTRY_UPLOAD_TTL",
+  "default": "24h",
+  "desc": "How long an upload session or a pending package lives, counted from creation"
+ },
+ {
+  "key": "registry.gc_grace",
+  "env": "CZ_REGISTRY_GC_GRACE",
+  "default": "24h",
+  "desc": "How long an unreferenced link, and then an unlinked blob, is kept before the sweep removes it"
+ },
+ {
+  "key": "packages.max_file_bytes",
+  "env": "CZ_PACKAGES_MAX_FILE_BYTES",
+  "default": "536870912 (512 MiB)",
+  "desc": "Largest generic package file, in bytes"
+ },
+ {
+  "key": "release.max_asset_bytes",
+  "env": "CZ_RELEASE_MAX_ASSET_BYTES",
+  "default": "536870912 (512 MiB)",
+  "desc": "Largest file a release asset may be, in bytes"
+ },
+ {
+  "key": "release.max_assets",
+  "env": "CZ_RELEASE_MAX_ASSETS",
+  "default": "20",
+  "desc": "Most assets one release may hold"
+ },
+ {
   "key": "security.secret_key",
   "env": "CZ_SECURITY_SECRET_KEY",
   "default": "",
-  "desc": "Key that encrypts stored credentials, such as mirror tokens. At least 32 bytes"
+  "desc": "Key that encrypts stored credentials, such as mirror tokens, and the instance commit-signing key. At least 32 bytes"
  },
  {
   "key": "metrics.listen_addr",

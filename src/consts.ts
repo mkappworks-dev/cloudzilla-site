@@ -2,7 +2,7 @@ export const SITE = {
   name: 'Cloudzilla',
   tagline: 'Self-hosted Git hosting and code review',
   description: 'A self-hosted Git forge in one Go binary. Pull requests, code review, issues and boards on your own server; PostgreSQL is the only dependency.',
-  version: 'v0.7.0',
+  version: 'v0.8.0',
   ogImage: '/og.png',
 };
 

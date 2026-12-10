@@ -4,8 +4,8 @@ import { LINKS } from '../../consts';
 const products = [
   { title: 'Code hosting', body: 'Git over SSH and smart HTTP, a code browser with blame and history, code search, and edits in the browser.', href: '/demo/app/repo.html' },
   { title: 'Pull requests', body: 'Inline review, one-click suggested changes, CODEOWNERS, draft pull requests and auto-merge.', href: '/demo/app/pr_files.html' },
-  { title: 'CI', body: 'Workflows in a documented subset of GitHub Actions syntax, on your own runners, reported as checks.', href: '/demo/app/actions_run.html', next: true },
-  { title: 'Packages', body: 'A container registry and generic packages on the server that hosts the code, inside each owner\'s quota.', href: '/demo/app/package_detail.html?state=container', next: true },
+  { title: 'CI', body: 'Workflows in a documented subset of GitHub Actions syntax, on your own runners, reported as checks.', href: '/demo/app/actions_run.html' },
+  { title: 'Packages', body: 'A container registry and generic packages on the server that hosts the code, inside each owner\'s quota.', href: '/demo/app/package_detail.html?state=container' },
   { title: 'Wiki', body: 'Markdown pages for runbooks and design notes, with every save written as a commit you can review.', href: '/demo/app/wiki.html' },
   { title: 'SSO', body: 'Passwords, Google, LDAP and SAML 2.0, with two-factor codes checked on every way in, the API included.', href: '/demo/app/sso_settings.html' },
   { title: 'Webhooks', body: 'Push, issue and pull request events, signed the way GitHub signs them and retried when a delivery fails.', href: `${LINKS.docs}#webhooks` },
@@ -21,7 +21,7 @@ const products = [
     {products.map((p) => (
       <li>
         <a class="product" href={p.href}>
-          <h3>{p.title}{p.next && <span class="pill green">Next release</span>}</h3>
+          <h3>{p.title}</h3>
           <p>{p.body}</p>
         </a>
       </li>

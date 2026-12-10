@@ -2,7 +2,7 @@ export const SITE = {
   name: 'Cloudzilla',
   tagline: 'Self-hosted Git hosting and code review',
   description: 'A self-hosted Git forge in one Go binary. Pull requests, code review, issues and boards on your own server; PostgreSQL is the only dependency.',
-  version: 'v0.7.0',
+  version: 'v0.8.0',
   ogImage: '/og.png',
 };
 
@@ -30,10 +30,50 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: 'v0.8.0',
+    date: 'DEC 2, 2026',
+    codename: 'Build and ship on your own server: CI, a package registry, secret scanning and signed commits.',
+    tag: { label: 'Latest', tone: 'green' },
+    groups: [
+      {
+        kind: 'added',
+        items: [
+          '<b>Built-in CI</b>: workflows in <span class="mono">.cloudzilla/workflows</span> using a subset of GitHub Actions syntax, run in containers on your own runners.',
+          '<b>Package registry</b>: push and pull container images with Docker or podman, and upload generic files.',
+          '<b>Secret scanning and push protection</b>: pushes that add a high-confidence secret are refused, and each repository gets an alert list.',
+          '<b>Signed commits</b> are verified and badged for GPG and SSH keys; the server signs the commits it writes.',
+          '<b>Pull requests from forks</b>.',
+          '<b>Organization teams</b> with repository grants, org-wide webhooks, and organization rename.',
+          '<b>Repository rename</b>: old paths redirect, including Git over HTTP and SSH after a rename.',
+          '<b>Release assets</b>: attach, list, and download files.',
+          'Preview web edits as a diff, recover from edit conflicts with a three-way merge, or commit to a new branch and open a pull request.',
+          'Additional email addresses and a <b>data export</b> in settings.',
+        ],
+      },
+      {
+        kind: 'improved',
+        items: [
+          '<b>Superadmins</b> now act as normal users on repositories and organizations until they enter a time-boxed <b>admin mode</b>.',
+          'Issue and pull request lists filter with <b>search qualifiers</b>, and the notifications inbox groups by thread.',
+          'Phone-width and responsive fixes, better dark mode contrast, accessibility fixes, and the new Cloudzilla mark.',
+          'The Go toolchain is bumped to 1.27.4.',
+        ],
+      },
+      {
+        kind: 'fixed',
+        items: [
+          'Typed content survives errors, and failed actions are reported instead of passing silently.',
+          'Merged pull requests keep their commits and diff.',
+          'Merge box actions require write access.',
+          'A squatted signing key can no longer attribute commits to its squatter.',
+        ],
+      },
+    ],
+  },
+  {
     version: 'v0.7.0',
     date: 'NOV 6, 2026',
     codename: 'A command line for your forge: the cz client, backups, quotas and a new inbox.',
-    tag: { label: 'Latest', tone: 'green' },
     groups: [
       {
         kind: 'added',

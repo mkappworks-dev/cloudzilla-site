@@ -15,14 +15,12 @@ const rows = [
     body: 'Workflows use a documented subset of GitHub Actions, so most pipelines move over with little change.',
     points: ['Jobs, logs and artifacts for every run', 'Your own runners, per instance or repository', 'Required checks that block the merge'],
     frame: { play: 'ci', page: 'actions_run', frag: 'main > div', click: '[data-mock-state="success"]', hide: MOCK_BAR, until: 'card:#graph-heading', h: 420, narrow: { frag: 'main > div', click: '[data-mock-state="success"]', hide: MOCK_BAR, until: 'card:#graph-heading', height: 420 }, title: 'A successful CI run with its job graph' },
-    next: true,
   },
   {
     title: 'Publish images and packages next to the code',
     body: 'Push container images and packages to the same server that hosts your code.',
     points: ['Works with docker push and docker pull', 'Generic packages for any other file', 'Storage counts toward each owner\'s quota'],
     frame: { play: 'packages', page: 'package_detail', query: 'state=container', frag: 'main > div', hide: MOCK_BAR, until: 'text:Tags', h: 640, narrow: { frag: 'text:Tags', height: 300 }, title: 'A container image package with its install command and tags' },
-    next: true,
   },
   {
     title: 'Enterprise sign-in, without an enterprise tier',
@@ -40,7 +38,7 @@ const rows = [
   {rows.map((r, i) => (
     <div class:list={['flow-row', { flip: i % 2 === 1 }]}>
       <div class="flow-text">
-        <h3>{r.title}{r.next && <span class="pill green">Next release</span>}</h3>
+        <h3>{r.title}</h3>
         <p>{r.body}</p>
         <ul>{r.points.map((p) => <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>{p}</li>)}</ul>
       </div>

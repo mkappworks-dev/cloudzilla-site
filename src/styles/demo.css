@@ -31,10 +31,6 @@
 .cz .db-group a[aria-current="page"] { background: hsl(var(--cz-border) / .08); }
 .cz .db-group a[aria-current="page"] .db-title { font-weight: 600; }
 .cz .db-title { font-size: 14px; display: flex; align-items: center; gap: 6px; }
-.cz .db-next { display: inline-flex; color: hsl(var(--cz-primary)); }
-.cz .db-next-icon { display: inline-block; width: 13px; height: 13px; color: hsl(var(--cz-primary)); vertical-align: -2px; }
-.cz .db-now .pill { font-size: 11px; padding: 3px 8px; align-self: center; }
-.cz .db-now .pill[hidden] { display: none; }
 .cz .db-empty { padding: 12px 8px; font-size: 14px; color: hsl(var(--cz-faint)); }
 
 .cz .db-stage { display: flex; flex-direction: column; min-width: 0; border: 0; border-radius: 0; box-shadow: none; }

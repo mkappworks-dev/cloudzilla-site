@@ -11,8 +11,6 @@ const description = `Click through ${total} screens of the Cloudzilla UI with sa
 // The hero's window opens on the dashboard; this one opens somewhere the hero doesn't go.
 const START = 'repo.html';
 const first = demo.flatMap((g) => g.screens).find((s) => s.file === START)!;
-// Marks screens for features merged after the latest tag, in the list and in the intro.
-const NEXT_ICON = '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>';
 const OPEN_ICON = '<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>';
 ---
 <LandingLayout title="Demo" description={description}>
@@ -20,7 +18,7 @@ const OPEN_ICON = '<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 
   <main id="main" class="sheet">
     <section class="demo-hero pad">
       <h1 class="cl-title">Every screen, with sample data</h1>
-      <p class="cl-sub">All {total} pages, from the dashboard to the admin console. Click around inside any of them; screens marked <svg class="db-next-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" set:html={NEXT_ICON} /> arrive in the next release. Nothing is saved.</p>
+      <p class="cl-sub">All {total} pages, from the dashboard to the admin console. Click around inside any of them. Nothing is saved.</p>
     </section>
 
     <section class="demo-browser" data-demo-browser>
@@ -36,8 +34,8 @@ const OPEN_ICON = '<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 
             <ul>
               {g.screens.map((s) => (
                 <li>
-                  <a href={`/demo/app/${s.file}`} data-db-screen={s.file} data-db-title={s.title} data-db-route={s.route} data-db-next={s.next ? '' : undefined} aria-current={s.file === START ? 'page' : undefined}>
-                    <span class="db-title">{s.title}{s.next && <span class="db-next" title="Next release"><svg class="db-next-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" set:html={NEXT_ICON} /><span class="sr-only">Next release</span></span>}</span>
+                  <a href={`/demo/app/${s.file}`} data-db-screen={s.file} data-db-title={s.title} data-db-route={s.route} aria-current={s.file === START ? 'page' : undefined}>
+                    <span class="db-title">{s.title}</span>
                   </a>
                 </li>
               ))}
@@ -56,7 +54,7 @@ const OPEN_ICON = '<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
             <span>Screens</span>
           </button>
-          <span class="db-now"><b data-db-now-title>{first.title}</b><code data-db-now-route>{first.route}</code><span class="pill green" data-db-now-next hidden={!first.next}>Next release</span></span>
+          <span class="db-now"><b data-db-now-title>{first.title}</b><code data-db-now-route>{first.route}</code></span>
           <span class="window-note">Sample data</span>
           <a class="window-open" href={`/demo/app/${START}`} target="_blank" rel="noopener" data-window-open>Open full screen<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={OPEN_ICON} /></a>
         </div>

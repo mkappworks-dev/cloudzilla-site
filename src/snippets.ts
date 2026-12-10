@@ -9,14 +9,14 @@ export const DOCKER_START = {
   -e CZ_DATABASE_DSN=postgres://cz:secret@your-postgres-host:5432/cloudzilla?sslmode=disable \\
   -e CZ_SERVER_BASE_URL=https://git.example.com \\
   -e CZ_AUTH_JWT_SECRET=replace-with-a-long-random-string \\
-  ghcr.io/mkappworks-dev/cloudzilla-app:v0.7.0`,
+  ghcr.io/mkappworks-dev/cloudzilla-app:v0.8.0`,
   html: `<span class="c-prompt">$</span> docker run -d <span class="c-flag">--name</span> cloudzilla <span class="c-flag">\\</span>
     <span class="c-flag">-p</span> 8080:8080 <span class="c-flag">-p</span> 2222:2222 <span class="c-flag">\\</span>
     <span class="c-flag">-v</span> cloudzilla_data:/data <span class="c-flag">\\</span>
     <span class="c-flag">-e</span> CZ_DATABASE_DSN=<span class="c-str">postgres://cz:secret@your-postgres-host:5432/cloudzilla?sslmode=disable</span> <span class="c-flag">\\</span>
     <span class="c-flag">-e</span> CZ_SERVER_BASE_URL=<span class="c-str">https://git.example.com</span> <span class="c-flag">\\</span>
     <span class="c-flag">-e</span> CZ_AUTH_JWT_SECRET=<span class="c-str">replace-with-a-long-random-string</span> <span class="c-flag">\\</span>
-    ghcr.io/mkappworks-dev/cloudzilla-app:v0.7.0`,
+    ghcr.io/mkappworks-dev/cloudzilla-app:v0.8.0`,
 };
 
 export const DOCKER_MIGRATE = {
@@ -27,7 +27,7 @@ export const DOCKER_MIGRATE = {
 export const COMPOSE = {
   copy: `services:
   cloudzilla:
-    image: ghcr.io/mkappworks-dev/cloudzilla-app:v0.7.0
+    image: ghcr.io/mkappworks-dev/cloudzilla-app:v0.8.0
     ports: ["8080:8080", "2222:2222"]
     volumes: ["cloudzilla_data:/data"]
     environment:
@@ -49,7 +49,7 @@ volumes:
   cloudzilla_data:`,
   html: `<span class="c-comment">services:</span>
   cloudzilla:
-    image: ghcr.io/mkappworks-dev/cloudzilla-app:v0.7.0
+    image: ghcr.io/mkappworks-dev/cloudzilla-app:v0.8.0
     ports: [<span class="c-str">"8080:8080"</span>, <span class="c-str">"2222:2222"</span>]
     volumes: [<span class="c-str">"cloudzilla_data:/data"</span>]
     environment:

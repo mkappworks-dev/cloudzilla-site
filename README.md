@@ -59,8 +59,7 @@ bun run sync-demo                 # reads ../cloudzilla-app
 node scripts/sync-demo.mjs ~/src/cloudzilla-app
 ```
 
-It also writes `src/data/demo.json`, the screen index `/demo` renders. Screens for features merged after the latest tag
-are listed in `NEXT_RELEASE` in the script; trim it when a release ships them. The landing page embeds the same
+It also writes `src/data/demo.json`, the screen index `/demo` renders. The landing page embeds the same
 pages live (`DemoWindow.astro`, `LiveFrame.astro`), so there are no product screenshots to keep up to date.
 
 ## Notes

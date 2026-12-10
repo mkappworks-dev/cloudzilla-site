@@ -5,74 +5,62 @@
       {
         "file": "home.html",
         "route": "/",
-        "title": "Home",
-        "next": false
+        "title": "Home"
       },
       {
         "file": "activity.html",
         "route": "/activity",
-        "title": "Activity",
-        "next": false
+        "title": "Activity"
       },
       {
         "file": "attention.html",
         "route": "/attention",
-        "title": "Needs attention",
-        "next": false
+        "title": "Needs attention"
       },
       {
         "file": "notifications.html",
         "route": "/notifications",
-        "title": "Notifications",
-        "next": false
+        "title": "Notifications"
       },
       {
         "file": "my_repositories.html",
         "route": "/repos",
-        "title": "Your repositories",
-        "next": false
+        "title": "Your repositories"
       },
       {
         "file": "my_pulls.html",
         "route": "/pulls",
-        "title": "Your pull requests",
-        "next": false
+        "title": "Your pull requests"
       },
       {
         "file": "my_issues.html",
         "route": "/issues",
-        "title": "Your issues",
-        "next": false
+        "title": "Your issues"
       },
       {
         "file": "stars.html",
         "route": "/stars",
-        "title": "Your stars",
-        "next": false
+        "title": "Your stars"
       },
       {
         "file": "profile.html",
         "route": "/{user}",
-        "title": "Public profile",
-        "next": false
+        "title": "Public profile"
       },
       {
         "file": "account_settings.html",
         "route": "/settings",
-        "title": "Account settings",
-        "next": false
+        "title": "Account settings"
       },
       {
         "file": "repo_transfers.html",
         "route": "/repos/transfers",
-        "title": "Repository transfers",
-        "next": false
+        "title": "Repository transfers"
       },
       {
         "file": "repo_import.html",
         "route": "/repos/import · /repos/import/{id}",
-        "title": "Import a repository",
-        "next": false
+        "title": "Import a repository"
       }
     ]
   },
@@ -82,104 +70,87 @@
       {
         "file": "repo.html",
         "route": "/{owner}/{repo}",
-        "title": "Repository overview",
-        "next": false
+        "title": "Repository overview"
       },
       {
         "file": "tree.html",
         "route": "/{owner}/{repo}/tree/…",
-        "title": "File tree",
-        "next": false
+        "title": "File tree"
       },
       {
         "file": "blob.html",
         "route": "/{owner}/{repo}/blob/…",
-        "title": "File view",
-        "next": false
+        "title": "File view"
       },
       {
         "file": "blame.html",
         "route": "/{owner}/{repo}/blame/…",
-        "title": "Blame",
-        "next": false
+        "title": "Blame"
       },
       {
         "file": "raw.html",
         "route": "/{owner}/{repo}/raw/…",
-        "title": "Raw file",
-        "next": false
+        "title": "Raw file"
       },
       {
         "file": "commits.html",
         "route": "/{owner}/{repo}/commits/{ref}",
-        "title": "Commits",
-        "next": false
+        "title": "Commits"
       },
       {
         "file": "commit.html",
         "route": "/{owner}/{repo}/commit/{sha}",
-        "title": "Commit",
-        "next": false
+        "title": "Commit"
       },
       {
         "file": "contributors.html",
         "route": "/{owner}/{repo}/graphs/contributors",
-        "title": "Contributors",
-        "next": false
+        "title": "Contributors"
       },
       {
         "file": "dependencies.html",
         "route": "/{owner}/{repo}/network/dependencies",
-        "title": "Dependencies",
-        "next": false
+        "title": "Dependencies"
       },
       {
         "file": "pulse.html",
         "route": "/{owner}/{repo}/pulse",
-        "title": "Pulse",
-        "next": false
+        "title": "Pulse"
       },
       {
         "file": "settings.html",
         "route": "/{owner}/{repo}/settings",
-        "title": "Repository settings",
-        "next": false
+        "title": "Repository settings"
       },
       {
         "file": "new_repo.html",
         "route": "/repos/new",
-        "title": "New repository",
-        "next": false
+        "title": "New repository"
       },
       {
         "file": "refs.html",
         "route": "/{owner}/{repo}/refs",
-        "title": "Branches and tags",
-        "next": false
+        "title": "Branches and tags"
       },
       {
         "file": "new_file.html",
         "route": "/{owner}/{repo}/new/{ref}",
-        "title": "New file",
-        "next": false
+        "title": "New file"
       },
       {
         "file": "edit_file.html",
         "route": "/{owner}/{repo}/edit/{ref}/{path}",
-        "title": "Edit file",
-        "next": false
+        "title": "Edit file"
       },
       {
         "file": "stargazers.html",
         "route": "/{owner}/{repo}/stargazers",
-        "title": "Stargazers",
-        "next": false
+        "title": "Stargazers"
       },
       {
         "file": "repo_fork.html",
         "route": "/{owner}/{repo}/fork",
-        "title": "Fork repository",
-        "next": false
+        "title": "Fork repository"
       }
     ]
   },
@@ -189,56 +160,47 @@
       {
         "file": "issues.html",
         "route": "/{owner}/{repo}/issues",
-        "title": "Issues",
-        "next": false
+        "title": "Issues"
       },
       {
         "file": "issues_closed.html",
         "route": "/{owner}/{repo}/issues?q=is:closed",
-        "title": "Issues, closed",
-        "next": false
+        "title": "Issues, closed"
       },
       {
         "file": "issues_filtered.html",
         "route": "/{owner}/{repo}/issues?q=label:bug",
-        "title": "Issues, filtered",
-        "next": false
+        "title": "Issues, filtered"
       },
       {
         "file": "issue_detail.html",
         "route": "/{owner}/{repo}/issues/{n}",
-        "title": "Issue detail",
-        "next": false
+        "title": "Issue detail"
       },
       {
         "file": "issue_detail_closed.html",
         "route": "/{owner}/{repo}/issues/{n}",
-        "title": "Issue detail, closed",
-        "next": false
+        "title": "Issue detail, closed"
       },
       {
         "file": "issue_new.html",
         "route": "/{owner}/{repo}/issues/new",
-        "title": "New issue",
-        "next": false
+        "title": "New issue"
       },
       {
         "file": "milestones.html",
         "route": "/{owner}/{repo}/milestones",
-        "title": "Milestones",
-        "next": false
+        "title": "Milestones"
       },
       {
         "file": "milestone_detail.html",
         "route": "/{owner}/{repo}/milestones/{n}",
-        "title": "Milestone detail",
-        "next": false
+        "title": "Milestone detail"
       },
       {
         "file": "milestone_new.html",
         "route": "/{owner}/{repo}/milestones/new",
-        "title": "New milestone",
-        "next": false
+        "title": "New milestone"
       }
     ]
   },
@@ -248,74 +210,62 @@
       {
         "file": "pulls.html",
         "route": "/{owner}/{repo}/pulls",
-        "title": "Pull requests",
-        "next": false
+        "title": "Pull requests"
       },
       {
         "file": "pull_new.html",
         "route": "/{owner}/{repo}/pulls/new",
-        "title": "New pull request",
-        "next": false
+        "title": "New pull request"
       },
       {
         "file": "pr.html",
         "route": "/{owner}/{repo}/pulls/{n}",
-        "title": "Pull request",
-        "next": false
+        "title": "Pull request"
       },
       {
         "file": "pr_commits.html",
         "route": "/{owner}/{repo}/pulls/{n}/commits",
-        "title": "Pull request commits",
-        "next": false
+        "title": "Pull request commits"
       },
       {
         "file": "pr_files.html",
         "route": "/{owner}/{repo}/pulls/{n}/files",
-        "title": "Pull request files",
-        "next": false
+        "title": "Pull request files"
       },
       {
         "file": "pr_checks.html",
         "route": "/{owner}/{repo}/pulls/{n}/checks",
-        "title": "Pull request checks",
-        "next": false
+        "title": "Pull request checks"
       },
       {
         "file": "security_secrets.html",
         "route": "/{owner}/{repo}/security/secrets",
-        "title": "Security alerts",
-        "next": false
+        "title": "Security alerts"
       },
       {
         "file": "security_secret_alert.html",
         "route": "/{owner}/{repo}/security/secrets/{n}",
-        "title": "Security alert",
-        "next": false
+        "title": "Security alert"
       },
       {
         "file": "actions.html",
         "route": "/{owner}/{repo}/actions",
-        "title": "Actions",
-        "next": false
+        "title": "Actions"
       },
       {
         "file": "actions_run.html",
         "route": "/{owner}/{repo}/actions/runs/{n}",
-        "title": "Actions run",
-        "next": false
+        "title": "Actions run"
       },
       {
         "file": "repo_settings_ci.html",
         "route": "/{owner}/{repo}/settings/ci",
-        "title": "Repository CI/CD settings",
-        "next": false
+        "title": "Repository CI/CD settings"
       },
       {
         "file": "actions_status_icons.html",
         "route": "commit list, PR header, file tree",
-        "title": "Commit status icons",
-        "next": false
+        "title": "Commit status icons"
       }
     ]
   },
@@ -325,38 +275,32 @@
       {
         "file": "discussions.html",
         "route": "/{owner}/{repo}/discussions",
-        "title": "Discussions",
-        "next": false
+        "title": "Discussions"
       },
       {
         "file": "discussions_answered.html",
         "route": "/{owner}/{repo}/discussions",
-        "title": "Discussions, answered",
-        "next": false
+        "title": "Discussions, answered"
       },
       {
         "file": "discussions_closed.html",
         "route": "/{owner}/{repo}/discussions",
-        "title": "Discussions, closed",
-        "next": false
+        "title": "Discussions, closed"
       },
       {
         "file": "discussion_detail.html",
         "route": "/{owner}/{repo}/discussions/{n}",
-        "title": "Discussion detail",
-        "next": false
+        "title": "Discussion detail"
       },
       {
         "file": "discussion_detail_locked.html",
         "route": "/{owner}/{repo}/discussions/{n}",
-        "title": "Discussion detail, locked",
-        "next": false
+        "title": "Discussion detail, locked"
       },
       {
         "file": "discussion_new.html",
         "route": "/{owner}/{repo}/discussions/new",
-        "title": "New discussion",
-        "next": false
+        "title": "New discussion"
       }
     ]
   },
@@ -366,14 +310,12 @@
       {
         "file": "project.html",
         "route": "/{owner}/{repo}/projects",
-        "title": "Projects",
-        "next": false
+        "title": "Projects"
       },
       {
         "file": "project_board.html",
         "route": "/{owner}/{repo}/projects/{id}",
-        "title": "Project board",
-        "next": false
+        "title": "Project board"
       }
     ]
   },
@@ -383,50 +325,42 @@
       {
         "file": "wiki.html",
         "route": "/{owner}/{repo}/wiki",
-        "title": "Wiki home",
-        "next": false
+        "title": "Wiki home"
       },
       {
         "file": "wiki_new.html",
         "route": "/{owner}/{repo}/wiki/new",
-        "title": "New wiki page",
-        "next": false
+        "title": "New wiki page"
       },
       {
         "file": "wiki_edit.html",
         "route": "/{owner}/{repo}/wiki/{slug}/edit",
-        "title": "Edit wiki page",
-        "next": false
+        "title": "Edit wiki page"
       },
       {
         "file": "wiki_architecture.html",
         "route": "/{owner}/{repo}/wiki/architecture",
-        "title": "Wiki: Architecture",
-        "next": false
+        "title": "Wiki: Architecture"
       },
       {
         "file": "wiki_code_of_conduct.html",
         "route": "/{owner}/{repo}/wiki/code-of-conduct",
-        "title": "Wiki: Code of Conduct",
-        "next": false
+        "title": "Wiki: Code of Conduct"
       },
       {
         "file": "wiki_contributing.html",
         "route": "/{owner}/{repo}/wiki/contributing",
-        "title": "Wiki: Contributing",
-        "next": false
+        "title": "Wiki: Contributing"
       },
       {
         "file": "wiki_release_process.html",
         "route": "/{owner}/{repo}/wiki/release-process",
-        "title": "Wiki: Release process",
-        "next": false
+        "title": "Wiki: Release process"
       },
       {
         "file": "wiki_setup_on_mac.html",
         "route": "/{owner}/{repo}/wiki/setup-on-mac",
-        "title": "Wiki: Setup on Mac",
-        "next": false
+        "title": "Wiki: Setup on Mac"
       }
     ]
   },
@@ -436,20 +370,17 @@
       {
         "file": "releases.html",
         "route": "/{owner}/{repo}/releases",
-        "title": "Releases",
-        "next": false
+        "title": "Releases"
       },
       {
         "file": "release_detail.html",
         "route": "/{owner}/{repo}/releases/tag/{tag}",
-        "title": "Release detail",
-        "next": false
+        "title": "Release detail"
       },
       {
         "file": "release_new.html",
         "route": "/{owner}/{repo}/releases/new",
-        "title": "New release",
-        "next": false
+        "title": "New release"
       }
     ]
   },
@@ -459,20 +390,17 @@
       {
         "file": "repo_packages.html",
         "route": "/{owner}/{repo}/packages",
-        "title": "Repository packages",
-        "next": false
+        "title": "Repository packages"
       },
       {
         "file": "package_detail.html",
         "route": "/{owner}/{repo}/packages/{type}/{name}",
-        "title": "Package detail",
-        "next": false
+        "title": "Package detail"
       },
       {
         "file": "owner_packages.html",
         "route": "/{owner}?tab=packages",
-        "title": "Owner packages",
-        "next": false
+        "title": "Owner packages"
       }
     ]
   },
@@ -482,26 +410,22 @@
       {
         "file": "gists.html",
         "route": "/gists",
-        "title": "Explore gists",
-        "next": false
+        "title": "Explore gists"
       },
       {
         "file": "gist_detail.html",
         "route": "/gists/{id}",
-        "title": "Gist detail",
-        "next": false
+        "title": "Gist detail"
       },
       {
         "file": "gist_edit.html",
         "route": "/gists/{id}/edit",
-        "title": "Edit gist",
-        "next": false
+        "title": "Edit gist"
       },
       {
         "file": "gist_new.html",
         "route": "/gists/new",
-        "title": "New gist",
-        "next": false
+        "title": "New gist"
       }
     ]
   },
@@ -511,38 +435,32 @@
       {
         "file": "organizations.html",
         "route": "/organizations",
-        "title": "Your organizations",
-        "next": false
+        "title": "Your organizations"
       },
       {
         "file": "new_organization.html",
         "route": "/organizations/new",
-        "title": "New organization",
-        "next": false
+        "title": "New organization"
       },
       {
         "file": "org_profile.html",
         "route": "/{org}",
-        "title": "Organization profile",
-        "next": false
+        "title": "Organization profile"
       },
       {
         "file": "org_settings.html",
         "route": "/orgs/{org}/settings",
-        "title": "Organization settings",
-        "next": false
+        "title": "Organization settings"
       },
       {
         "file": "org_team.html",
         "route": "/orgs/{org}/teams/{slug}",
-        "title": "Team",
-        "next": false
+        "title": "Team"
       },
       {
         "file": "topic.html",
         "route": "/topic/{name}",
-        "title": "Topic",
-        "next": false
+        "title": "Topic"
       }
     ]
   },
@@ -552,20 +470,17 @@
       {
         "file": "search.html",
         "route": "/search",
-        "title": "Search",
-        "next": false
+        "title": "Search"
       },
       {
         "file": "explore.html",
         "route": "/explore",
-        "title": "Explore",
-        "next": false
+        "title": "Explore"
       },
       {
         "file": "code_search.html",
         "route": "/search/code",
-        "title": "Code search",
-        "next": false
+        "title": "Code search"
       }
     ]
   },
@@ -575,56 +490,47 @@
       {
         "file": "admin_settings.html",
         "route": "/admin/settings",
-        "title": "Instance settings",
-        "next": false
+        "title": "Instance settings"
       },
       {
         "file": "admin_users.html",
         "route": "/admin/users",
-        "title": "Users",
-        "next": false
+        "title": "Users"
       },
       {
         "file": "admin_user.html",
         "route": "/admin/users/{username}",
-        "title": "User",
-        "next": false
+        "title": "User"
       },
       {
         "file": "audit_log.html",
         "route": "/admin/audit-log",
-        "title": "Audit log",
-        "next": false
+        "title": "Audit log"
       },
       {
         "file": "sso_settings.html",
         "route": "/admin/sso",
-        "title": "Single sign-on",
-        "next": false
+        "title": "Single sign-on"
       },
       {
         "file": "admin_runners.html",
         "route": "/admin/runners",
-        "title": "Runners",
-        "next": false
+        "title": "Runners"
       },
       {
         "file": "forbidden.html",
         "route": "any 403",
-        "title": "Access denied",
-        "next": false
+        "title": "Access denied"
       },
       {
         "file": "server_error.html",
         "route": "any 500",
-        "title": "Server error",
-        "next": false
+        "title": "Server error"
       },
       {
         "file": "admin_mode.html",
         "route": "/admin/mode",
-        "title": "Admin mode",
-        "next": false
+        "title": "Admin mode"
       }
     ]
   },
@@ -634,56 +540,47 @@
       {
         "file": "login.html",
         "route": "/login",
-        "title": "Sign in",
-        "next": false
+        "title": "Sign in"
       },
       {
         "file": "register.html",
         "route": "/register",
-        "title": "Register",
-        "next": false
+        "title": "Register"
       },
       {
         "file": "forgot_password.html",
         "route": "/auth/password/forgot",
-        "title": "Forgot password",
-        "next": false
+        "title": "Forgot password"
       },
       {
         "file": "reset_password.html",
         "route": "/auth/password/reset/{token}",
-        "title": "Reset password",
-        "next": false
+        "title": "Reset password"
       },
       {
         "file": "totp_verify.html",
         "route": "/auth/2fa",
-        "title": "Two-factor code",
-        "next": false
+        "title": "Two-factor code"
       },
       {
         "file": "verify_email.html",
         "route": "/verify-email",
-        "title": "Verify email",
-        "next": false
+        "title": "Verify email"
       },
       {
         "file": "signup_complete.html",
         "route": "/register/complete/{token}",
-        "title": "Finish signing up",
-        "next": false
+        "title": "Finish signing up"
       },
       {
         "file": "invite.html",
         "route": "/invite/{token}",
-        "title": "Accept invite",
-        "next": false
+        "title": "Accept invite"
       },
       {
         "file": "terms.html",
         "route": "/terms",
-        "title": "Terms of Service",
-        "next": false
+        "title": "Terms of Service"
       }
     ]
   }

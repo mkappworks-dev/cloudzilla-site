@@ -34,9 +34,8 @@ backup, restore, reset-2fa), the `cz` command-line client, Prometheus metrics, a
 
 ## Capabilities and Constraints
 
-- Status: alpha. Latest tagged release v0.7.0 (Nov 6, 2026). Built-in CI (workflows, runs, runners), a package registry
-  (OCI images and generic files), cross-repository pull requests, signed commits and secret scanning are on `main` but
-  not in a tagged release; label them "next release" wherever they appear.
+- Status: alpha. Latest tagged release v0.8.0 (Dec 2, 2026). Label features that are on `main` but not in a tagged release
+  "next release" wherever they appear.
 - PostgreSQL is required. Say "PostgreSQL is the only dependency", never "no dependencies".
 - License: Business Source License 1.1; each release converts to Apache 2.0 four years after it ships. Say
   "source-available", never "open source".

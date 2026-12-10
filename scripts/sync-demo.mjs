@@ -166,9 +166,6 @@ for (const f of fs.readdirSync(MOCKS)) {
   fs.writeFileSync(path.join(OUT, f), src);
 }
 
-// Screens drawn for features merged after the latest tag. Update when a release ships them.
-const NEXT_RELEASE = /^$/;
-
 const index = fs.readFileSync(path.join(MOCKS, 'index.html'), 'utf8');
 const groups = [...index.matchAll(/<section aria-labelledby="g-[^"]+">([\s\S]*?)<\/section>/g)].map(([, body]) => ({
   title: body.match(/<h2[^>]*>([^<]+)<\/h2>/)[1].trim(),
@@ -176,7 +173,6 @@ const groups = [...index.matchAll(/<section aria-labelledby="g-[^"]+">([\s\S]*?)
     file,
     route: route.replace(/&amp;/g, '&'),
     title: title.replace(/&amp;/g, '&').trim(),
-    next: NEXT_RELEASE.test(file),
   })),
 }));
 const manifest = path.join(SITE, 'src', 'data', 'demo.json');

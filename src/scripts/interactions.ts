@@ -262,8 +262,6 @@ function wireDemoBrowser() {
     links.forEach((a) => (a === hit ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
     if (nowTitle) nowTitle.textContent = hit.dataset.dbTitle ?? '';
     if (nowRoute) nowRoute.textContent = hit.dataset.dbRoute ?? '';
-    const next = root.querySelector<HTMLElement>('[data-db-now-next]');
-    if (next) next.hidden = !('dbNext' in hit.dataset);
     if (open) open.href = `/demo/app/${file}`;
     // replaceState, not pushState: the frame's own navigations already give Back/Forward their steps.
     const url = new URL(location.href);

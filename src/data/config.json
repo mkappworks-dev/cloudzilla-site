@@ -54,10 +54,22 @@
   "desc": "Max idle DB connections"
  },
  {
+  "key": "database.auto_migrate",
+  "env": "CZ_DATABASE_AUTO_MIGRATE",
+  "default": "false",
+  "desc": "Apply pending migrations at server start, under the same lock as `cz-admin migrate`"
+ },
+ {
   "key": "auth.jwt_secret",
   "env": "CZ_AUTH_JWT_SECRET",
   "default": "dev placeholder",
   "desc": "JWT signing secret: change in production"
+ },
+ {
+  "key": "auth.allow_insecure_jwt_secret",
+  "env": "CZ_AUTH_ALLOW_INSECURE_JWT_SECRET",
+  "default": "false",
+  "desc": "Start on a short or published `jwt_secret`. Local development only"
  },
  {
   "key": "auth.jwt_expiry",
@@ -100,6 +112,18 @@
   "env": "CZ_GIT_SSH_HOST_KEY",
   "default": "./cloudzilla_host_key",
   "desc": "SSH host key file (auto-generated if missing)"
+ },
+ {
+  "key": "git.max_pack_bytes",
+  "env": "CZ_GIT_MAX_PACK_BYTES",
+  "default": "2147483648",
+  "desc": "Cap on a pushed or imported pack after decompression (`0` = no cap)"
+ },
+ {
+  "key": "git.ssh_max_session",
+  "env": "CZ_GIT_SSH_MAX_SESSION",
+  "default": "2h",
+  "desc": "Absolute lifetime of an SSH connection (`0` disables)"
  },
  {
   "key": "oauth.google_client_id",
@@ -246,6 +270,54 @@
   "desc": "Container registry requests per client IP"
  },
  {
+  "key": "rate_limit.lfs.authenticated",
+  "env": "CZ_RATE_LIMIT_LFS_AUTHENTICATED",
+  "default": "20000",
+  "desc": "Git LFS requests per signed-in bucket"
+ },
+ {
+  "key": "rate_limit.lfs.anonymous",
+  "env": "CZ_RATE_LIMIT_LFS_ANONYMOUS",
+  "default": "2000",
+  "desc": "Git LFS requests per client IP"
+ },
+ {
+  "key": "lfs.enabled",
+  "env": "CZ_LFS_ENABLED",
+  "default": "true",
+  "desc": "Serve Git LFS; `false` makes its endpoints `404`"
+ },
+ {
+  "key": "lfs.max_object_bytes",
+  "env": "CZ_LFS_MAX_OBJECT_BYTES",
+  "default": "5368709120",
+  "desc": "Largest LFS object (5 GiB, the most one S3 put takes)"
+ },
+ {
+  "key": "lfs.verify_pointers_on_push",
+  "env": "CZ_LFS_VERIFY_POINTERS_ON_PUSH",
+  "default": "true",
+  "desc": "Refuse a push whose new LFS pointers name objects the repository doesn't link"
+ },
+ {
+  "key": "lfs.push_check_max_blobs",
+  "env": "CZ_LFS_PUSH_CHECK_MAX_BLOBS",
+  "default": "10000",
+  "desc": "Small blobs the push check reads per push before letting the rest through unchecked; `0` reads them all"
+ },
+ {
+  "key": "lfs.prune_unreferenced",
+  "env": "CZ_LFS_PRUNE_UNREFERENCED",
+  "default": "false",
+  "desc": "Let the daily sweep unlink LFS objects no ref's history points to; the same as `cz-admin lfs prune`"
+ },
+ {
+  "key": "lfs.gc_grace",
+  "env": "CZ_LFS_GC_GRACE",
+  "default": "24h",
+  "desc": "How long an LFS object no repository links is kept"
+ },
+ {
   "key": "quota.user.repos",
   "env": "CZ_QUOTA_USER_REPOS",
   "default": "0",
@@ -278,6 +350,18 @@
  {
   "key": "quota.org.package_bytes",
   "env": "CZ_QUOTA_ORG_PACKAGE_BYTES",
+  "default": "0",
+  "desc": "Bytes of LFS objects each organization's repositories link, each object once"
+ },
+ {
+  "key": "quota.user.lfs_bytes",
+  "env": "CZ_QUOTA_USER_LFS_BYTES",
+  "default": "0",
+  "desc": "Bytes of LFS objects each user's repositories link, each object once"
+ },
+ {
+  "key": "quota.org.lfs_bytes",
+  "env": "CZ_QUOTA_ORG_LFS_BYTES",
   "default": "0",
   "desc": "The same for each organization"
  },
@@ -544,5 +628,29 @@
   "env": "CZ_METRICS_LISTEN_ADDR",
   "default": "",
   "desc": "Address of a second listener that serves only `GET /metrics`, e.g. `127.0.0.1:9090`. Empty turns it off"
+ },
+ {
+  "key": "retention.webhook_deliveries",
+  "env": "CZ_RETENTION_WEBHOOK_DELIVERIES",
+  "default": "720h",
+  "desc": "How long webhook deliveries, payload included, are kept (`0` keeps them forever)"
+ },
+ {
+  "key": "retention.read_notifications",
+  "env": "CZ_RETENTION_READ_NOTIFICATIONS",
+  "default": "2160h",
+  "desc": "How long read notifications are kept, counted from when they were created (`0` keeps them forever)"
+ },
+ {
+  "key": "advisories.stale_after",
+  "env": "CZ_ADVISORIES_STALE_AFTER",
+  "default": "720h",
+  "desc": "Age after which the Dependencies page says the advisory feed is out of date"
+ },
+ {
+  "key": "advisories.external_links",
+  "env": "CZ_ADVISORIES_EXTERNAL_LINKS",
+  "default": "true",
+  "desc": "Registry and osv.dev links on the Dependencies page; `false` removes every outbound link, for an air-gapped install"
  }
 ]

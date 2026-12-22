@@ -18,7 +18,13 @@
 <a href="/" style="color:inherit;text-decoration:underline">cloudzilla.dev</a></div>
 <a href="#main-content" class="skip-link">Skip to main content</a>
 
-<div id="cz-header" data-owner="acme-corp"></div>
+<script>
+  // ?tab=teams is the Teams view; the header mount reads its data attributes on load.
+  var teamsView = /[?&]tab=teams(&|$)/.test(location.search);
+  // ?tab=people is the People tab: q and role filter it, viewer=member draws it for a member, who gets no controls.
+  var peopleView = /[?&]tab=people(&|$)/.test(location.search);
+  document.write('<div id="cz-header" data-owner="acme-corp"></div>');
+</script>
 <script src="shell.js"></script>
 
 <main id="main-content" tabindex="-1" class="max-w-[1400px] mx-auto px-6 pt-6 pb-20 flex-1 w-full">
@@ -26,11 +32,11 @@
 
   <section class="flex flex-wrap items-start gap-6 pb-6 border-b border-border" aria-labelledby="org-name">
     <span class="inline-grid place-items-center shrink-0 rounded-full bg-muted border border-border font-medium text-muted-foreground h-10 w-10 text-sm" role="img" aria-label="acme-corp">A</span>
-    <div class="min-w-0 flex-1">
-      <p class="font-mono text-[11px] uppercase tracking-wider text-muted-foreground mb-1 inline-flex items-center gap-2">
+    <div class="min-w-0 flex-1 basis-56">
+      <p class="font-mono text-xs uppercase tracking-wider text-muted-foreground mb-1 inline-flex items-center gap-2">
         <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M3 21h18M3 7h18M5 21V7l7-4 7 4v14"></path></svg>
         Organization
-        <span class="inline-flex items-center gap-1.5 h-[22px] px-2 rounded-full border text-[11px] font-medium border-border text-foreground">Owner</span>
+        <span class="inline-flex items-center gap-1.5 h-[22px] px-2 rounded-full border text-xs font-medium border-border text-foreground">Owner</span>
       </p>
       <h1 id="org-name" class="text-2xl font-semibold tracking-tight">Acme Corporation</h1>
       <p class="font-mono text-[13px] text-muted-foreground">@acme-corp</p>
@@ -53,24 +59,161 @@
           Founded <time datetime="2025-09-12T00:00:00Z">Sep 2025</time>
         </span>
       </div>
-      <div class="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12.5px] text-muted-foreground">
-        <a href="#recent-heading" class="hover:text-foreground"><strong class="text-foreground">14</strong> repositories</a>
-        <span class="opacity-50" aria-hidden="true">·</span>
-        <a href="owner_packages.html" class="hover:text-foreground">Packages</a>
-        <span class="opacity-50" aria-hidden="true">·</span>
-        <a href="#org-people-heading" class="hover:text-foreground"><strong class="text-foreground">47</strong> members</a>
-      </div>
     </div>
     <div class="shrink-0 flex items-center gap-2">
-      <a href="new_repo.html" class="inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors disabled:opacity-50 disabled:pointer-events-none bg-primary text-primary-foreground hover:bg-primary/90 h-8 px-3 text-[13px]"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"></path></svg> New repository</a>
-      <a href="org_settings.html" class="inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors disabled:opacity-50 disabled:pointer-events-none border border-input bg-transparent hover:bg-accent hover:text-accent-foreground h-8 px-3 text-[13px]"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"></path></svg> Manage</a>
+      <a href="new_repo.html" class="inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors disabled:pointer-events-none disabled:border-transparent disabled:bg-muted disabled:text-muted-foreground bg-primary text-primary-foreground hover:bg-primary/90 h-8 px-3 text-[13px]"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"></path></svg> New repository</a>
     </div>
   </section>
+
+  <script>document.write('<div id="cz-org-tabs" data-org-tab="' + (teamsView ? 'teams' : peopleView ? 'people' : 'overview') + '"></div>');</script>
 
   <div class="grid grid-cols-1 lg:grid-cols-[1fr_280px] gap-8">
 
     <div class="space-y-8 min-w-0">
-      <article class="rounded-md border border-border bg-card overflow-hidden" aria-labelledby="org-readme-heading">
+      <section id="people-view" hidden aria-labelledby="all-people-heading">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+          <h2 id="all-people-heading" class="text-sm font-semibold tracking-tight">People <span class="font-normal text-muted-foreground">· 47</span></h2>
+          <button type="button" data-owner-only onclick="document.getElementById('invite-member-dialog').showModal()" class="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md font-medium transition-colors disabled:pointer-events-none disabled:border-transparent disabled:bg-muted disabled:text-muted-foreground bg-primary text-primary-foreground hover:bg-primary/90 h-8 px-3 text-[13px]"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"></path></svg> Add member</button>
+        </div>
+        <form method="get" action="org_profile.html" role="search" aria-label="Search members" class="flex flex-wrap items-center gap-2 mb-3">
+          <input type="hidden" name="tab" value="people" />
+          <div class="relative w-full sm:w-auto sm:flex-1 min-w-0">
+            <label for="org-people-q" class="sr-only">Search members</label>
+            <input id="org-people-q" name="q" type="search" placeholder="Name or @handle" autocomplete="off" class="w-full h-9 bg-field border border-input rounded-md pl-8 pr-3 text-[13px] text-foreground focus:outline-hidden focus:border-ring" />
+            <svg class="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4.3-4.3"></path></svg>
+          </div>
+          <label for="org-people-role" class="sr-only">Role</label>
+          <div class="relative flex-1 sm:flex-none sm:w-32"><select data-select-menu id="org-people-role" name="role" onchange="this.form.requestSubmit()" class="appearance-none flex h-9 w-full rounded-md border border-input bg-field pl-3 pr-8 py-1 shadow-xs disabled:cursor-not-allowed text-[13px]">
+            <option value="">All roles</option>
+            <option value="owner">Owners</option>
+            <option value="member">Members</option>
+          </select><svg class="absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none text-muted-foreground" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M7 10l5 5 5-5"></path></svg></div>
+          <button type="submit" class="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md font-medium transition-colors disabled:pointer-events-none disabled:border-transparent disabled:bg-muted disabled:text-muted-foreground border border-input bg-transparent hover:bg-accent hover:text-accent-foreground h-9 px-4 text-sm shrink-0">Search</button>
+        </form>
+        <p id="org-people-count" hidden class="mb-2 text-[12.5px] text-muted-foreground"><span data-count></span> · <a href="org_profile.html?tab=people" class="text-primary hover:underline">Clear</a></p>
+        <div id="org-people-list" class="divide-y divide-border rounded-md border border-border bg-card">
+        <div class="px-4 py-3 flex flex-wrap items-center gap-x-3 gap-y-2" data-org-member-row data-username="mkappworks" data-role="owner">
+          <span class="inline-grid place-items-center shrink-0 rounded-full bg-muted border border-border font-medium text-muted-foreground h-7 w-7 text-xs" role="img" aria-label="mkappworks">M</span>
+          <div class="min-w-0 flex-1 basis-40">
+            <div class="flex items-center gap-2">
+              <a href="profile.html" class="text-[13.5px] font-medium hover:underline truncate">mkappworks</a>
+              <span class="inline-flex items-center gap-1.5 h-[22px] px-2 rounded-full border text-xs font-medium border-border text-foreground">You</span>
+            </div>
+            <p class="text-xs text-muted-foreground font-mono truncate">@mkappworks</p>
+          </div>
+          <div class="ml-auto flex items-center gap-2"><span class="text-[12px] text-muted-foreground capitalize sm:w-[110px] sm:text-center" data-role-text>owner</span></div>
+        </div>
+        <div class="px-4 py-3 flex flex-wrap items-center gap-x-3 gap-y-2" data-org-member-row data-username="daisy" data-role="owner">
+          <span class="inline-grid place-items-center shrink-0 rounded-full bg-muted border border-border font-medium text-muted-foreground h-7 w-7 text-xs" role="img" aria-label="daisy">D</span>
+          <div class="min-w-0 flex-1 basis-40">
+            <div class="flex items-center gap-2">
+              <a href="profile.html" class="text-[13.5px] font-medium hover:underline truncate">daisy</a>
+              
+            </div>
+            <p class="text-xs text-muted-foreground font-mono truncate">@daisy</p>
+          </div>
+          <div class="ml-auto flex items-center gap-2"><div class="relative w-[110px]" data-owner-only><select data-select-menu name="role" aria-label="Role of daisy" class="appearance-none flex w-full rounded-md border border-input bg-field pl-3 pr-8 py-1 shadow-xs disabled:cursor-not-allowed h-8 text-[12px]"><option value="owner" selected>Owner</option><option value="member">Member</option></select><svg class="absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none text-muted-foreground" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M7 10l5 5 5-5"></path></svg></div><button type="button" data-owner-only data-confirm-title="Remove daisy from this organization?" data-confirm="daisy will lose access to all repos in acme-corp. You can invite them back later." data-confirm-label="Remove" data-confirm-danger data-toast="Member removed" class="h-8 px-2.5 text-[12px] rounded-md border border-input hover:bg-accent text-destructive shrink-0">Remove</button><span class="text-[12px] text-muted-foreground capitalize sm:w-[110px] sm:text-center" data-role-text data-member-only hidden>owner</span></div>
+        </div>
+        <div class="px-4 py-3 flex flex-wrap items-center gap-x-3 gap-y-2" data-org-member-row data-username="rchen" data-role="member">
+          <span class="inline-grid place-items-center shrink-0 rounded-full bg-muted border border-border font-medium text-muted-foreground h-7 w-7 text-xs" role="img" aria-label="rchen">R</span>
+          <div class="min-w-0 flex-1 basis-40">
+            <div class="flex items-center gap-2">
+              <a href="profile.html" class="text-[13.5px] font-medium hover:underline truncate">rchen</a>
+              
+            </div>
+            <p class="text-xs text-muted-foreground font-mono truncate">@rchen</p>
+          </div>
+          <div class="ml-auto flex items-center gap-2"><div class="relative w-[110px]" data-owner-only><select data-select-menu name="role" aria-label="Role of rchen" class="appearance-none flex w-full rounded-md border border-input bg-field pl-3 pr-8 py-1 shadow-xs disabled:cursor-not-allowed h-8 text-[12px]"><option value="owner">Owner</option><option value="member" selected>Member</option></select><svg class="absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none text-muted-foreground" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M7 10l5 5 5-5"></path></svg></div><button type="button" data-owner-only data-confirm-title="Remove rchen from this organization?" data-confirm="rchen will lose access to all repos in acme-corp. You can invite them back later." data-confirm-label="Remove" data-confirm-danger data-toast="Member removed" class="h-8 px-2.5 text-[12px] rounded-md border border-input hover:bg-accent text-destructive shrink-0">Remove</button><span class="text-[12px] text-muted-foreground capitalize sm:w-[110px] sm:text-center" data-role-text data-member-only hidden>member</span></div>
+        </div>
+        <div class="px-4 py-3 flex flex-wrap items-center gap-x-3 gap-y-2" data-org-member-row data-username="tomas" data-role="member">
+          <span class="inline-grid place-items-center shrink-0 rounded-full bg-muted border border-border font-medium text-muted-foreground h-7 w-7 text-xs" role="img" aria-label="tomas">T</span>
+          <div class="min-w-0 flex-1 basis-40">
+            <div class="flex items-center gap-2">
+              <a href="profile.html" class="text-[13.5px] font-medium hover:underline truncate">tomas</a>
+              
+            </div>
+            <p class="text-xs text-muted-foreground font-mono truncate">@tomas</p>
+          </div>
+          <div class="ml-auto flex items-center gap-2"><div class="relative w-[110px]" data-owner-only><select data-select-menu name="role" aria-label="Role of tomas" class="appearance-none flex w-full rounded-md border border-input bg-field pl-3 pr-8 py-1 shadow-xs disabled:cursor-not-allowed h-8 text-[12px]"><option value="owner">Owner</option><option value="member" selected>Member</option></select><svg class="absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none text-muted-foreground" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M7 10l5 5 5-5"></path></svg></div><button type="button" data-owner-only data-confirm-title="Remove tomas from this organization?" data-confirm="tomas will lose access to all repos in acme-corp. You can invite them back later." data-confirm-label="Remove" data-confirm-danger data-toast="Member removed" class="h-8 px-2.5 text-[12px] rounded-md border border-input hover:bg-accent text-destructive shrink-0">Remove</button><span class="text-[12px] text-muted-foreground capitalize sm:w-[110px] sm:text-center" data-role-text data-member-only hidden>member</span></div>
+        </div>
+        <div class="px-4 py-3 flex flex-wrap items-center gap-x-3 gap-y-2" data-org-member-row data-username="priya" data-role="member">
+          <span class="inline-grid place-items-center shrink-0 rounded-full bg-muted border border-border font-medium text-muted-foreground h-7 w-7 text-xs" role="img" aria-label="priya">P</span>
+          <div class="min-w-0 flex-1 basis-40">
+            <div class="flex items-center gap-2">
+              <a href="profile.html" class="text-[13.5px] font-medium hover:underline truncate">priya</a>
+              
+            </div>
+            <p class="text-xs text-muted-foreground font-mono truncate">@priya</p>
+          </div>
+          <div class="ml-auto flex items-center gap-2"><div class="relative w-[110px]" data-owner-only><select data-select-menu name="role" aria-label="Role of priya" class="appearance-none flex w-full rounded-md border border-input bg-field pl-3 pr-8 py-1 shadow-xs disabled:cursor-not-allowed h-8 text-[12px]"><option value="owner">Owner</option><option value="member" selected>Member</option></select><svg class="absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none text-muted-foreground" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M7 10l5 5 5-5"></path></svg></div><button type="button" data-owner-only data-confirm-title="Remove priya from this organization?" data-confirm="priya will lose access to all repos in acme-corp. You can invite them back later." data-confirm-label="Remove" data-confirm-danger data-toast="Member removed" class="h-8 px-2.5 text-[12px] rounded-md border border-input hover:bg-accent text-destructive shrink-0">Remove</button><span class="text-[12px] text-muted-foreground capitalize sm:w-[110px] sm:text-center" data-role-text data-member-only hidden>member</span></div>
+        </div>
+        <div class="px-4 py-3 flex flex-wrap items-center gap-x-3 gap-y-2" data-org-member-row data-username="olu" data-role="member">
+          <span class="inline-grid place-items-center shrink-0 rounded-full bg-muted border border-border font-medium text-muted-foreground h-7 w-7 text-xs" role="img" aria-label="olu">O</span>
+          <div class="min-w-0 flex-1 basis-40">
+            <div class="flex items-center gap-2">
+              <a href="profile.html" class="text-[13.5px] font-medium hover:underline truncate">olu</a>
+              
+            </div>
+            <p class="text-xs text-muted-foreground font-mono truncate">@olu</p>
+          </div>
+          <div class="ml-auto flex items-center gap-2"><div class="relative w-[110px]" data-owner-only><select data-select-menu name="role" aria-label="Role of olu" class="appearance-none flex w-full rounded-md border border-input bg-field pl-3 pr-8 py-1 shadow-xs disabled:cursor-not-allowed h-8 text-[12px]"><option value="owner">Owner</option><option value="member" selected>Member</option></select><svg class="absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none text-muted-foreground" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M7 10l5 5 5-5"></path></svg></div><button type="button" data-owner-only data-confirm-title="Remove olu from this organization?" data-confirm="olu will lose access to all repos in acme-corp. You can invite them back later." data-confirm-label="Remove" data-confirm-danger data-toast="Member removed" class="h-8 px-2.5 text-[12px] rounded-md border border-input hover:bg-accent text-destructive shrink-0">Remove</button><span class="text-[12px] text-muted-foreground capitalize sm:w-[110px] sm:text-center" data-role-text data-member-only hidden>member</span></div>
+        </div>
+        <div class="px-4 py-3 flex flex-wrap items-center gap-x-3 gap-y-2" data-org-member-row data-username="jin" data-role="member">
+          <span class="inline-grid place-items-center shrink-0 rounded-full bg-muted border border-border font-medium text-muted-foreground h-7 w-7 text-xs" role="img" aria-label="jin">J</span>
+          <div class="min-w-0 flex-1 basis-40">
+            <div class="flex items-center gap-2">
+              <a href="profile.html" class="text-[13.5px] font-medium hover:underline truncate">jin</a>
+              
+            </div>
+            <p class="text-xs text-muted-foreground font-mono truncate">@jin</p>
+          </div>
+          <div class="ml-auto flex items-center gap-2"><div class="relative w-[110px]" data-owner-only><select data-select-menu name="role" aria-label="Role of jin" class="appearance-none flex w-full rounded-md border border-input bg-field pl-3 pr-8 py-1 shadow-xs disabled:cursor-not-allowed h-8 text-[12px]"><option value="owner">Owner</option><option value="member" selected>Member</option></select><svg class="absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none text-muted-foreground" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M7 10l5 5 5-5"></path></svg></div><button type="button" data-owner-only data-confirm-title="Remove jin from this organization?" data-confirm="jin will lose access to all repos in acme-corp. You can invite them back later." data-confirm-label="Remove" data-confirm-danger data-toast="Member removed" class="h-8 px-2.5 text-[12px] rounded-md border border-input hover:bg-accent text-destructive shrink-0">Remove</button><span class="text-[12px] text-muted-foreground capitalize sm:w-[110px] sm:text-center" data-role-text data-member-only hidden>member</span></div>
+        </div>
+        <div class="px-4 py-3 flex flex-wrap items-center gap-x-3 gap-y-2" data-org-member-row data-username="marta" data-role="member">
+          <span class="inline-grid place-items-center shrink-0 rounded-full bg-muted border border-border font-medium text-muted-foreground h-7 w-7 text-xs" role="img" aria-label="marta">M</span>
+          <div class="min-w-0 flex-1 basis-40">
+            <div class="flex items-center gap-2">
+              <a href="profile.html" class="text-[13.5px] font-medium hover:underline truncate">marta</a>
+              
+            </div>
+            <p class="text-xs text-muted-foreground font-mono truncate">@marta</p>
+          </div>
+          <div class="ml-auto flex items-center gap-2"><div class="relative w-[110px]" data-owner-only><select data-select-menu name="role" aria-label="Role of marta" class="appearance-none flex w-full rounded-md border border-input bg-field pl-3 pr-8 py-1 shadow-xs disabled:cursor-not-allowed h-8 text-[12px]"><option value="owner">Owner</option><option value="member" selected>Member</option></select><svg class="absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none text-muted-foreground" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M7 10l5 5 5-5"></path></svg></div><button type="button" data-owner-only data-confirm-title="Remove marta from this organization?" data-confirm="marta will lose access to all repos in acme-corp. You can invite them back later." data-confirm-label="Remove" data-confirm-danger data-toast="Member removed" class="h-8 px-2.5 text-[12px] rounded-md border border-input hover:bg-accent text-destructive shrink-0">Remove</button><span class="text-[12px] text-muted-foreground capitalize sm:w-[110px] sm:text-center" data-role-text data-member-only hidden>member</span></div>
+        </div>
+        </div>
+        <div id="org-people-empty" hidden class="bg-background border border-border rounded-lg p-8 text-center flex flex-col items-center gap-2">
+          <p class="text-foreground font-medium">No members match.</p>
+          <p class="text-sm text-muted-foreground max-w-md">Try another name or role.</p>
+          <div class="mt-2"><a href="org_profile.html?tab=people" class="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md font-medium transition-colors disabled:pointer-events-none disabled:border-transparent disabled:bg-muted disabled:text-muted-foreground border border-input bg-transparent hover:bg-accent hover:text-accent-foreground h-8 px-3 text-[13px]">Clear search</a></div>
+        </div>
+      </section>
+      <section id="teams-view" hidden aria-labelledby="all-teams-heading">
+        <div class="flex items-baseline justify-between mb-3">
+          <h2 id="all-teams-heading" class="text-sm font-semibold tracking-tight">Teams</h2>
+          <a href="org_settings.html#teams" class="text-[12px] text-primary hover:underline">Manage teams →</a>
+        </div>
+        <ul class="divide-y divide-border rounded-md border border-border bg-card overflow-hidden">
+          <li>
+            <a href="org_team.html" class="flex items-center gap-3 px-4 py-3 hover:bg-accent/50 transition-colors">
+              <div class="min-w-0 flex-1">
+                <span class="text-[13.5px] font-medium">Platform</span>
+                <p class="text-xs text-muted-foreground truncate mt-0.5">Owns the build platform and runners.</p>
+              </div>
+              <span class="font-mono text-xs text-muted-foreground shrink-0">8 members</span>
+            </a>
+          </li>
+          <li>
+            <a href="org_team.html" class="flex items-center gap-3 px-4 py-3 hover:bg-accent/50 transition-colors">
+              <div class="min-w-0 flex-1">
+                <span class="text-[13.5px] font-medium">Docs</span>
+                <p class="text-xs text-muted-foreground truncate mt-0.5">Public documentation for every Acme product.</p>
+              </div>
+              <span class="font-mono text-xs text-muted-foreground shrink-0">1 member</span>
+            </a>
+          </li>
+        </ul>
+      </section>
+      <article data-overview class="rounded-md border border-border bg-card overflow-hidden" aria-labelledby="org-readme-heading">
         <header class="px-5 py-3 border-b border-border bg-muted flex items-center gap-2">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" class="text-muted-foreground" aria-hidden="true" focusable="false"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
           <h2 id="org-readme-heading" class="text-[13px] font-medium">acme-corp/README.md</h2>
@@ -85,7 +228,7 @@
         </div>
       </article>
 
-      <section aria-labelledby="pinned-heading">
+      <section data-overview aria-labelledby="pinned-heading">
         <div class="flex items-baseline justify-between mb-3">
           <h2 id="pinned-heading" class="text-sm font-semibold tracking-tight">Pinned repositories</h2>
           <a href="#recent-heading" class="text-[12px] text-primary hover:underline">View all 14 →</a>
@@ -93,44 +236,44 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <a href="repo.html" class="block rounded-md border border-border bg-card p-4 hover:border-border-strong">
           <div class="flex items-center gap-2">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-muted-foreground"><path d="M9 12l2 2 4-4"/></svg>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" class="text-muted-foreground shrink-0" aria-hidden="true" focusable="false"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"></path><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"></path></svg>
             <span class="text-sm font-medium truncate">acme-corp/forge-cli</span>
           </div>
           <p class="text-xs text-muted-foreground mt-2 line-clamp-2">Command-line client for the Acme build platform.</p>
-          <div class="flex items-center gap-3 mt-2 text-[11px] text-muted-foreground">
+          <div class="flex items-center gap-3 mt-2 text-xs text-muted-foreground">
             <span class="flex items-center gap-1"><span class="inline-block w-2 h-2 rounded-full" style="background-color: #00ADD8"></span>Go</span>
             <span>★ 412</span>
           </div>
         </a>
         <a href="repo.html" class="block rounded-md border border-border bg-card p-4 hover:border-border-strong">
           <div class="flex items-center gap-2">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-muted-foreground"><path d="M9 12l2 2 4-4"/></svg>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" class="text-muted-foreground shrink-0" aria-hidden="true" focusable="false"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"></path><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"></path></svg>
             <span class="text-sm font-medium truncate">acme-corp/web-console</span>
           </div>
           <p class="text-xs text-muted-foreground mt-2 line-clamp-2">The browser console for managing pipelines and runners.</p>
-          <div class="flex items-center gap-3 mt-2 text-[11px] text-muted-foreground">
+          <div class="flex items-center gap-3 mt-2 text-xs text-muted-foreground">
             <span class="flex items-center gap-1"><span class="inline-block w-2 h-2 rounded-full" style="background-color: #3178C6"></span>TypeScript</span>
             <span>★ 238</span>
           </div>
         </a>
         <a href="repo.html" class="block rounded-md border border-border bg-card p-4 hover:border-border-strong">
           <div class="flex items-center gap-2">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-muted-foreground"><path d="M9 12l2 2 4-4"/></svg>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" class="text-muted-foreground shrink-0" aria-hidden="true" focusable="false"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"></path><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"></path></svg>
             <span class="text-sm font-medium truncate">acme-corp/runner</span>
           </div>
           <p class="text-xs text-muted-foreground mt-2 line-clamp-2">Self-hosted job runner with sandboxed execution.</p>
-          <div class="flex items-center gap-3 mt-2 text-[11px] text-muted-foreground">
+          <div class="flex items-center gap-3 mt-2 text-xs text-muted-foreground">
             <span class="flex items-center gap-1"><span class="inline-block w-2 h-2 rounded-full" style="background-color: #DEA584"></span>Rust</span>
             <span>★ 96</span>
           </div>
         </a>
         <a href="repo.html" class="block rounded-md border border-border bg-card p-4 hover:border-border-strong">
           <div class="flex items-center gap-2">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-muted-foreground"><path d="M9 12l2 2 4-4"/></svg>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" class="text-muted-foreground shrink-0" aria-hidden="true" focusable="false"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"></path><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"></path></svg>
             <span class="text-sm font-medium truncate">acme-corp/docs</span>
           </div>
           <p class="text-xs text-muted-foreground mt-2 line-clamp-2">Public documentation for every Acme product.</p>
-          <div class="flex items-center gap-3 mt-2 text-[11px] text-muted-foreground">
+          <div class="flex items-center gap-3 mt-2 text-xs text-muted-foreground">
             <span class="flex items-center gap-1"><span class="inline-block w-2 h-2 rounded-full" style="background-color: #F1E05A"></span>JavaScript</span>
             <span>★ 41</span>
           </div>
@@ -138,7 +281,7 @@
         </div>
       </section>
 
-      <section aria-labelledby="recent-heading">
+      <section data-overview aria-labelledby="recent-heading">
         <div class="flex items-baseline justify-between mb-3">
           <h2 id="recent-heading" class="text-sm font-semibold tracking-tight">Recently updated</h2>
           <a href="my_repositories.html" class="text-[12px] text-primary hover:underline">All repositories →</a>
@@ -150,7 +293,7 @@
             <div class="min-w-0 flex-1">
               <div class="flex items-center gap-2"><span class="text-[13.5px] font-medium">acme-corp/forge-cli</span></div>
               <p class="text-xs text-muted-foreground line-clamp-1 mt-0.5">Command-line client for the Acme build platform.</p>
-              <div class="mt-1.5 flex items-center gap-3 text-[11.5px] text-muted-foreground">
+              <div class="mt-1.5 flex items-center gap-3 text-xs text-muted-foreground">
                 <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full" style="background:#00ADD8"></span>Go</span>
                 <span class="inline-flex items-center gap-1"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg> 412</span>
               </div>
@@ -163,7 +306,7 @@
             <div class="min-w-0 flex-1">
               <div class="flex items-center gap-2"><span class="text-[13.5px] font-medium">acme-corp/runner</span></div>
               <p class="text-xs text-muted-foreground line-clamp-1 mt-0.5">Self-hosted job runner with sandboxed execution.</p>
-              <div class="mt-1.5 flex items-center gap-3 text-[11.5px] text-muted-foreground">
+              <div class="mt-1.5 flex items-center gap-3 text-xs text-muted-foreground">
                 <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full" style="background:#DEA584"></span>Rust</span>
                 <span class="inline-flex items-center gap-1"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg> 96</span>
               </div>
@@ -176,7 +319,7 @@
             <div class="min-w-0 flex-1">
               <div class="flex items-center gap-2"><span class="text-[13.5px] font-medium">acme-corp/web-console</span></div>
               <p class="text-xs text-muted-foreground line-clamp-1 mt-0.5">The browser console for managing pipelines and runners.</p>
-              <div class="mt-1.5 flex items-center gap-3 text-[11.5px] text-muted-foreground">
+              <div class="mt-1.5 flex items-center gap-3 text-xs text-muted-foreground">
                 <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full" style="background:#3178C6"></span>TypeScript</span>
                 <span class="inline-flex items-center gap-1"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg> 238</span>
               </div>
@@ -188,32 +331,32 @@
     </div>
 
     <aside class="space-y-7">
-      <section id="org-people-heading" aria-labelledby="people-heading">
+      <section id="org-people-heading" data-overview aria-labelledby="people-heading">
         <div class="flex items-baseline justify-between mb-2">
-          <h2 id="people-heading" class="font-mono uppercase tracking-wider text-[10px] text-muted-foreground">
-            People <span class="text-muted-foreground/70">· 47</span>
+          <h2 id="people-heading" class="font-mono uppercase tracking-wider text-xs text-muted-foreground">
+            People <span class="text-muted-foreground">· 47</span>
           </h2>
-          <a href="org_settings.html#members" class="text-[11px] text-primary hover:underline">View all</a>
+          <a href="org_profile.html?tab=people" class="text-xs text-primary hover:underline">View all</a>
         </div>
-        <div class="flex flex-wrap gap-1.5">
-          <a href="profile.html" title="mkappworks" class="hover:opacity-80"><span class="inline-grid place-items-center shrink-0 rounded-full bg-muted border border-border font-medium text-muted-foreground h-7 w-7 text-xs" role="img" aria-label="mkappworks">M</span></a>
-          <a href="profile.html" title="daisy" class="hover:opacity-80"><span class="inline-grid place-items-center shrink-0 rounded-full bg-muted border border-border font-medium text-muted-foreground h-7 w-7 text-xs" role="img" aria-label="daisy">D</span></a>
-          <a href="profile.html" title="rchen" class="hover:opacity-80"><span class="inline-grid place-items-center shrink-0 rounded-full bg-muted border border-border font-medium text-muted-foreground h-7 w-7 text-xs" role="img" aria-label="rchen">R</span></a>
-          <a href="profile.html" title="tomas" class="hover:opacity-80"><span class="inline-grid place-items-center shrink-0 rounded-full bg-muted border border-border font-medium text-muted-foreground h-7 w-7 text-xs" role="img" aria-label="tomas">T</span></a>
-          <a href="profile.html" title="priya" class="hover:opacity-80"><span class="inline-grid place-items-center shrink-0 rounded-full bg-muted border border-border font-medium text-muted-foreground h-7 w-7 text-xs" role="img" aria-label="priya">P</span></a>
-          <a href="profile.html" title="olu" class="hover:opacity-80"><span class="inline-grid place-items-center shrink-0 rounded-full bg-muted border border-border font-medium text-muted-foreground h-7 w-7 text-xs" role="img" aria-label="olu">O</span></a>
-          <a href="profile.html" title="jin" class="hover:opacity-80"><span class="inline-grid place-items-center shrink-0 rounded-full bg-muted border border-border font-medium text-muted-foreground h-7 w-7 text-xs" role="img" aria-label="jin">J</span></a>
-          <a href="profile.html" title="marta" class="hover:opacity-80"><span class="inline-grid place-items-center shrink-0 rounded-full bg-muted border border-border font-medium text-muted-foreground h-7 w-7 text-xs" role="img" aria-label="marta">M</span></a>
-          <a href="profile.html" title="sam" class="hover:opacity-80"><span class="inline-grid place-items-center shrink-0 rounded-full bg-muted border border-border font-medium text-muted-foreground h-7 w-7 text-xs" role="img" aria-label="sam">S</span></a>
-          <a href="profile.html" title="noor" class="hover:opacity-80"><span class="inline-grid place-items-center shrink-0 rounded-full bg-muted border border-border font-medium text-muted-foreground h-7 w-7 text-xs" role="img" aria-label="noor">N</span></a>
-          <a href="profile.html" title="ivan" class="hover:opacity-80"><span class="inline-grid place-items-center shrink-0 rounded-full bg-muted border border-border font-medium text-muted-foreground h-7 w-7 text-xs" role="img" aria-label="ivan">I</span></a>
-          <a href="profile.html" title="lena" class="hover:opacity-80"><span class="inline-grid place-items-center shrink-0 rounded-full bg-muted border border-border font-medium text-muted-foreground h-7 w-7 text-xs" role="img" aria-label="lena">L</span></a>
-          <span class="inline-grid place-items-center h-7 w-7 rounded-sm bg-accent border border-border text-[10px] text-muted-foreground">+35</span>
-        </div>
+        <ul class="flex flex-wrap items-center gap-x-3 gap-y-2">
+          <li class="min-w-0"><a href="profile.html" class="inline-flex max-w-full items-center gap-1.5 rounded-sm text-xs text-foreground hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"><span class="inline-grid place-items-center shrink-0 rounded-full bg-muted border border-border font-medium text-muted-foreground h-6 w-6 text-xs" aria-hidden="true">M</span><span class="truncate">mkappworks</span></a></li>
+          <li class="min-w-0"><a href="profile.html" class="inline-flex max-w-full items-center gap-1.5 rounded-sm text-xs text-foreground hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"><span class="inline-grid place-items-center shrink-0 rounded-full bg-muted border border-border font-medium text-muted-foreground h-6 w-6 text-xs" aria-hidden="true">D</span><span class="truncate">daisy</span></a></li>
+          <li class="min-w-0"><a href="profile.html" class="inline-flex max-w-full items-center gap-1.5 rounded-sm text-xs text-foreground hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"><span class="inline-grid place-items-center shrink-0 rounded-full bg-muted border border-border font-medium text-muted-foreground h-6 w-6 text-xs" aria-hidden="true">R</span><span class="truncate">rchen</span></a></li>
+          <li class="min-w-0"><a href="profile.html" class="inline-flex max-w-full items-center gap-1.5 rounded-sm text-xs text-foreground hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"><span class="inline-grid place-items-center shrink-0 rounded-full bg-muted border border-border font-medium text-muted-foreground h-6 w-6 text-xs" aria-hidden="true">T</span><span class="truncate">tomas</span></a></li>
+          <li class="min-w-0"><a href="profile.html" class="inline-flex max-w-full items-center gap-1.5 rounded-sm text-xs text-foreground hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"><span class="inline-grid place-items-center shrink-0 rounded-full bg-muted border border-border font-medium text-muted-foreground h-6 w-6 text-xs" aria-hidden="true">P</span><span class="truncate">priya</span></a></li>
+          <li class="min-w-0"><a href="profile.html" class="inline-flex max-w-full items-center gap-1.5 rounded-sm text-xs text-foreground hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"><span class="inline-grid place-items-center shrink-0 rounded-full bg-muted border border-border font-medium text-muted-foreground h-6 w-6 text-xs" aria-hidden="true">O</span><span class="truncate">olu</span></a></li>
+          <li class="min-w-0"><a href="profile.html" class="inline-flex max-w-full items-center gap-1.5 rounded-sm text-xs text-foreground hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"><span class="inline-grid place-items-center shrink-0 rounded-full bg-muted border border-border font-medium text-muted-foreground h-6 w-6 text-xs" aria-hidden="true">J</span><span class="truncate">jin</span></a></li>
+          <li class="min-w-0"><a href="profile.html" class="inline-flex max-w-full items-center gap-1.5 rounded-sm text-xs text-foreground hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"><span class="inline-grid place-items-center shrink-0 rounded-full bg-muted border border-border font-medium text-muted-foreground h-6 w-6 text-xs" aria-hidden="true">M</span><span class="truncate">marta</span></a></li>
+          <li class="min-w-0"><a href="profile.html" class="inline-flex max-w-full items-center gap-1.5 rounded-sm text-xs text-foreground hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"><span class="inline-grid place-items-center shrink-0 rounded-full bg-muted border border-border font-medium text-muted-foreground h-6 w-6 text-xs" aria-hidden="true">S</span><span class="truncate">sam</span></a></li>
+          <li class="min-w-0"><a href="profile.html" class="inline-flex max-w-full items-center gap-1.5 rounded-sm text-xs text-foreground hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"><span class="inline-grid place-items-center shrink-0 rounded-full bg-muted border border-border font-medium text-muted-foreground h-6 w-6 text-xs" aria-hidden="true">N</span><span class="truncate">noor</span></a></li>
+          <li class="min-w-0"><a href="profile.html" class="inline-flex max-w-full items-center gap-1.5 rounded-sm text-xs text-foreground hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"><span class="inline-grid place-items-center shrink-0 rounded-full bg-muted border border-border font-medium text-muted-foreground h-6 w-6 text-xs" aria-hidden="true">I</span><span class="truncate">ivan</span></a></li>
+          <li class="min-w-0"><a href="profile.html" class="inline-flex max-w-full items-center gap-1.5 rounded-sm text-xs text-foreground hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"><span class="inline-grid place-items-center shrink-0 rounded-full bg-muted border border-border font-medium text-muted-foreground h-6 w-6 text-xs" aria-hidden="true">L</span><span class="truncate">lena</span></a></li>
+          <li class="text-xs text-muted-foreground">+35 more</li>
+        </ul>
       </section>
 
       <section aria-labelledby="org-langs-heading">
-        <h2 id="org-langs-heading" class="font-mono uppercase tracking-wider text-[10px] text-muted-foreground mb-2">Top languages</h2>
+        <h2 id="org-langs-heading" class="font-mono uppercase tracking-wider text-xs text-muted-foreground mb-2">Top languages</h2>
         <div aria-label="Language composition" role="img">
           <div class="flex h-2 rounded-full overflow-hidden border border-border">
             <div title="Go — 46%" style="width: 46%; background-color: #00ADD8;"></div>
@@ -229,22 +372,87 @@
           </ul>
         </div>
       </section>
-
-      <section aria-labelledby="org-created-heading">
-        <h2 id="org-created-heading" class="font-mono uppercase tracking-wider text-[10px] text-muted-foreground mb-2">Created</h2>
-        <p class="text-[12.5px]"><time datetime="2025-09-12T00:00:00Z">Sep 2025</time></p>
-      </section>
-
-      <section aria-labelledby="viewer-role-heading">
-        <h2 id="viewer-role-heading" class="font-mono uppercase tracking-wider text-[10px] text-muted-foreground mb-2">Your role</h2>
-        <p class="inline-flex items-center gap-2 text-[12.5px]"><span class="inline-flex items-center gap-1.5 h-[22px] px-2 rounded-full border text-[11px] font-medium border-border text-foreground">Owner</span></p>
-        <p class="mt-1.5 text-[11.5px] text-muted-foreground">Joined <time datetime="2025-09-12T00:00:00Z">Sep 12 2025</time></p>
-      </section>
     </aside>
 
   </div>
 </div>
+<script>
+  if (peopleView) {
+    var params = new URLSearchParams(location.search);
+    var q = (params.get('q') || '').trim().toLowerCase(), role = params.get('role') || '';
+    document.querySelectorAll('[data-overview]').forEach(function (el) { el.hidden = true; });
+    document.getElementById('people-view').hidden = false;
+    document.getElementById('org-people-q').value = params.get('q') || '';
+    document.getElementById('org-people-role').value = role;
+    if (params.get('viewer') === 'member') {
+      document.querySelectorAll('[data-owner-only]').forEach(function (el) { el.remove(); });
+      document.querySelectorAll('[data-member-only]').forEach(function (el) { el.hidden = false; });
+      // A member gets no owner badge, New repository or Settings tab.
+      document.querySelector('#org-name').previousElementSibling.lastElementChild.textContent = 'Member';
+      document.querySelectorAll('a[href="new_repo.html"]').forEach(function (a) { a.remove(); });
+      document.addEventListener('DOMContentLoaded', function () {
+        document.querySelectorAll('nav[aria-label="Organization"] a[href="org_settings.html"]').forEach(function (a) { a.remove(); });
+      });
+    }
+    if (q || role) {
+      var shown = 0;
+      document.querySelectorAll('#org-people-list [data-org-member-row]').forEach(function (row) {
+        var ok = row.dataset.username.indexOf(q) !== -1 && (!role || row.dataset.role === role);
+        if (ok) shown++; else row.remove();
+      });
+      var count = document.getElementById('org-people-count');
+      count.querySelector('[data-count]').textContent = shown + ' of 47 members';
+      count.hidden = false;
+      if (!shown) { document.getElementById('org-people-list').hidden = true; document.getElementById('org-people-empty').hidden = false; }
+    }
+  }
+  if (teamsView) {
+    document.querySelectorAll('[data-overview]').forEach(function (el) { el.hidden = true; });
+    document.getElementById('teams-view').hidden = false;
+  }
+</script>
 </main>
+
+<dialog id="invite-member-dialog" class="rounded-lg border border-border bg-popover text-popover-foreground p-0 w-[480px] max-w-[calc(100vw-2rem)] max-h-[calc(100dvh-2rem)] overflow-y-auto mt-[28vh] mb-auto translate-y-[min(0px,calc(100dvh-28vh-1rem-100%))] backdrop:bg-scrim backdrop:backdrop-blur-xs" aria-labelledby="invite-member-dialog-title">
+  <form id="invite-form" method="dialog">
+    <div class="sticky top-0 z-10 bg-popover flex flex-col gap-1 p-5 border-b border-border">
+      <h2 id="invite-member-dialog-title" class="text-base font-semibold leading-tight">Add member to acme-corp</h2>
+      <p class="text-[13px] text-muted-foreground leading-snug">Add someone by their @handle. They get access to org-wide resources right away.</p>
+    </div>
+    <div class="p-5 text-sm">
+      <div class="flex flex-col gap-4">
+        <div>
+          <label for="invite-username" class="block text-[12px] font-medium text-muted-foreground mb-1.5">Username</label>
+          <input id="invite-username" name="username" type="text" required autocomplete="off" placeholder="@handle" list="invite-username-options" class="w-full bg-field border border-input rounded-md px-3 py-2 text-[13px] font-mono text-foreground focus:outline-hidden focus:border-ring" />
+          <datalist id="invite-username-options"><option value="ada-silva"></option><option value="adrian-kowal"></option><option value="aiko-tanaka"></option></datalist>
+          <p class="mt-1 text-xs text-muted-foreground">Type two or more letters to see matching people.</p>
+        </div>
+        <div>
+          <label for="invite-role" class="block text-[12px] font-medium text-muted-foreground mb-1.5">Role</label>
+          <div class="relative"><select data-select-menu id="invite-role" name="role" class="appearance-none flex h-9 w-full rounded-md border border-input bg-field pl-3 pr-8 py-1 shadow-xs disabled:cursor-not-allowed text-[13px]">
+            <option value="member" selected>Member</option>
+            <option value="owner">Owner</option>
+          </select><svg class="absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none text-muted-foreground" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M7 10l5 5 5-5"></path></svg></div>
+          <p class="mt-1 text-xs text-muted-foreground">Owners can create repositories and manage settings, members, and ownership. Members reach a repository through a team or a collaborator role on it.</p>
+        </div>
+        <div>
+          <label for="invite-team" class="block text-[12px] font-medium text-muted-foreground mb-1.5">Team <span class="font-normal">(optional)</span></label>
+          <div class="relative"><select data-select-menu id="invite-team" name="team" class="appearance-none flex h-9 w-full rounded-md border border-input bg-field pl-3 pr-8 py-1 shadow-xs disabled:cursor-not-allowed text-[13px]">
+            <option value="" selected>No team</option>
+            <option value="core">Core</option>
+            <option value="design">Design</option>
+            <option value="infra">Infrastructure</option>
+          </select><svg class="absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none text-muted-foreground" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M7 10l5 5 5-5"></path></svg></div>
+        </div>
+        <p id="invite-owner-confirm" class="hidden text-[12px] text-muted-foreground">Adding an owner needs your password.</p>
+      </div>
+    </div>
+    <div class="sticky bottom-0 z-10 bg-popover flex items-center justify-end gap-2 p-5 border-t border-border">
+      <button type="button" onclick="this.closest('dialog').close()" class="inline-flex items-center justify-center rounded-md text-sm font-medium border border-input bg-transparent hover:bg-accent hover:text-accent-foreground h-9 px-4">Cancel</button>
+      <button type="submit" class="inline-flex items-center justify-center rounded-md text-sm font-medium h-9 px-4 bg-primary text-primary-foreground hover:bg-primary/90">Add member</button>
+    </div>
+  </form>
+</dialog>
 
 <div id="cz-footer"></div>
 <script>

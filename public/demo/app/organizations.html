@@ -18,7 +18,7 @@
 <a href="/" style="color:inherit;text-decoration:underline">cloudzilla.dev</a></div>
 <a href="#main-content" class="skip-link">Skip to main content</a>
 
-<div id="cz-header"></div>
+<div id="cz-header" data-account-tab="organizations"></div>
 <script src="shell.js"></script>
 
 <main id="main-content" tabindex="-1" class="max-w-[1400px] mx-auto px-6 pt-6 pb-20 flex-1 w-full">
@@ -26,37 +26,24 @@
 
   <div class="flex flex-wrap items-start justify-between gap-3">
     <div>
-      <p class="font-mono text-[11px] text-muted-foreground uppercase tracking-wider mb-1.5">Account</p>
+      <p class="font-mono text-xs text-muted-foreground uppercase tracking-wider mb-1.5">Account</p>
       <h1 class="text-2xl font-semibold tracking-tight">Your organizations</h1>
     </div>
-    <a href="new_organization.html" class="inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors disabled:opacity-50 disabled:pointer-events-none bg-primary text-primary-foreground hover:bg-primary/90 h-8 px-3 text-[13px]"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"></path></svg> New organization</a>
+    <a href="new_organization.html" class="inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors disabled:pointer-events-none disabled:border-transparent disabled:bg-muted disabled:text-muted-foreground bg-primary text-primary-foreground hover:bg-primary/90 h-8 px-3 text-[13px]"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"></path></svg> New organization</a>
   </div>
 
-  <ul class="divide-y divide-border rounded-md border border-border bg-card overflow-hidden">
-      <li class="flex items-center gap-4 px-4 py-3.5">
-        <span class="inline-grid place-items-center shrink-0 rounded-full bg-muted border border-border font-medium text-muted-foreground h-10 w-10 text-sm" role="img" aria-label="mkappworks">M</span>
-        <div class="min-w-0 flex-1">
-          <div class="flex flex-wrap items-center gap-2">
-            <a href="profile.html" class="text-sm font-medium hover:underline">mkappworks</a>
-            <span class="inline-flex items-center gap-1.5 h-[22px] px-2 rounded-full border text-[11px] font-medium border-border text-foreground">Personal</span>
-          </div>
-          <p class="text-xs text-muted-foreground mt-0.5">Your personal account</p>
-        </div>
-        <div class="shrink-0">
-          
-        </div>
-      </li>
+  <ul class="divide-y divide-border rounded-md border border-border bg-card">
       <li class="flex items-center gap-4 px-4 py-3.5">
         <span class="inline-grid place-items-center shrink-0 rounded-full bg-muted border border-border font-medium text-muted-foreground h-10 w-10 text-sm" role="img" aria-label="acme-corp">A</span>
         <div class="min-w-0 flex-1">
           <div class="flex flex-wrap items-center gap-2">
             <a href="org_profile.html" class="text-sm font-medium hover:underline">acme-corp</a>
-            <span class="inline-flex items-center gap-1.5 h-[22px] px-2 rounded-full border text-[11px] font-medium border-border text-foreground">Member</span>
+            <span class="inline-flex items-center gap-1.5 h-[22px] px-2 rounded-full border text-xs font-medium border-border text-foreground">Member</span>
           </div>
           <p class="text-xs text-muted-foreground mt-0.5">Acme Corporation · 47 members</p>
         </div>
-        <div class="shrink-0">
-          <button type="button" data-leave data-confirm-title="Leave this organization?" data-confirm="You will lose access to all repositories in acme-corp." data-confirm-label="Leave" data-confirm-danger data-toast="Left organization" class="inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors disabled:opacity-50 disabled:pointer-events-none border border-input bg-transparent hover:bg-accent hover:text-accent-foreground h-8 px-3 text-[13px]">Leave</button>
+        <div class="shrink-0 flex items-center gap-2">
+          <div class="relative inline-block" data-dropdown><button type="button" aria-label="Actions for acme-corp" aria-haspopup="menu" aria-expanded="false" class="inline-grid h-8 w-8 place-items-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><circle cx="5" cy="12" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="19" cy="12" r="1.8"></circle></svg></button><div role="menu" class="hidden absolute right-0 top-full mt-1.5 z-50 min-w-[12rem] rounded-md border border-border bg-popover text-popover-foreground shadow-md p-1 text-sm"><a href="org_profile.html" role="menuitem" class="flex items-center gap-2 px-2 py-1.5 rounded-xs hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground focus:outline-hidden text-[13px]">View organization</a><a href="org_profile.html?tab=people" role="menuitem" class="flex items-center gap-2 px-2 py-1.5 rounded-xs hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground focus:outline-hidden text-[13px]">People</a><div role="separator" class="my-1 h-px bg-border"></div><button type="button" role="menuitem" data-leave data-confirm-title="Leave acme-corp?" data-confirm="You will lose access to all repositories in acme-corp." data-confirm-label="Leave" data-confirm-danger data-toast="Left organization" class="flex w-full items-center gap-2 px-2 py-1.5 rounded-xs text-left hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground focus:outline-hidden disabled:opacity-50 disabled:pointer-events-none text-[13px] text-destructive hover:bg-destructive/10 hover:text-destructive focus:bg-destructive/10 focus:text-destructive">Leave organization…</button></div></div>
         </div>
       </li>
       <li class="flex items-center gap-4 px-4 py-3.5">
@@ -64,12 +51,13 @@
         <div class="min-w-0 flex-1">
           <div class="flex flex-wrap items-center gap-2">
             <a href="org_profile.html" class="text-sm font-medium hover:underline">stitch-labs</a>
-            <span class="inline-flex items-center gap-1.5 h-[22px] px-2 rounded-full border text-[11px] font-medium border-border text-foreground">Owner</span>
+            <span class="inline-flex items-center gap-1.5 h-[22px] px-2 rounded-full border text-xs font-medium border-border text-foreground">Owner</span>
           </div>
           <p class="text-xs text-muted-foreground mt-0.5">Stitch Labs · 9 members</p>
         </div>
-        <div class="shrink-0">
-          <a href="org_settings.html" class="inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors disabled:opacity-50 disabled:pointer-events-none border border-input bg-transparent hover:bg-accent hover:text-accent-foreground h-8 px-3 text-[13px]">Manage</a>
+        <div class="shrink-0 flex items-center gap-2">
+          <a href="org_settings.html" class="max-sm:hidden inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors disabled:pointer-events-none disabled:border-transparent disabled:bg-muted disabled:text-muted-foreground border border-input bg-transparent hover:bg-accent hover:text-accent-foreground h-8 px-3 text-[13px]">Settings</a>
+          <div class="relative inline-block" data-dropdown><button type="button" aria-label="Actions for stitch-labs" aria-haspopup="menu" aria-expanded="false" class="inline-grid h-8 w-8 place-items-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><circle cx="5" cy="12" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="19" cy="12" r="1.8"></circle></svg></button><div role="menu" class="hidden absolute right-0 top-full mt-1.5 z-50 min-w-[12rem] rounded-md border border-border bg-popover text-popover-foreground shadow-md p-1 text-sm"><a href="org_settings.html" role="menuitem" class="flex items-center gap-2 px-2 py-1.5 rounded-xs hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground focus:outline-hidden sm:hidden text-[13px]">Settings</a><a href="org_profile.html" role="menuitem" class="flex items-center gap-2 px-2 py-1.5 rounded-xs hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground focus:outline-hidden text-[13px]">View organization</a><a href="org_profile.html?tab=people" role="menuitem" class="flex items-center gap-2 px-2 py-1.5 rounded-xs hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground focus:outline-hidden text-[13px]">People</a></div></div>
         </div>
       </li>
       <li class="flex items-center gap-4 px-4 py-3.5">
@@ -77,22 +65,22 @@
         <div class="min-w-0 flex-1">
           <div class="flex flex-wrap items-center gap-2">
             <a href="org_profile.html" class="text-sm font-medium hover:underline">openforge</a>
-            <span class="inline-flex items-center gap-1.5 h-[22px] px-2 rounded-full border text-[11px] font-medium border-border text-foreground">Member</span>
+            <span class="inline-flex items-center gap-1.5 h-[22px] px-2 rounded-full border text-xs font-medium border-border text-foreground">Member</span>
           </div>
           <p class="text-xs text-muted-foreground mt-0.5">28 members</p>
         </div>
-        <div class="shrink-0">
-          <button type="button" data-leave data-confirm-title="Leave this organization?" data-confirm="You will lose access to all repositories in openforge." data-confirm-label="Leave" data-confirm-danger data-toast="Left organization" class="inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors disabled:opacity-50 disabled:pointer-events-none border border-input bg-transparent hover:bg-accent hover:text-accent-foreground h-8 px-3 text-[13px]">Leave</button>
+        <div class="shrink-0 flex items-center gap-2">
+          <div class="relative inline-block" data-dropdown><button type="button" aria-label="Actions for openforge" aria-haspopup="menu" aria-expanded="false" class="inline-grid h-8 w-8 place-items-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><circle cx="5" cy="12" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="19" cy="12" r="1.8"></circle></svg></button><div role="menu" class="hidden absolute right-0 top-full mt-1.5 z-50 min-w-[12rem] rounded-md border border-border bg-popover text-popover-foreground shadow-md p-1 text-sm"><a href="org_profile.html" role="menuitem" class="flex items-center gap-2 px-2 py-1.5 rounded-xs hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground focus:outline-hidden text-[13px]">View organization</a><a href="org_profile.html?tab=people" role="menuitem" class="flex items-center gap-2 px-2 py-1.5 rounded-xs hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground focus:outline-hidden text-[13px]">People</a><div role="separator" class="my-1 h-px bg-border"></div><button type="button" role="menuitem" data-leave data-confirm-title="Leave openforge?" data-confirm="You will lose access to all repositories in openforge." data-confirm-label="Leave" data-confirm-danger data-toast="Left organization" class="flex w-full items-center gap-2 px-2 py-1.5 rounded-xs text-left hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground focus:outline-hidden disabled:opacity-50 disabled:pointer-events-none text-[13px] text-destructive hover:bg-destructive/10 hover:text-destructive focus:bg-destructive/10 focus:text-destructive">Leave organization…</button></div></div>
         </div>
       </li>
   </ul>
 </div>
 </main>
 
-<dialog id="cz-confirm-dialog" aria-labelledby="cz-confirm-title" class="rounded-lg border border-border bg-popover text-popover-foreground p-0 w-[420px] max-w-[calc(100vw-2rem)] mt-[28vh] mb-auto backdrop:bg-black/60 backdrop:backdrop-blur-xs">
+<dialog id="cz-confirm-dialog" aria-labelledby="cz-confirm-title" class="rounded-lg border border-border bg-popover text-popover-foreground p-0 w-[420px] max-w-[calc(100vw-2rem)] mt-[28vh] mb-auto backdrop:bg-scrim backdrop:backdrop-blur-xs">
   <div class="p-5">
     <h2 id="cz-confirm-title" class="text-base font-semibold tracking-tight mb-1"></h2>
-    <p id="cz-confirm-msg" class="text-[13px] text-muted-foreground leading-relaxed mb-5"></p>
+    <p id="cz-confirm-msg" class="text-[13px] text-muted-foreground leading-relaxed mb-5 whitespace-pre-line wrap-anywhere"></p>
     <div class="flex justify-end gap-2">
       <button type="button" id="cz-confirm-cancel" class="inline-flex items-center justify-center rounded-md text-sm font-medium border border-input bg-transparent hover:bg-accent hover:text-accent-foreground h-9 px-4">Cancel</button>
       <button type="button" id="cz-confirm-ok" class="inline-flex items-center justify-center rounded-md text-sm font-medium h-9 px-4 bg-primary text-primary-foreground hover:bg-primary/90">Confirm</button>
@@ -127,11 +115,15 @@
   document.querySelectorAll('[data-leave]').forEach(function (b) {
     b.addEventListener('click', function () {
       czConfirm(b, function () {
-        b.closest('li').remove();
+        b.closest('ul > li').remove();
         czToast(b.dataset.toast);
       });
     });
   });
+
+  if (new URLSearchParams(location.search).get('state') === 'empty') {
+    document.querySelector('[data-leave]').closest('ul.divide-y').outerHTML = '<div class="bg-background border border-border rounded-lg p-8 text-center"><p class="text-muted-foreground">You\'re not a member of any organizations yet.</p></div>';
+  }
 })();
 </script>
 <script>

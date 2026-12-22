@@ -22,109 +22,256 @@
 
 <main id="main-content" tabindex="-1" class="max-w-[1400px] mx-auto px-6 pt-6 pb-20 flex-1 w-full">
 <div class="space-y-6">
-<nav aria-label="Admin sections" class="flex items-center gap-1 pb-px shadow-[inset_0_-1px_0_var(--color-border)] text-sm whitespace-nowrap overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+<nav data-scroll-strip aria-label="Admin sections" class="flex items-center gap-1 pb-px shadow-[inset_0_-1px_0_var(--color-border)] text-sm whitespace-nowrap overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
   <a href="admin_settings.html" class="px-3 py-2.5 border-b -mb-px border-transparent text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5">Settings</a>
   <a href="admin_users.html" class="px-3 py-2.5 border-b -mb-px border-transparent text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5">Users</a>
   <a href="audit_log.html" class="px-3 py-2.5 border-b -mb-px border-transparent text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5">Audit log</a>
   <a href="sso_settings.html" aria-current="page" class="px-3 py-2.5 border-b -mb-px border-foreground text-foreground font-medium inline-flex items-center gap-1.5">Single sign-on</a>
+<a href="admin_access_policies.html" class="px-3 py-2.5 border-b -mb-px border-transparent text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5">Access policies</a>
+  <a href="admin_mirrors.html" class="px-3 py-2.5 border-b -mb-px border-transparent text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5">Mirrors</a>
+  <a href="admin_mode.html" class="px-3 py-2.5 border-b -mb-px border-transparent text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5">Admin mode <span class="text-xs font-normal text-muted-foreground">off</span></a>
 </nav>
 <div>
   <h1 class="text-2xl font-semibold tracking-tight">Single sign-on</h1>
-  <p class="text-muted-foreground text-sm mt-1">Configure LDAP and SAML authentication providers.</p>
+  <p class="text-muted-foreground text-sm mt-1">Configure LDAP and SAML authentication providers. A provider’s switch applies immediately; its settings apply when you save them.</p>
 </div>
 
-<div class="rounded-lg border border-border bg-card text-card-foreground">
+<div class="grid grid-cols-12 lg:grid-cols-[224px_minmax(0,1fr)] gap-y-8 lg:gap-x-8">
+  <aside class="col-span-12 lg:col-span-1 sticky top-0 z-20 bg-background pt-2 lg:pt-0 lg:static lg:z-auto lg:bg-transparent" aria-label="Settings sections">
+    <nav aria-label="Settings sections" class="lg:hidden pb-2">
+      <details data-settings-picker class="group relative">
+        <summary class="list-none [&::-webkit-details-marker]:hidden flex items-center gap-2 h-9 px-3 rounded-md border border-border bg-card text-[13px] cursor-pointer hover:bg-accent">
+          <span class="text-muted-foreground">Section</span>
+          <span data-settings-current class="min-w-0 truncate font-medium text-foreground">LDAP</span>
+          <svg class="ml-auto shrink-0 text-muted-foreground transition-transform group-open:rotate-180" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" aria-hidden="true" focusable="false"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </summary>
+        <div class="absolute inset-x-0 top-full mt-1 z-30 max-h-[70vh] overflow-y-auto rounded-md border border-border bg-popover text-popover-foreground shadow-lg p-1 flex flex-col gap-0.5 text-[13px]">
+          <a href="#ldap" data-label="LDAP" aria-current="page" class="shrink-0 flex items-center gap-2 px-2.5 py-1.5 rounded-md font-medium bg-accent text-foreground">LDAP</a>
+          <a href="#saml" data-label="SAML 2.0" class="shrink-0 flex items-center gap-2 px-2.5 py-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent">SAML 2.0</a>
+        </div>
+      </details>
+    </nav>
+    <nav aria-label="Settings sections" class="max-lg:hidden sticky top-4 flex flex-col gap-0.5 text-[13px] whitespace-nowrap">
+      <a href="#ldap" data-label="LDAP" aria-current="page" class="shrink-0 flex items-center gap-2 px-2.5 py-1.5 rounded-md font-medium bg-accent text-foreground">LDAP</a>
+      <a href="#saml" data-label="SAML 2.0" class="shrink-0 flex items-center gap-2 px-2.5 py-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent">SAML 2.0</a>
+    </nav>
+  </aside>
+  <div class="col-span-12 lg:col-span-1 space-y-10">
+<div id="ldap" class="scroll-mt-6 rounded-lg border border-border bg-card text-card-foreground">
   <div class="flex flex-col space-y-1.5 p-5 border-b border-border">
-    <div class="flex items-center justify-between">
-      <div class="flex flex-col space-y-1.5">
+    <div class="flex items-center justify-between max-sm:flex-wrap max-sm:gap-y-3">
+      <div class="flex flex-col space-y-1.5 min-w-0">
         <h2 class="text-[13px] font-semibold leading-none tracking-tight">LDAP</h2>
         <p class="text-[12px] text-muted-foreground">Authenticate users via LDAP simple bind.</p>
       </div>
-      <div id="ldap-switch" class="flex items-center gap-3"></div>
+      <div id="ldap-switch" class="flex items-center gap-3 max-sm:contents"></div>
     </div>
   </div>
   <div class="p-5">
     <form id="sso-ldap-form" class="space-y-4">
       <div id="sso-ldap-form-error" class="empty:hidden"></div>
-      <div class="grid grid-cols-2 gap-4">
+      <p class="text-[12px] text-muted-foreground"><span class="text-destructive" aria-hidden="true">*</span> Needed before this provider can be turned on. You can save without them.</p>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div class="space-y-1.5">
-            <label for="ldap_host" class="block text-sm font-medium text-foreground">Host</label>
-            <input id="ldap_host" type="text" name="ldap_host" value="ldap.example.test" data-sso-required="Host" class="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50" />
+            <label for="ldap_host" class="block text-sm font-medium text-foreground">Host <span class="text-destructive" aria-hidden="true">*</span></label>
+            <input id="ldap_host" type="text" name="ldap_host" value="ldap.example.test" data-sso-required="Host" class="flex h-9 w-full rounded-md border border-input bg-field px-3 py-1 text-sm shadow-xs transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground disabled:cursor-not-allowed" />
           </div>
           <div class="space-y-1.5">
             <label for="ldap_port" class="block text-sm font-medium text-foreground">Port</label>
-            <input id="ldap_port" type="text" name="ldap_port" value="389" placeholder="389" class="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50" />
+            <input id="ldap_port" type="text" name="ldap_port" value="389" aria-describedby="ldap_port-example" class="flex h-9 w-full rounded-md border border-input bg-field px-3 py-1 text-sm shadow-xs transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground disabled:cursor-not-allowed" />
+            <p id="ldap_port-example" class="text-xs text-muted-foreground">389 when blank.</p>
           </div>
       </div>
           <div class="space-y-1.5">
             <label for="ldap_base_dn" class="block text-sm font-medium text-foreground">Base DN</label>
-            <input id="ldap_base_dn" type="text" name="ldap_base_dn" value="ou=people,dc=example,dc=test" placeholder="dc=example,dc=com" class="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50" />
+            <input id="ldap_base_dn" type="text" name="ldap_base_dn" value="ou=people,dc=example,dc=test" aria-describedby="ldap_base_dn-example" class="flex h-9 w-full rounded-md border border-input bg-field px-3 py-1 text-sm shadow-xs transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground disabled:cursor-not-allowed" />
+            <p id="ldap_base_dn-example" class="text-xs text-muted-foreground">Example: <code class="wrap-anywhere font-mono">dc=example,dc=com</code></p>
           </div>
           <div class="space-y-1.5">
-            <label for="ldap_bind_dn_tmpl" class="block text-sm font-medium text-foreground">Bind DN Template</label>
-            <input id="ldap_bind_dn_tmpl" type="text" name="ldap_bind_dn_tmpl" value="uid=%s,ou=people,dc=example,dc=test" placeholder="uid=%s,ou=people,dc=example,dc=com" data-sso-required="Bind DN Template" class="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50" />
+            <label for="ldap_bind_dn_tmpl" class="block text-sm font-medium text-foreground">Bind DN Template <span class="text-destructive" aria-hidden="true">*</span></label>
+            <input id="ldap_bind_dn_tmpl" type="text" name="ldap_bind_dn_tmpl" value="uid=%s,ou=people,dc=example,dc=test" data-sso-required="Bind DN Template" aria-describedby="ldap_bind_dn_tmpl-example" class="flex h-9 w-full rounded-md border border-input bg-field px-3 py-1 text-sm shadow-xs transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground disabled:cursor-not-allowed" />
+            <p id="ldap_bind_dn_tmpl-example" class="text-xs text-muted-foreground">Example: <code class="wrap-anywhere font-mono">uid=%s,ou=people,dc=example,dc=com</code> where <code class="font-mono">%s</code> is the username.</p>
           </div>
       <label class="flex w-fit items-center gap-2 text-sm text-foreground cursor-pointer">
-        <input type="checkbox" id="ldap_use_tls" name="ldap_use_tls" value="true" checked class="h-4 w-4 shrink-0 rounded-sm border border-input bg-transparent accent-ring checked:bg-ring checked:border-ring disabled:cursor-not-allowed disabled:opacity-50" />
+        <input type="checkbox" id="ldap_use_tls" name="ldap_use_tls" value="true" checked class="h-4 w-4 shrink-0 rounded-sm border border-input bg-transparent accent-ring checked:bg-ring checked:border-ring disabled:cursor-not-allowed" />
         <span>Use TLS</span>
       </label>
       <p id="ldap-tls-warning" class="hidden text-xs text-warning border border-warning/40 bg-warning/10 rounded-sm px-3 py-2">
         Warning: TLS is disabled. LDAP credentials will be transmitted in plaintext. Enable TLS or use an ldaps:// host for production use.
       </p>
+      <div class="border-t border-border pt-4 flex flex-col gap-4">
+        <div class="space-y-1.5">
+          <label for="ldap_group_map" class="block text-sm font-medium text-foreground">Group mapping</label>
+          <textarea id="ldap_group_map" name="ldap_group_map" rows="3" aria-describedby="ldap_group_map-example ldap_group_map-help" class="flex min-h-[80px] w-full rounded-md border border-input bg-field px-3 py-2 text-sm font-mono shadow-xs">superadmin: cn=cz-admins,ou=groups,dc=example,dc=test
+user: cn=staff,ou=groups,dc=example,dc=test</textarea>
+          <p id="ldap_group_map-example" class="text-xs text-muted-foreground">Example: <code class="wrap-anywhere font-mono">superadmin: cn=cloudzilla-admins,ou=groups,dc=example,dc=com</code></p>
+          <p id="ldap_group_map-help" class="text-xs text-muted-foreground">One per line: <code class="font-mono">superadmin</code> or <code class="font-mono">user</code>, a colon, then the group's DN. Groups are read from the account's own <code class="font-mono">memberOf</code>, so only direct membership counts.</p>
+          <!-- Rendered only while a saved group mapping is set. -->
+          <p class="text-xs text-warning border border-warning/40 bg-warning/10 rounded-sm px-3 py-2">
+            The Directory decides the role of every LDAP account at each sign-in and sync: members of a superadmin group are promoted and everyone else is demoted. A change made under Users is undone. The last active superadmin is never demoted.
+          </p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="space-y-1.5">
+            <label for="ldap_sync_bind_dn" class="block text-sm font-medium text-foreground">Sync bind DN</label>
+            <input id="ldap_sync_bind_dn" type="text" name="ldap_sync_bind_dn" value="cn=sync,ou=services,dc=example,dc=test" aria-describedby="ldap_sync_bind_dn-example" class="flex h-9 w-full rounded-md border border-input bg-field px-3 py-1 text-sm shadow-xs transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground disabled:cursor-not-allowed" />
+            <p id="ldap_sync_bind_dn-example" class="text-xs text-muted-foreground">Example: <code class="wrap-anywhere font-mono">cn=sync,ou=services,dc=example,dc=com</code></p>
+          </div>
+          <div class="space-y-1.5">
+            <label for="ldap_sync_password" class="block text-sm font-medium text-foreground">Sync password</label>
+            <!-- Never filled; the placeholder says whether one is saved. -->
+            <input id="ldap_sync_password" type="password" name="ldap_sync_password" autocomplete="new-password" placeholder="Saved; leave blank to keep" class="flex h-9 w-full rounded-md border border-input bg-field px-3 py-1 text-sm shadow-xs transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground/55 disabled:cursor-not-allowed" />
+          </div>
+        </div>
+        <div class="space-y-1.5">
+          <label for="ldap_sync_interval_minutes" class="block text-sm font-medium text-foreground">Sync every (minutes)</label>
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-1"><div class="w-24"><input id="ldap_sync_interval_minutes" type="number" name="ldap_sync_interval_minutes" min="0" value="15" aria-describedby="ldap_sync_interval_minutes-off ldap_sync_interval_minutes-help" class="flex h-9 w-full rounded-md border border-input bg-field px-3 py-1 text-sm shadow-xs transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground disabled:cursor-not-allowed" /></div><span id="ldap_sync_interval_minutes-off" class="text-[13px] text-foreground">0 or blank turns sync off. The shortest is 5.</span></div>
+          <p id="ldap_sync_interval_minutes-help" class="text-xs text-muted-foreground">Applies the group mapping to every LDAP account without waiting for a sign-in. An account missing or disabled in the directory is demoted, not suspended. Needs the sync account above.</p>
+        </div>
+      </div>
+    </form>
+    <form id="sso-ldap-test-form" data-sso-test="ldap" class="mt-6 border-t border-border pt-4 flex flex-col gap-3">
+      <div id="sso-ldap-test-error" class="empty:hidden"></div>
+      <h3 class="text-sm font-medium text-foreground">Test connection</h3>
+      <p class="text-xs text-muted-foreground">Tries the settings above without saving them: connects, binds as the sync account, and signs in as the test user to show the role their groups give. A saved sync password is sent only while host, port and TLS are unchanged.</p>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="space-y-1.5">
+          <label for="ldap_test_username" class="block text-sm font-medium text-foreground">Test username</label>
+          <input id="ldap_test_username" type="text" name="ldap_test_username" autocomplete="off" value="alice" class="flex h-9 w-full rounded-md border border-input bg-field px-3 py-1 text-sm shadow-xs transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground disabled:cursor-not-allowed" />
+        </div>
+        <div class="space-y-1.5">
+          <label for="ldap_test_password" class="block text-sm font-medium text-foreground">Test password</label>
+          <input id="ldap_test_password" type="password" name="ldap_test_password" autocomplete="new-password" value="password" class="flex h-9 w-full rounded-md border border-input bg-field px-3 py-1 text-sm shadow-xs transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground disabled:cursor-not-allowed" />
+        </div>
+      </div>
+      <div id="sso-ldap-test-result" aria-live="polite" class="hidden">
+        <ul class="rounded-md border border-border bg-muted/40 p-3 flex flex-col gap-1.5 text-xs">
+          <li class="flex items-start gap-2"><span aria-hidden="true" class="text-success">&#10003;</span><span class="sr-only">Passed:</span><span class="text-foreground break-words min-w-0">Connected to ldap.example.test:389 over TLS.</span></li>
+          <li class="flex items-start gap-2"><span aria-hidden="true" class="text-success">&#10003;</span><span class="sr-only">Passed:</span><span class="text-foreground break-words min-w-0">Bound as sync account cn=sync,ou=services,dc=example,dc=test.</span></li>
+          <li class="flex items-start gap-2"><span aria-hidden="true" class="text-success">&#10003;</span><span class="sr-only">Passed:</span><span class="text-foreground break-words min-w-0">Signed in as uid=alice,ou=people,dc=example,dc=test.</span></li>
+          <li class="flex items-start gap-2"><span aria-hidden="true" class="text-success">&#10003;</span><span class="sr-only">Passed:</span><span class="text-foreground break-words min-w-0">alice is in cn=cz-admins,ou=groups,dc=example,dc=test, so would be a superadmin.</span></li>
+        </ul>
+      </div>
     </form>
   </div>
   <div class="flex items-center p-5 border-t border-border">
-    <div class="ml-auto">
-      <button type="submit" form="sso-ldap-form" data-sso-save class="inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors disabled:opacity-50 disabled:pointer-events-none h-9 px-4 text-sm bg-primary text-primary-foreground hover:bg-primary/90">Save LDAP Settings</button>
+    <div class="ml-auto flex items-center gap-2">
+      <button type="submit" form="sso-ldap-test-form" class="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md font-medium transition-colors disabled:pointer-events-none disabled:border-transparent disabled:bg-muted disabled:text-muted-foreground h-9 px-4 text-sm border border-input bg-transparent hover:bg-accent hover:text-accent-foreground">Test connection</button>
+      <button type="submit" form="sso-ldap-form" data-sso-save class="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md font-medium transition-colors disabled:pointer-events-none disabled:border-transparent disabled:bg-muted disabled:text-muted-foreground h-9 px-4 text-sm bg-primary text-primary-foreground hover:bg-primary/90">Save LDAP settings</button>
     </div>
   </div>
 </div>
 
-<div class="rounded-lg border border-border bg-card text-card-foreground">
+<div id="saml" class="scroll-mt-6 rounded-lg border border-border bg-card text-card-foreground">
   <div class="flex flex-col space-y-1.5 p-5 border-b border-border">
-    <div class="flex items-center justify-between">
-      <div class="flex flex-col space-y-1.5">
+    <div class="flex items-center justify-between max-sm:flex-wrap max-sm:gap-y-3">
+      <div class="flex flex-col space-y-1.5 min-w-0">
         <h2 class="text-[13px] font-semibold leading-none tracking-tight">SAML 2.0</h2>
         <p class="text-[12px] text-muted-foreground">Authenticate users via SAML 2.0 HTTP-POST binding.</p>
       </div>
-      <div id="saml-switch" class="flex items-center gap-3"></div>
+      <div id="saml-switch" class="flex items-center gap-3 max-sm:contents"></div>
     </div>
   </div>
   <div class="p-5">
     <form id="sso-saml-form" class="space-y-4">
       <div id="sso-saml-form-error" class="empty:hidden"></div>
+      <p class="text-[12px] text-muted-foreground"><span class="text-destructive" aria-hidden="true">*</span> Needed before this provider can be turned on. You can save without them.</p>
           <div class="space-y-1.5">
-            <label for="saml_entity_id" class="block text-sm font-medium text-foreground">Entity ID</label>
-            <input id="saml_entity_id" type="text" name="saml_entity_id" data-sso-required="Entity ID" class="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50" />
+            <label for="saml_entity_id" class="block text-sm font-medium text-foreground">Entity ID <span class="text-destructive" aria-hidden="true">*</span></label>
+            <input id="saml_entity_id" type="text" name="saml_entity_id" data-sso-required="Entity ID" class="flex h-9 w-full rounded-md border border-input bg-field px-3 py-1 text-sm shadow-xs transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground disabled:cursor-not-allowed" />
           </div>
           <div class="space-y-1.5">
-            <label for="saml_sso_url" class="block text-sm font-medium text-foreground">IdP SSO URL</label>
-            <input id="saml_sso_url" type="text" name="saml_sso_url" data-sso-required="IdP SSO URL" class="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50" />
+            <label for="saml_sso_url" class="block text-sm font-medium text-foreground">IdP SSO URL <span class="text-destructive" aria-hidden="true">*</span></label>
+            <input id="saml_sso_url" type="text" name="saml_sso_url" data-sso-required="IdP SSO URL" class="flex h-9 w-full rounded-md border border-input bg-field px-3 py-1 text-sm shadow-xs transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground disabled:cursor-not-allowed" />
           </div>
           <div class="space-y-1.5">
-            <label for="saml_acs_url" class="block text-sm font-medium text-foreground">Assertion Consumer Service (ACS) URL</label>
-            <input id="saml_acs_url" type="text" name="saml_acs_url" placeholder="https://yourdomain/auth/saml/callback" data-sso-required="ACS URL" class="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50" />
+            <label for="saml_acs_url" class="block text-sm font-medium text-foreground">Assertion Consumer Service (ACS) URL <span class="text-destructive" aria-hidden="true">*</span></label>
+            <div class="flex items-center gap-2 rounded-md border border-border bg-muted/40 px-3 py-1.5">
+              <div class="min-w-0 flex-1">
+                <p class="text-[12px] text-muted-foreground">This instance's ACS URL. Give it to your identity provider.</p>
+                <code id="saml-instance-acs-url" class="block truncate font-mono text-[13px] text-foreground">https://git.example.test/auth/saml/callback</code>
+              </div>
+              <span class="js-only inline-flex shrink-0"><button type="button" id="saml-copy-acs" aria-label="Copy the ACS URL" title="Copy the ACS URL" class="h-8 w-8 grid place-items-center border border-border rounded-md hover:bg-accent shrink-0 text-muted-foreground"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"></path></svg></button></span>
+            </div>
+            <input id="saml_acs_url" type="text" name="saml_acs_url" placeholder="https://git.example.test/auth/saml/callback" data-sso-required="ACS URL" class="flex h-9 w-full rounded-md border border-input bg-field px-3 py-1 text-sm shadow-xs transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground/55 disabled:cursor-not-allowed" />
           </div>
       <div class="space-y-1.5">
-        <label for="saml_idp_cert" class="block text-sm font-medium text-foreground">IdP Certificate (base64, no headers)</label>
-        <textarea id="saml_idp_cert" name="saml_idp_cert" data-sso-required="IdP Certificate" rows="4" class="flex min-h-[80px] w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm font-mono shadow-xs placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50"></textarea>
+        <label for="saml_idp_cert" class="block text-sm font-medium text-foreground">IdP Certificate (base64, no headers) <span class="text-destructive" aria-hidden="true">*</span></label>
+        <textarea id="saml_idp_cert" name="saml_idp_cert" data-sso-required="IdP Certificate" rows="4" class="flex min-h-[80px] w-full rounded-md border border-input bg-field px-3 py-2 text-sm font-mono shadow-xs placeholder:text-muted-foreground disabled:cursor-not-allowed"></textarea>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="space-y-1.5">
+          <label for="saml_nameid_format" class="block text-sm font-medium text-foreground">NameID format</label>
+          <div class="relative"><select data-select-menu id="saml_nameid_format" name="saml_nameid_format" aria-describedby="saml_nameid_format-help" class="appearance-none flex h-9 w-full rounded-md border border-input bg-field pl-3 pr-8 py-1 text-sm shadow-xs disabled:cursor-not-allowed">
+              <option value="unspecified" selected>Unspecified (IdP's choice)</option>
+              <option value="emailAddress">Email address</option>
+              <option value="persistent">Persistent</option>
+            </select><svg class="absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none text-muted-foreground" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M7 10l5 5 5-5"></path></svg></div>
+          <p id="saml_nameid_format-help" class="text-xs text-muted-foreground">Accounts are linked by NameID. Changing the format changes the NameID the IdP sends, so existing SAML accounts stop matching.</p>
+        </div>
+        <div class="space-y-1.5">
+          <label for="saml_encryption" class="block text-sm font-medium text-foreground">Encrypted assertions</label>
+          <div class="relative"><select data-select-menu id="saml_encryption" name="saml_encryption" aria-describedby="saml_encryption-help" class="appearance-none flex h-9 w-full rounded-md border border-input bg-field pl-3 pr-8 py-1 text-sm shadow-xs disabled:cursor-not-allowed">
+              <option value="off" selected>Off</option>
+              <option value="optional">Optional</option>
+              <option value="required">Required</option>
+            </select><svg class="absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none text-muted-foreground" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M7 10l5 5 5-5"></path></svg></div>
+          <p id="saml_encryption-help" class="text-xs text-muted-foreground">Optional accepts plain and encrypted assertions; Required refuses plain ones. Saving with encryption on creates the key the IdP encrypts to.</p>
+        </div>
+      </div>
+      <!-- Rendered only while the saved encryption setting is on; without security.secret_key the select is disabled and its help reads "Set security.secret_key to turn encryption on: it seals the private key." -->
+      <div id="saml-enc-cert" class="hidden space-y-1.5">
+        <label for="saml_sp_enc_cert" class="block text-sm font-medium text-foreground">SP encryption certificate</label>
+        <textarea id="saml_sp_enc_cert" rows="3" readonly aria-describedby="saml_sp_enc_cert-help" class="flex min-h-[80px] w-full rounded-md border border-input bg-muted/40 px-3 py-2 text-sm font-mono text-muted-foreground shadow-xs">MIIEBDCCAmygAwIBAgIQVdGL2g4+6+ytT5UYHr9gUDANBgkqhkiG9w0BAQsFADA0MTIwMAYDVQQDEylodHRwczovL2N6LmV4YW1wbGUudGVzdC9hdXRoL3NhbWwvbWV0YWRhdGEwHhcNMjYxMjEwMTc1MDMwWhcNNDYxMjEwMTg1MDMwWjA0MTIwMAYDVQQDEylodHRwczovL2N6LmV4YW1wbGUudGVzdC9hdXRoL3NhbWwvbWV0YWRhdGEwggGiMA0GCSqGSIb3DQEBAQUAA4IBjwAwggGKAoIBgQC7</textarea>
+        <p id="saml_sp_enc_cert-help" class="text-xs text-muted-foreground">Give this certificate to the IdP as the client's encryption key, or have it read the SP metadata.</p>
+      </div>
+      <div class="space-y-1.5">
+        <label class="flex w-fit items-center gap-2 text-sm text-foreground cursor-pointer">
+          <input type="checkbox" id="saml_allow_idp_initiated" name="saml_allow_idp_initiated" value="true" aria-describedby="saml_allow_idp_initiated-help" class="h-4 w-4 shrink-0 rounded-sm border border-input bg-transparent accent-ring checked:bg-ring checked:border-ring disabled:cursor-not-allowed" />
+          <span>Allow IdP-initiated sign-in</span>
+        </label>
+        <p id="saml_allow_idp_initiated-help" class="text-xs text-muted-foreground">Accepts a response no sign-in here asked for, as from an IdP's app dashboard. Users land only on pages of this site.</p>
+        <p id="saml-idp-warning" class="hidden text-xs text-warning border border-warning/40 bg-warning/10 rounded-sm px-3 py-2">
+          Warning: anyone with an account at the IdP can sign a visitor's browser in to Cloudzilla as themselves (login CSRF), and the visitor may not notice whose account they are using.
+        </p>
+      </div>
+    </form>
+    <form id="sso-saml-test-form" data-sso-test="saml" class="mt-6 border-t border-border pt-4 flex flex-col gap-3">
+      <div id="sso-saml-test-error" class="empty:hidden"></div>
+      <h3 class="text-sm font-medium text-foreground">Test connection</h3>
+      <p class="text-xs text-muted-foreground">Checks the settings above without saving them. Given the IdP's metadata URL, it fetches the metadata and compares its signing certificate and SSO URL.</p>
+      <div class="space-y-1.5">
+        <label for="saml_test_metadata_url" class="block text-sm font-medium text-foreground">IdP metadata URL (optional)</label>
+        <input id="saml_test_metadata_url" type="url" name="saml_test_metadata_url" aria-describedby="saml_test_metadata_url-example" class="flex h-9 w-full rounded-md border border-input bg-field px-3 py-1 text-sm shadow-xs transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground disabled:cursor-not-allowed" />
+        <p id="saml_test_metadata_url-example" class="text-xs text-muted-foreground">Example: <code class="wrap-anywhere font-mono">https://idp.example.com/metadata</code></p>
+      </div>
+      <div id="sso-saml-test-result" aria-live="polite" class="hidden">
+        <ul class="rounded-md border border-border bg-muted/40 p-3 flex flex-col gap-1.5 text-xs">
+          <li class="flex items-start gap-2"><span aria-hidden="true" class="text-destructive">&#10007;</span><span class="sr-only">Failed:</span><span class="text-foreground break-words min-w-0">Fill in Entity ID.</span></li>
+          <li class="flex items-start gap-2"><span aria-hidden="true" class="text-destructive">&#10007;</span><span class="sr-only">Failed:</span><span class="text-foreground break-words min-w-0">IdP SSO URL must be an absolute http or https URL.</span></li>
+          <li class="flex items-start gap-2"><span aria-hidden="true" class="text-destructive">&#10007;</span><span class="sr-only">Failed:</span><span class="text-foreground break-words min-w-0">ACS URL must be an absolute http or https URL.</span></li>
+          <li class="flex items-start gap-2"><span aria-hidden="true" class="text-destructive">&#10007;</span><span class="sr-only">Failed:</span><span class="text-foreground break-words min-w-0">IdP Certificate does not parse: idp_cert is not configured</span></li>
+        </ul>
       </div>
     </form>
   </div>
   <div class="flex items-center p-5 border-t border-border">
     <div id="saml-footer" class="ml-auto flex items-center gap-2">
       <a id="saml-metadata" href="#" class="hidden items-center justify-center gap-1.5 rounded-md font-medium transition-colors border border-input bg-transparent hover:bg-accent hover:text-accent-foreground h-9 px-4 text-sm">View SP Metadata</a>
-      <button type="submit" form="sso-saml-form" data-sso-save class="inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors disabled:opacity-50 disabled:pointer-events-none h-9 px-4 text-sm bg-primary text-primary-foreground hover:bg-primary/90">Save SAML Settings</button>
+      <button type="submit" form="sso-saml-test-form" class="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md font-medium transition-colors disabled:pointer-events-none disabled:border-transparent disabled:bg-muted disabled:text-muted-foreground h-9 px-4 text-sm border border-input bg-transparent hover:bg-accent hover:text-accent-foreground">Test connection</button>
+      <button type="submit" form="sso-saml-form" data-sso-save class="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md font-medium transition-colors disabled:pointer-events-none disabled:border-transparent disabled:bg-muted disabled:text-muted-foreground h-9 px-4 text-sm bg-primary text-primary-foreground hover:bg-primary/90">Save SAML settings</button>
     </div>
+  </div>
+</div>
   </div>
 </div>
 </div>
 </main>
 
-<dialog id="cz-confirm-dialog" aria-labelledby="cz-confirm-title" class="rounded-lg border border-border bg-popover text-popover-foreground p-0 w-[420px] max-w-[calc(100vw-2rem)] mt-[28vh] mb-auto backdrop:bg-black/60 backdrop:backdrop-blur-xs">
+<dialog id="cz-confirm-dialog" aria-labelledby="cz-confirm-title" class="rounded-lg border border-border bg-popover text-popover-foreground p-0 w-[420px] max-w-[calc(100vw-2rem)] mt-[28vh] mb-auto backdrop:bg-scrim backdrop:backdrop-blur-xs">
   <div class="p-5">
     <h2 id="cz-confirm-title" class="text-base font-semibold tracking-tight mb-1"></h2>
-    <p id="cz-confirm-msg" class="text-[13px] text-muted-foreground leading-relaxed mb-5"></p>
+    <p id="cz-confirm-msg" class="text-[13px] text-muted-foreground leading-relaxed mb-5 whitespace-pre-line wrap-anywhere"></p>
     <div class="flex justify-end gap-2">
       <button type="button" id="cz-confirm-cancel" class="inline-flex items-center justify-center rounded-md text-sm font-medium border border-input bg-transparent hover:bg-accent hover:text-accent-foreground h-9 px-4">Cancel</button>
       <button type="button" id="cz-confirm-ok" class="inline-flex items-center justify-center rounded-md text-sm font-medium h-9 px-4 bg-primary text-primary-foreground hover:bg-primary/90">Confirm</button>
@@ -155,7 +302,7 @@
   });
 
   var READY = ['ring-2', 'ring-switch', 'ring-offset-2', 'ring-offset-card'];
-  var SWITCH_TRACK = "relative w-9 h-5 bg-input dark:bg-border-strong rounded-full transition-colors peer-checked:bg-switch dark:peer-checked:bg-switch peer-focus-visible:outline-solid peer-focus-visible:outline-2 peer-focus-visible:outline-ring peer-focus-visible:outline-offset-2 peer-disabled:opacity-50 peer-disabled:cursor-not-allowed after:absolute after:content-[''] after:top-0.5 after:left-0.5 after:bg-white after:shadow-sm after:rounded-full after:h-4 after:w-4 after:transition-transform peer-checked:after:translate-x-4";
+  var SWITCH_TRACK = "absolute inset-0 rounded-full border border-border bg-muted transition-colors peer-checked:bg-success peer-checked:border-success peer-focus-visible:outline-solid peer-focus-visible:outline-2 peer-focus-visible:outline-ring peer-focus-visible:outline-offset-2 peer-disabled:opacity-50 peer-disabled:cursor-not-allowed";
   // saved is what the server holds; the form fields are what's typed. The switch follows saved, the hint follows typed.
   var P = {
     ldap: { name: 'LDAP', saved: { required: ['ldap_host', 'ldap_bind_dn_tmpl'] }, ready: true, enabled: true },
@@ -172,15 +319,17 @@
   function renderSwitch(p) {
     var s = P[p];
     var box = document.getElementById(p + '-switch');
-    var track = '<span aria-hidden="true" class="' + SWITCH_TRACK + '"></span>';
+    var track = '<span aria-hidden="true" class="' + SWITCH_TRACK + '"></span>' +
+      '<span aria-hidden="true" class="absolute left-0.5 h-3.5 w-3.5 rounded-full bg-muted-foreground transition-transform peer-checked:bg-background peer-checked:translate-x-4 peer-disabled:opacity-50"></span>';
+    var state = '<span aria-hidden="true" class="w-6 text-[12px] font-medium text-muted-foreground group-has-checked:hidden">Off</span><span aria-hidden="true" class="hidden w-6 text-[12px] font-medium text-foreground group-has-checked:inline">On</span>';
     var html = '';
-    if (!s.ready) html += '<span id="' + p + '-switch-needs" aria-live="polite" class="text-[12px] text-muted-foreground text-right"></span>';
+    if (!s.ready) html += '<span id="' + p + '-switch-needs" aria-live="polite" class="text-[12px] text-muted-foreground text-right max-sm:order-last max-sm:basis-full max-sm:text-left"></span>';
     if (s.ready || s.enabled) {
-      html += '<form onsubmit="return false"><label class="flex items-center cursor-pointer"><span class="sr-only">Enable ' + s.name + ' authentication</span>' +
-        '<span class="relative inline-flex items-center"><input type="checkbox" role="switch" id="' + p + '_enabled" class="peer sr-only"' + (s.enabled ? ' checked' : '') + ' />' + track + '</span></label></form>';
+      html += '<form onsubmit="return false"><label class="group flex items-center gap-2 cursor-pointer"><span class="sr-only">Enable ' + s.name + ' authentication</span>' +
+        '<span class="relative inline-flex h-5 w-9 shrink-0 items-center"><input type="checkbox" role="switch" id="' + p + '_enabled" class="peer sr-only"' + (s.enabled ? ' checked' : '') + ' />' + track + '</span>' + state + '</label></form>';
     } else {
-      html += '<label class="flex items-center"><span class="sr-only">Enable ' + s.name + ' authentication</span>' +
-        '<span class="relative inline-flex items-center"><input type="checkbox" role="switch" id="' + p + '_enabled" disabled aria-describedby="' + p + '-switch-needs" class="peer sr-only" />' + track + '</span></label>';
+      html += '<label class="group flex items-center gap-2"><span class="sr-only">Enable ' + s.name + ' authentication</span>' +
+        '<span class="relative inline-flex h-5 w-9 shrink-0 items-center"><input type="checkbox" role="switch" id="' + p + '_enabled" disabled aria-describedby="' + p + '-switch-needs" class="peer sr-only" />' + track + '</span>' + state + '</label>';
     }
     box.innerHTML = html;
     var sw = document.getElementById(p + '_enabled');
@@ -221,6 +370,11 @@
     m.classList.toggle('hidden', !P.saml.enabled);
     m.classList.toggle('inline-flex', P.saml.enabled);
   }
+  // Both follow the saved settings, as the page renders them.
+  function renderSAMLSaved() {
+    document.getElementById('saml-enc-cert').classList.toggle('hidden', document.getElementById('saml_encryption').value === 'off');
+    document.getElementById('saml-idp-warning').classList.toggle('hidden', !document.getElementById('saml_allow_idp_initiated').checked);
+  }
   function renderTLSWarning() {
     var tls = document.getElementById('ldap_use_tls').checked;
     document.getElementById('ldap-tls-warning').classList.toggle('hidden', !(P.ldap.enabled && !tls));
@@ -239,8 +393,23 @@
         P[p].ready = missing(p).length === 0;
         renderSwitch(p);
         if (p === 'ldap') renderTLSWarning();
+        if (p === 'saml') renderSAMLSaved();
         czToast(P[p].name + ' settings saved');
       });
+    });
+  });
+
+  // The real page confirms identity first and swaps in the server's checks; the mock shows sample ones.
+  document.querySelectorAll('[data-sso-test]').forEach(function (form) {
+    var p = form.getAttribute('data-sso-test');
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      confirmAction({
+        title: 'Test ' + P[p].name + ' Settings?',
+        msg: 'Tries the settings as typed. Nothing is saved.',
+        label: 'Test ' + P[p].name + ' Settings',
+        danger: false
+      }, function () { document.getElementById('sso-' + p + '-test-result').classList.remove('hidden'); });
     });
   });
 
@@ -251,6 +420,8 @@
 
 </script>
 <script src="shell.js"></script>
+<script src="assets/settings-sections.js" defer></script>
+<script>document.getElementById('saml-copy-acs').addEventListener('click', function () { var u = document.getElementById('saml-instance-acs-url'); czCopy(u.textContent.trim(), u).then(function (ok) { if (ok) czToast('Copied'); }); });</script>
 <script>
 (function () {
   if (window.self === window.top) return;

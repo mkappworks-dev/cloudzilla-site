@@ -26,7 +26,7 @@ const rows = [
     title: 'Enterprise sign-in, without an enterprise tier',
     body: 'Password, Google, LDAP or SAML 2.0, with two-factor checked on every way in.',
     points: ['Single sign-on, set up from the admin pages', 'Tokens limited to the scopes you pick', 'Suspend an account and it\'s signed out everywhere'],
-    frame: { play: 'sso', link: false, page: 'sso_settings', frag: 'main > div', hide: 'div.rounded-lg:has(#sso-ldap-form), nav[aria-label="Admin sections"] a[href="admin_settings.html"]', h: 700, title: 'The admin pages: Users, Audit log, then Single sign-on, where an admin fills in the SAML identity provider details, saves, and turns SAML on' },
+    frame: { play: 'sso', link: false, page: 'sso_settings', frag: 'main > div', hide: 'div.rounded-lg:has(#sso-ldap-form), #sso-saml-test-form, nav[aria-label="Admin sections"] a[href="admin_settings.html"]', h: 700, title: 'The admin pages: Users, Audit log, then Single sign-on, where an admin fills in the SAML identity provider details, saves, and turns SAML on' },
   },
 ];
 ---

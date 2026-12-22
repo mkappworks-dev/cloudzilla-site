@@ -21,6 +21,17 @@
 
 <div id="cz-header" data-account-tab="overview"></div>
 <script src="shell.js"></script>
+<script>
+// ?state=new: an account with no repositories gets the first-run steps in place of the list.
+document.addEventListener('DOMContentLoaded', function () {
+  if (new URLSearchParams(location.search).get('state') !== 'new') return;
+  var gs = document.querySelector('[data-get-started]');
+  Array.prototype.forEach.call(gs.parentElement.children, function (el) {
+    if (el !== gs && !el.querySelector('#repos-heading')) el.hidden = true;
+  });
+  gs.hidden = false;
+});
+</script>
 
 <main id="main-content" tabindex="-1" class="max-w-[1400px] mx-auto px-6 pt-6 pb-20 flex-1 w-full">
   <div class="space-y-8">
@@ -46,12 +57,12 @@
       <dl class="grid grid-cols-2 md:grid-cols-4 border border-border rounded-md">
         <div class="p-5">
           <dt class="text-[12px] font-mono text-muted-foreground uppercase tracking-wider mb-2">Repositories</dt>
-          <dd class="text-2xl font-medium tracking-tight">14</dd>
-          <dd class="text-[12px] text-muted-foreground mt-1">3 private, 11 public</dd>
+          <dd class="text-2xl font-medium tracking-tight">14 <span class="text-muted-foreground text-lg font-normal">owned</span></dd>
+          <dd class="text-[12px] text-muted-foreground mt-1">3 private, 11 public · 2 shared with you</dd>
         </div>
         <div class="p-5 border-l border-border">
           <dt class="text-[12px] font-mono text-muted-foreground uppercase tracking-wider mb-2">Pull requests</dt>
-          <dd class="text-2xl font-medium tracking-tight">12 <span class="text-muted-foreground text-lg font-normal">open</span></dd>
+          <dd class="text-2xl font-medium tracking-tight">12 <span class="text-muted-foreground text-lg font-normal">assigned</span></dd>
           <dd class="text-[12px] text-muted-foreground mt-1">4 awaiting your review</dd>
         </div>
         <div class="p-5 border-l border-border">
@@ -81,8 +92,8 @@
               <a href="pr.html" class="group flex items-center gap-3 border-l-2 border-l-transparent px-4 py-3 transition-all hover:border-l-foreground hover:bg-accent hover:pl-[18px]">
                 <span class="shrink-0 h-4 w-4 rounded-full grid place-items-center text-success" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M5 12h14M12 5l7 7-7 7"></path></svg></span>
                 <div class="min-w-0 flex-1">
-                  <p class="text-[13px] truncate">Review: Rate-limit middleware</p>
-                  <p class="text-[12px] text-muted-foreground mt-0.5"><span class="font-mono">acme/api</span><span aria-hidden="true"> · </span><span class="font-mono">#319</span><span aria-hidden="true"> · </span><time datetime="2026-05-12T09:00:00Z">review requested 1d ago</time></p>
+                  <p class="text-[13px] truncate">Rate-limit middleware</p>
+                  <p class="text-[12px] text-muted-foreground mt-0.5"><span class="font-mono">acme/api</span><span aria-hidden="true"> · </span><span class="font-mono">#319</span><span aria-hidden="true"> · </span><time datetime="2026-05-12T09:00:00Z">review requested yesterday</time></p>
                 </div>
               </a>
             </li>
@@ -90,8 +101,8 @@
               <a href="issue_detail.html" class="group flex items-center gap-3 border-l-2 border-l-transparent px-4 py-3 transition-all hover:border-l-foreground hover:bg-accent hover:pl-[18px]">
                 <span class="shrink-0 h-4 w-4 rounded-full grid place-items-center text-warning" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"></path></svg></span>
                 <div class="min-w-0 flex-1">
-                  <p class="text-[13px] truncate">Mention: Schema migration rollback plan</p>
-                  <p class="text-[12px] text-muted-foreground mt-0.5"><span class="font-mono">acme/db</span><span aria-hidden="true"> · </span><span class="font-mono">#88</span><span aria-hidden="true"> · </span><time datetime="2026-05-13T06:00:00Z">mentioned 8h ago</time></p>
+                  <p class="text-[13px] truncate">Schema migration rollback plan</p>
+                  <p class="text-[12px] text-muted-foreground mt-0.5"><span class="font-mono">acme/db</span><span aria-hidden="true"> · </span><span class="font-mono">#88</span><span aria-hidden="true"> · </span><time datetime="2026-05-13T06:00:00Z">mentioned 8 hours ago</time></p>
                 </div>
               </a>
             </li>
@@ -99,8 +110,8 @@
               <a href="issue_detail.html" class="group flex items-center gap-3 border-l-2 border-l-transparent px-4 py-3 transition-all hover:border-l-foreground hover:bg-accent hover:pl-[18px]">
                 <span class="shrink-0 h-4 w-4 rounded-full grid place-items-center text-ring" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg></span>
                 <div class="min-w-0 flex-1">
-                  <p class="text-[13px] truncate">Assigned: Replay window UI</p>
-                  <p class="text-[12px] text-muted-foreground mt-0.5"><span class="font-mono">ingest-pipeline</span><span aria-hidden="true"> · </span><span class="font-mono">#298</span><span aria-hidden="true"> · </span><time datetime="2026-05-10T09:00:00Z">assigned 3d ago</time></p>
+                  <p class="text-[13px] truncate">Replay window UI</p>
+                  <p class="text-[12px] text-muted-foreground mt-0.5"><span class="font-mono">ingest-pipeline</span><span aria-hidden="true"> · </span><span class="font-mono">#298</span><span aria-hidden="true"> · </span><time datetime="2026-05-10T09:00:00Z">assigned 3 days ago</time></p>
                 </div>
               </a>
             </li>
@@ -109,10 +120,10 @@
 
         <section aria-labelledby="repos-heading">
           <div class="flex items-center justify-between mb-4">
-            <h2 id="repos-heading" class="text-[13px] font-medium">Repositories</h2>
+            <h2 id="repos-heading" class="text-[13px] font-medium">Your repositories</h2>
             <div class="flex items-center gap-1.5">
               <div class="relative" data-dropdown>
-                <button type="button" aria-haspopup="menu" aria-expanded="false" class="h-7 px-2.5 text-[12px] border border-border rounded-md text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5">
+                <button type="button" aria-haspopup="menu" aria-expanded="false" class="h-7 px-2.5 text-[12px] border border-input rounded-md text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5">
                   <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M3 6h18M6 12h12M10 18h4"/></svg>
                   Filter
                 </button>
@@ -125,7 +136,7 @@
                 </div>
               </div>
               <div class="relative" data-dropdown>
-                <button type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Sort by, current: Last updated" class="h-7 px-2.5 text-[12px] border border-border rounded-md text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5">
+                <button type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Sort by, current: Last updated" class="h-7 px-2.5 text-[12px] border border-input rounded-md text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5">
                   <span aria-hidden="true">Last updated</span>
                   <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M7 10l5 5 5-5"/></svg>
                 </button>
@@ -138,23 +149,23 @@
               </div>
             </div>
           </div>
-          <div class="relative border border-border rounded-md bg-card overflow-x-auto">
+          <div data-scroll-strip class="relative border border-border rounded-md bg-card overflow-x-auto">
             <table class="w-full text-left">
               <caption class="sr-only">Your recently updated repositories — 5 of 14 shown</caption>
               <colgroup>
                 <col style="width: 28px"/>
                 <col/>
-                <col style="width: 120px"/>
+                <col class="max-sm:hidden" style="width: 120px"/>
                 <col style="width: 90px"/>
-                <col style="width: 120px"/>
+                <col class="max-sm:hidden" style="width: 120px"/>
               </colgroup>
               <thead>
                 <tr class="border-b border-border text-[12px] font-mono uppercase tracking-wider text-muted-foreground">
                   <th scope="col" class="border-l-2 border-l-transparent px-4 py-2.5 font-normal"><span class="sr-only">Visibility</span></th>
                   <th scope="col" class="px-4 py-2.5 font-normal">Name</th>
-                  <th scope="col" class="px-4 py-2.5 font-normal">Language</th>
+                  <th scope="col" class="max-sm:hidden px-4 py-2.5 font-normal">Language</th>
                   <th scope="col" class="px-4 py-2.5 font-normal text-right" abbr="Pull requests">PRs</th>
-                  <th scope="col" class="px-4 py-2.5 font-normal text-right">Updated</th>
+                  <th scope="col" class="max-sm:hidden px-4 py-2.5 font-normal text-right">Updated</th>
                 </tr>
               </thead>
               <tbody>
@@ -166,11 +177,11 @@
                     <a href="repo.html" class="text-[13px] hover:underline focus:outline-offset-4">cloudzilla</a>
                     <span class="text-muted-foreground mx-1" aria-hidden="true">/</span>
                     <span class="text-muted-foreground text-[12px]">main</span>
-                    <p class="text-[12px] text-muted-foreground truncate mt-0.5 font-normal">Self-hosted Git forge with HTMX</p>
-                  </th>
-                  <td class="px-4 py-3"><span class="flex items-center gap-1.5 text-[12px] text-muted-foreground"><span class="h-1.5 w-1.5 rounded-full bg-cyan-400" aria-hidden="true"></span>Go</span></td>
+                    <p class="text-[12px] text-muted-foreground truncate max-sm:whitespace-normal mt-0.5 font-normal">Self-hosted Git forge with HTMX</p>
+                  <span class="sm:hidden mt-1 flex flex-wrap items-center gap-x-1.5 text-[12px] text-muted-foreground"><span class="h-1.5 w-1.5 rounded-full" style="background-color: #00ADD8" aria-hidden="true"></span>Go<span aria-hidden="true">·</span><time datetime="2026-05-13T13:00:00Z">Updated 2 hours ago</time></span></th>
+                  <td class="max-sm:hidden px-4 py-3"><span class="flex items-center gap-1.5 text-[12px] text-muted-foreground"><span class="h-1.5 w-1.5 rounded-full" style="background-color: #00ADD8" aria-hidden="true"></span>Go</span></td>
                   <td class="px-4 py-3 text-right text-[12px] text-muted-foreground font-mono"><span class="sr-only">Open pull requests: </span>12</td>
-                  <td class="px-4 py-3 text-right text-[12px] text-muted-foreground font-mono whitespace-nowrap"><time datetime="2026-05-13T13:00:00Z">2 hours ago</time></td>
+                  <td class="max-sm:hidden px-4 py-3 text-right text-[12px] text-muted-foreground font-mono whitespace-nowrap"><time datetime="2026-05-13T13:00:00Z">2 hours ago</time></td>
                 </tr>
                 <tr class="group border-b border-border last:border-0 hover:bg-accent transition-colors">
                   <td class="border-l-2 border-l-transparent group-hover:border-l-foreground px-4 py-3 transition-colors">
@@ -180,12 +191,12 @@
                     <a href="repo.html" class="text-[13px] hover:underline focus:outline-offset-4">ingest-pipeline</a>
                     <span class="text-muted-foreground mx-1" aria-hidden="true">/</span>
                     <span class="text-muted-foreground text-[12px]">main</span>
-                    <span class="ml-1.5 inline-flex items-center text-[12px] px-1.5 py-0.5 bg-muted border border-border rounded-sm text-muted-foreground">Private</span>
-                    <p class="text-[12px] text-muted-foreground truncate mt-0.5 font-normal">Event ingestion: Kafka → ClickHouse with replay</p>
-                  </th>
-                  <td class="px-4 py-3"><span class="flex items-center gap-1.5 text-[12px] text-muted-foreground"><span class="h-1.5 w-1.5 rounded-full bg-orange-400" aria-hidden="true"></span>Rust</span></td>
+                    <span class="ml-1.5 inline-flex items-center text-[12px] px-1.5 py-0.5 bg-warning/15 border border-warning/30 rounded-sm text-warning">Private</span>
+                    <p class="text-[12px] text-muted-foreground truncate max-sm:whitespace-normal mt-0.5 font-normal">Event ingestion: Kafka → ClickHouse with replay</p>
+                  <span class="sm:hidden mt-1 flex flex-wrap items-center gap-x-1.5 text-[12px] text-muted-foreground"><span class="h-1.5 w-1.5 rounded-full" style="background-color: #DEA584" aria-hidden="true"></span>Rust<span aria-hidden="true">·</span><time datetime="2026-05-12T13:00:00Z">Updated yesterday</time></span></th>
+                  <td class="max-sm:hidden px-4 py-3"><span class="flex items-center gap-1.5 text-[12px] text-muted-foreground"><span class="h-1.5 w-1.5 rounded-full" style="background-color: #DEA584" aria-hidden="true"></span>Rust</span></td>
                   <td class="px-4 py-3 text-right text-[12px] text-muted-foreground font-mono"><span class="sr-only">Open pull requests: </span>3</td>
-                  <td class="px-4 py-3 text-right text-[12px] text-muted-foreground font-mono whitespace-nowrap"><time datetime="2026-05-12T13:00:00Z">1 day ago</time></td>
+                  <td class="max-sm:hidden px-4 py-3 text-right text-[12px] text-muted-foreground font-mono whitespace-nowrap"><time datetime="2026-05-12T13:00:00Z">yesterday</time></td>
                 </tr>
                 <tr class="group border-b border-border last:border-0 hover:bg-accent transition-colors">
                   <td class="border-l-2 border-l-transparent group-hover:border-l-foreground px-4 py-3 transition-colors">
@@ -195,11 +206,11 @@
                     <a href="repo.html" class="text-[13px] hover:underline focus:outline-offset-4">benchlabs-site</a>
                     <span class="text-muted-foreground mx-1" aria-hidden="true">/</span>
                     <span class="text-muted-foreground text-[12px]">main</span>
-                    <p class="text-[12px] text-muted-foreground truncate mt-0.5 font-normal">Marketing site, Astro + Tailwind</p>
-                  </th>
-                  <td class="px-4 py-3"><span class="flex items-center gap-1.5 text-[12px] text-muted-foreground"><span class="h-1.5 w-1.5 rounded-full bg-yellow-400" aria-hidden="true"></span>TypeScript</span></td>
+                    <p class="text-[12px] text-muted-foreground truncate max-sm:whitespace-normal mt-0.5 font-normal">Marketing site, Astro + Tailwind</p>
+                  <span class="sm:hidden mt-1 flex flex-wrap items-center gap-x-1.5 text-[12px] text-muted-foreground"><span class="h-1.5 w-1.5 rounded-full" style="background-color: #3178C6" aria-hidden="true"></span>TypeScript<span aria-hidden="true">·</span><time datetime="2026-05-10T13:00:00Z">Updated 3 days ago</time></span></th>
+                  <td class="max-sm:hidden px-4 py-3"><span class="flex items-center gap-1.5 text-[12px] text-muted-foreground"><span class="h-1.5 w-1.5 rounded-full" style="background-color: #3178C6" aria-hidden="true"></span>TypeScript</span></td>
                   <td class="px-4 py-3 text-right text-[12px] text-muted-foreground font-mono"><span class="sr-only">Open pull requests: </span>2</td>
-                  <td class="px-4 py-3 text-right text-[12px] text-muted-foreground font-mono whitespace-nowrap"><time datetime="2026-05-10T13:00:00Z">3 days ago</time></td>
+                  <td class="max-sm:hidden px-4 py-3 text-right text-[12px] text-muted-foreground font-mono whitespace-nowrap"><time datetime="2026-05-10T13:00:00Z">3 days ago</time></td>
                 </tr>
                 <tr class="group border-b border-border last:border-0 hover:bg-accent transition-colors">
                   <td class="border-l-2 border-l-transparent group-hover:border-l-foreground px-4 py-3 transition-colors">
@@ -209,11 +220,11 @@
                     <a href="repo.html" class="text-[13px] hover:underline focus:outline-offset-4">dotfiles</a>
                     <span class="text-muted-foreground mx-1" aria-hidden="true">/</span>
                     <span class="text-muted-foreground text-[12px]">main</span>
-                    <p class="text-[12px] text-muted-foreground truncate mt-0.5 font-normal">Personal config, nvim + zsh</p>
-                  </th>
-                  <td class="px-4 py-3"><span class="flex items-center gap-1.5 text-[12px] text-muted-foreground"><span class="h-1.5 w-1.5 rounded-full bg-violet-400" aria-hidden="true"></span>Lua</span></td>
+                    <p class="text-[12px] text-muted-foreground truncate max-sm:whitespace-normal mt-0.5 font-normal">Personal config, nvim + zsh</p>
+                  <span class="sm:hidden mt-1 flex flex-wrap items-center gap-x-1.5 text-[12px] text-muted-foreground"><span class="h-1.5 w-1.5 rounded-full" style="background-color: #000080" aria-hidden="true"></span>Lua<span aria-hidden="true">·</span><time datetime="2026-05-06T13:00:00Z">Updated May 6, 2026</time></span></th>
+                  <td class="max-sm:hidden px-4 py-3"><span class="flex items-center gap-1.5 text-[12px] text-muted-foreground"><span class="h-1.5 w-1.5 rounded-full" style="background-color: #000080" aria-hidden="true"></span>Lua</span></td>
                   <td class="px-4 py-3 text-right text-[12px] text-muted-foreground font-mono"><span class="sr-only">Open pull requests: </span>0</td>
-                  <td class="px-4 py-3 text-right text-[12px] text-muted-foreground font-mono whitespace-nowrap"><time datetime="2026-05-06T13:00:00Z">May 6, 2026</time></td>
+                  <td class="max-sm:hidden px-4 py-3 text-right text-[12px] text-muted-foreground font-mono whitespace-nowrap"><time datetime="2026-05-06T13:00:00Z">May 6, 2026</time></td>
                 </tr>
                 <tr class="group border-b border-border last:border-0 hover:bg-accent transition-colors">
                   <td class="border-l-2 border-l-transparent group-hover:border-l-foreground px-4 py-3 transition-colors">
@@ -223,19 +234,21 @@
                     <a href="repo.html" class="text-[13px] hover:underline focus:outline-offset-4">go-service-starter</a>
                     <span class="text-muted-foreground mx-1" aria-hidden="true">/</span>
                     <span class="text-muted-foreground text-[12px]">main</span>
-                    <p class="text-[12px] text-muted-foreground truncate mt-0.5 font-normal">Template · chi + sqlx + migrations</p>
-                  </th>
-                  <td class="px-4 py-3"><span class="flex items-center gap-1.5 text-[12px] text-muted-foreground"><span class="h-1.5 w-1.5 rounded-full bg-cyan-400" aria-hidden="true"></span>Go</span></td>
+                    <p class="text-[12px] text-muted-foreground truncate max-sm:whitespace-normal mt-0.5 font-normal">Template · chi + sqlx + migrations</p>
+                  <span class="sm:hidden mt-1 flex flex-wrap items-center gap-x-1.5 text-[12px] text-muted-foreground"><span class="h-1.5 w-1.5 rounded-full" style="background-color: #00ADD8" aria-hidden="true"></span>Go<span aria-hidden="true">·</span><time datetime="2026-04-29T13:00:00Z">Updated Apr 29, 2026</time></span></th>
+                  <td class="max-sm:hidden px-4 py-3"><span class="flex items-center gap-1.5 text-[12px] text-muted-foreground"><span class="h-1.5 w-1.5 rounded-full" style="background-color: #00ADD8" aria-hidden="true"></span>Go</span></td>
                   <td class="px-4 py-3 text-right text-[12px] text-muted-foreground font-mono"><span class="sr-only">Open pull requests: </span>0</td>
-                  <td class="px-4 py-3 text-right text-[12px] text-muted-foreground font-mono whitespace-nowrap"><time datetime="2026-04-29T13:00:00Z">Apr 29, 2026</time></td>
+                  <td class="max-sm:hidden px-4 py-3 text-right text-[12px] text-muted-foreground font-mono whitespace-nowrap"><time datetime="2026-04-29T13:00:00Z">Apr 29, 2026</time></td>
                 </tr>
               </tbody>
             </table>
           </div>
           <div class="mt-3 flex justify-between text-[12px] text-muted-foreground">
-            <span>Showing 5 of 14</span>
-            <a href="my_repositories.html" class="hover:text-foreground">View all repositories<span aria-hidden="true"> →</span></a>
+            <span>Showing 5 of 14 owned</span>
+            <a href="my_repositories.html" class="hover:text-foreground">All repositories<span aria-hidden="true"> →</span></a>
           </div>
+                  <!-- Mock-only state: ?state=new (pages/home.templ homeGetStarted). -->
+          <div data-get-started hidden class="rounded-md border border-border bg-card"><div class="px-5 py-4 border-b border-border"><p class="text-[14px] font-medium">Get started</p><p class="mt-1 text-[13px] text-muted-foreground">You have no repositories yet. These are the usual first steps.</p></div><ol class="divide-y divide-border"><li><a href="account_settings.html#ssh-keys" class="flex items-center gap-3 px-5 py-3 hover:bg-accent/50 group"><span class="grid place-items-center h-7 w-7 shrink-0 rounded-full border border-border bg-muted font-mono text-[12px] text-muted-foreground" aria-hidden="true">1</span> <span class="min-w-0 flex-1"><span class="block text-[13px] font-medium group-hover:underline underline-offset-2">Add an SSH key</span> <span class="block text-[12px] text-muted-foreground">Push and pull over SSH without typing a password.</span></span> <svg class="shrink-0 text-muted-foreground" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg></a></li><li><a href="new_repo.html" class="flex items-center gap-3 px-5 py-3 hover:bg-accent/50 group"><span class="grid place-items-center h-7 w-7 shrink-0 rounded-full border border-border bg-muted font-mono text-[12px] text-muted-foreground" aria-hidden="true">2</span> <span class="min-w-0 flex-1"><span class="block text-[13px] font-medium group-hover:underline underline-offset-2">Create a repository</span> <span class="block text-[12px] text-muted-foreground">Start empty and push code you already have.</span></span> <svg class="shrink-0 text-muted-foreground" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg></a></li><li><a href="repo_import.html" class="flex items-center gap-3 px-5 py-3 hover:bg-accent/50 group"><span class="grid place-items-center h-7 w-7 shrink-0 rounded-full border border-border bg-muted font-mono text-[12px] text-muted-foreground" aria-hidden="true">3</span> <span class="min-w-0 flex-1"><span class="block text-[13px] font-medium group-hover:underline underline-offset-2">Import a repository</span> <span class="block text-[12px] text-muted-foreground">Copy one from GitHub, GitLab or any Git URL, with its history.</span></span> <svg class="shrink-0 text-muted-foreground" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg></a></li><li><a href="organizations.html" class="flex items-center gap-3 px-5 py-3 hover:bg-accent/50 group"><span class="grid place-items-center h-7 w-7 shrink-0 rounded-full border border-border bg-muted font-mono text-[12px] text-muted-foreground" aria-hidden="true">4</span> <span class="min-w-0 flex-1"><span class="block text-[13px] font-medium group-hover:underline underline-offset-2">Join or create an organization</span> <span class="block text-[12px] text-muted-foreground">Share repositories and teams with the people you work with.</span></span> <svg class="shrink-0 text-muted-foreground" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg></a></li></ol></div>
         </section>
 
         <section aria-labelledby="commits-heading">
@@ -245,7 +258,7 @@
               <p class="mt-0.5 text-[12px] text-muted-foreground">2,307 commits in 2026</p>
             </div>
             <div class="relative" data-dropdown>
-              <button type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Select heatmap year" class="h-9 px-2.5 text-[13px] bg-background border border-border rounded-md text-foreground inline-flex items-center gap-1.5">
+              <button type="button" aria-haspopup="menu" aria-expanded="false" class="h-9 px-2.5 text-[13px] bg-background border border-input rounded-md text-foreground inline-flex items-center gap-1.5"><span class="sr-only">Select heatmap year: </span>
                 <span>2026</span>
                 <svg class="text-muted-foreground" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M7 10l5 5 5-5"></path></svg>
               </button>
@@ -258,13 +271,16 @@
             </div>
           </div>
           <div class="border border-border rounded-md bg-card p-5">
-            <div class="w-full">
-              <div id="heatmap-months" class="grid grid-flow-col gap-[2px] mb-1 text-[12px] leading-none text-muted-foreground" style="grid-auto-columns: minmax(0, 1fr);"></div>
-              <div id="heatmap-cells" class="grid grid-flow-col gap-[2px]" style="grid-template-rows: repeat(7, auto); grid-auto-columns: minmax(0, 1fr);" aria-hidden="true"></div>
+            <div class="w-full flex gap-1.5">
+              <div class="flex flex-col shrink-0 text-xs leading-none text-muted-foreground" aria-hidden="true"><div class="h-[14px]"></div><div class="grid flex-1 gap-[2px]" style="grid-template-rows: repeat(7, minmax(0, 1fr));"><span></span><span class="self-center">Mon</span><span></span><span class="self-center">Wed</span><span></span><span class="self-center">Fri</span><span></span></div></div>
+              <div id="heatmap-strip" data-scroll-strip="end" class="min-w-0 flex-1 max-sm:overflow-x-auto max-sm:[scrollbar-width:none] max-sm:[&::-webkit-scrollbar]:hidden">
+              <div id="heatmap-months" class="grid grid-flow-col auto-cols-fr max-sm:w-max max-sm:auto-cols-[10px] gap-[2px] mb-1 text-[12px] leading-none text-muted-foreground"></div>
+              <div id="heatmap-cells" class="grid grid-flow-col auto-cols-fr max-sm:w-max max-sm:auto-cols-[10px] gap-[2px]" style="grid-template-rows: repeat(7, auto);" aria-hidden="true"></div>
               <div class="sr-only"><table id="heatmap-table"><caption>Commit heatmap: 2307 commits in 2026</caption><thead><tr><th scope="col">Day</th><th scope="col">Commits</th></tr></thead><tbody></tbody></table></div>
+              </div>
             </div>
             <div class="mt-3 flex justify-end">
-              <span class="flex items-center gap-1 text-[12px] text-muted-foreground/80" aria-hidden="true">Less <span class="inline-block w-2.5 h-2.5 rounded-[2px] heatmap-cell-0"></span><span class="inline-block w-2.5 h-2.5 rounded-[2px] heatmap-cell-1"></span><span class="inline-block w-2.5 h-2.5 rounded-[2px] heatmap-cell-2"></span><span class="inline-block w-2.5 h-2.5 rounded-[2px] heatmap-cell-3"></span><span class="inline-block w-2.5 h-2.5 rounded-[2px] heatmap-cell-4"></span> More</span>
+              <span class="flex items-center gap-1.5 text-xs text-muted-foreground" aria-hidden="true"><span>Less</span><span class="inline-block w-2.5 h-2.5 rounded-[2px] heatmap-cell-0" title="0 commits a day"></span><span class="inline-block w-2.5 h-2.5 rounded-[2px] heatmap-cell-1" title="1–2 commits a day"></span><span class="inline-block w-2.5 h-2.5 rounded-[2px] heatmap-cell-2" title="3–5 commits a day"></span><span class="inline-block w-2.5 h-2.5 rounded-[2px] heatmap-cell-3" title="6–9 commits a day"></span><span class="inline-block w-2.5 h-2.5 rounded-[2px] heatmap-cell-4" title="10+ commits a day"></span><span>More</span></span>
             </div>
           </div>
         </section>
@@ -276,42 +292,12 @@
             <h3 id="activity-heading" class="text-[13px] font-medium">Activity</h3>
             <a href="activity.html" class="text-[12px] text-muted-foreground hover:text-foreground">All<span aria-hidden="true"> →</span><span class="sr-only"> activity</span></a>
           </div>
-          <ol class="space-y-3">
-            <li class="text-[12px] flex gap-2.5">
-              <span class="mt-1 shrink-0 h-1.5 w-1.5 rounded-full bg-[hsl(270_70%_70%)]" aria-hidden="true"></span>
-              <div class="min-w-0 flex-1">
-                <p><a href="profile.html" class="hover:underline">@daisy</a><span class="text-muted-foreground"> merged </span><span class="font-mono">cloudzilla</span></p>
-                <p class="text-muted-foreground mt-0.5 font-mono text-[12px]">mkappworks/cloudzilla<span aria-hidden="true"> · </span><time datetime="2026-05-13T14:48:00Z">12 minutes ago</time></p>
-              </div>
-            </li>
-            <li class="text-[12px] flex gap-2.5">
-              <span class="mt-1 shrink-0 h-1.5 w-1.5 rounded-full bg-success" aria-hidden="true"></span>
-              <div class="min-w-0 flex-1">
-                <p><a href="profile.html" class="hover:underline">@yumi</a><span class="text-muted-foreground"> opened a pull request in </span><span class="font-mono">cloudzilla</span></p>
-                <p class="text-muted-foreground mt-0.5 font-mono text-[12px]">mkappworks/cloudzilla<span aria-hidden="true"> · </span><time datetime="2026-05-13T13:00:00Z">2 hours ago</time></p>
-              </div>
-            </li>
-            <li class="text-[12px] flex gap-2.5">
-              <span class="mt-1 shrink-0 h-1.5 w-1.5 rounded-full bg-muted-foreground" aria-hidden="true"></span>
-              <div class="min-w-0 flex-1">
-                <p><a href="profile.html" class="hover:underline">@mkappworks</a><span class="text-muted-foreground"> pushed to </span><span class="font-mono">ingest-pipeline</span></p>
-                <p class="text-muted-foreground mt-0.5 font-mono text-[12px]">mkappworks/ingest-pipeline<span aria-hidden="true"> · </span><time datetime="2026-05-13T12:00:00Z">3 hours ago</time></p>
-              </div>
-            </li>
-            <li class="text-[12px] flex gap-2.5">
-              <span class="mt-1 shrink-0 h-1.5 w-1.5 rounded-full bg-destructive" aria-hidden="true"></span>
-              <div class="min-w-0 flex-1">
-                <p><a href="profile.html" class="hover:underline">@kiyo</a><span class="text-muted-foreground"> closed an issue in </span><span class="font-mono">cloudzilla</span></p>
-                <p class="text-muted-foreground mt-0.5 font-mono text-[12px]">mkappworks/cloudzilla<span aria-hidden="true"> · </span><time datetime="2026-05-13T10:00:00Z">5 hours ago</time></p>
-              </div>
-            </li>
-            <li class="text-[12px] flex gap-2.5">
-              <span class="mt-1 shrink-0 h-1.5 w-1.5 rounded-full bg-success" aria-hidden="true"></span>
-              <div class="min-w-0 flex-1">
-                <p><a href="profile.html" class="hover:underline">@daisy</a><span class="text-muted-foreground"> opened an issue in </span><span class="font-mono">cloudzilla</span></p>
-                <p class="text-muted-foreground mt-0.5 font-mono text-[12px]">mkappworks/cloudzilla<span aria-hidden="true"> · </span><time datetime="2026-05-13T09:00:00Z">6 hours ago</time></p>
-              </div>
-            </li>
+          <ol class="flex flex-col gap-4">
+            <li class="flex items-start gap-2.5"><span class="flex shrink-0 mt-0.5 select-none"><span class="inline-grid place-items-center rounded-full bg-muted border border-border font-medium text-muted-foreground h-6 w-6 text-xs" aria-hidden="true">D</span></span><div class="min-w-0 flex-1"><p class="text-[13px]"><a href="profile.html" class="font-medium hover:underline">daisy</a><span class="mx-1 inline-flex align-middle"><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" class="shrink-0 mt-1 text-[hsl(270_60%_50%)] dark:text-[hsl(270_70%_70%)]" aria-hidden="true"><path d="M5 3.254V3.25v.005a.75.75 0 110-.005v.004zm.45 1.9a2.25 2.25 0 10-1.95.218v5.256a2.25 2.25 0 101.5 0V7.123A5.735 5.735 0 009.25 9h1.378a2.251 2.251 0 100-1.5H9.25a4.25 4.25 0 01-3.8-2.346zM12.75 9a.75.75 0 100-1.5.75.75 0 000 1.5zm-8.5 4.5a.75.75 0 100-1.5.75.75 0 000 1.5z"></path></svg></span><span class="text-muted-foreground"> merged pull request</span><span class="text-muted-foreground"> </span><a href="pr.html" class="font-mono hover:underline text-primary">#338</a><span class="text-muted-foreground"> in </span><a href="repo.html" class="font-mono text-muted-foreground hover:underline">mkappworks/<wbr>cloudzilla</a></p><p class="mt-1 text-xs text-muted-foreground/70"><time>12 minutes ago</time></p></div></li>
+            <li class="flex items-start gap-2.5"><span class="flex shrink-0 mt-0.5 select-none"><span class="inline-grid place-items-center rounded-full bg-muted border border-border font-medium text-muted-foreground h-6 w-6 text-xs" aria-hidden="true">Y</span></span><div class="min-w-0 flex-1"><p class="text-[13px]"><a href="profile.html" class="font-medium hover:underline">yumi</a><span class="mx-1 inline-flex align-middle"><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" class="shrink-0 mt-1 text-success" aria-hidden="true"><path d="M1.5 3.25a2.25 2.25 0 113 2.122v5.256a2.251 2.251 0 11-1.5 0V5.372A2.25 2.25 0 011.5 3.25zm5.677-.177L9.573.677A.25.25 0 0110 .854V2.5h1A2.5 2.5 0 0113.5 5v5.628a2.251 2.251 0 11-1.5 0V5a1 1 0 00-1-1h-1v1.646a.25.25 0 01-.427.177L7.177 3.427a.25.25 0 010-.354zM3.75 2.5a.75.75 0 100 1.5.75.75 0 000-1.5zm0 9.5a.75.75 0 100 1.5.75.75 0 000-1.5zm8.25.75a.75.75 0 101.5 0 .75.75 0 00-1.5 0z"></path></svg></span><span class="text-muted-foreground"> opened pull request</span><span class="text-muted-foreground"> </span><a href="pr.html" class="font-mono hover:underline text-primary">#341</a><span class="text-muted-foreground"> in </span><a href="repo.html" class="font-mono text-muted-foreground hover:underline">mkappworks/<wbr>cloudzilla</a></p><p class="mt-0.5 text-[12.5px] text-muted-foreground truncate">Add OAuth scopes to access tokens</p><p class="mt-1 text-xs text-muted-foreground/70"><time>2 hours ago</time></p></div></li>
+            <li class="flex items-start gap-2.5"><span class="flex shrink-0 mt-0.5 select-none"><span class="inline-grid place-items-center rounded-full bg-muted border border-border font-medium text-muted-foreground h-6 w-6 text-xs" aria-hidden="true">M</span></span><div class="min-w-0 flex-1"><p class="text-[13px]"><a href="profile.html" class="font-medium hover:underline">mkappworks</a><span class="mx-1 inline-flex align-middle"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="shrink-0 mt-1 text-muted-foreground" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><line x1="3" y1="12" x2="9" y2="12"></line><line x1="15" y1="12" x2="21" y2="12"></line></svg></span><span class="text-muted-foreground"> pushed </span><span class="font-mono">3 commits</span><span class="text-muted-foreground"> to </span><span class="font-mono text-muted-foreground">main</span><span class="text-muted-foreground"> in </span><a href="repo.html" class="font-mono text-muted-foreground hover:underline">mkappworks/<wbr>ingest-<wbr>pipeline</a></p><ul class="mt-1 text-[12.5px] text-muted-foreground space-y-0.5"><li class="truncate"><span class="font-mono text-xs text-muted-foreground/70 mr-1">a3f9c21</span>Add replay window to consumer</li></ul><p class="mt-1 text-xs text-muted-foreground/70"><time>3 hours ago</time></p></div></li>
+            <li class="flex items-start gap-2.5"><span class="flex shrink-0 mt-0.5 select-none"><span class="inline-grid place-items-center rounded-full bg-muted border border-border font-medium text-muted-foreground h-6 w-6 text-xs" aria-hidden="true">K</span></span><div class="min-w-0 flex-1"><p class="text-[13px]"><a href="profile.html" class="font-medium hover:underline">kiyo</a><span class="mx-1 inline-flex align-middle"><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" class="shrink-0 mt-1 text-destructive" aria-hidden="true"><path d="M11.28 6.78a.75.75 0 00-1.06-1.06L7.25 8.69 5.78 7.22a.75.75 0 00-1.06 1.06l2 2a.75.75 0 001.06 0l3.5-3.5z"></path><path fill-rule="evenodd" d="M16 8A8 8 0 110 8a8 8 0 0116 0zm-1.5 0a6.5 6.5 0 11-13 0 6.5 6.5 0 0113 0z"></path></svg></span><span class="text-muted-foreground"> closed issue</span><span class="text-muted-foreground"> </span><a href="pr.html" class="font-mono hover:underline text-primary">#41</a><span class="text-muted-foreground"> in </span><a href="repo.html" class="font-mono text-muted-foreground hover:underline">mkappworks/<wbr>cloudzilla</a></p><p class="mt-1 text-xs text-muted-foreground/70"><time>5 hours ago</time></p></div></li>
+            <li class="flex items-start gap-2.5"><span class="flex shrink-0 mt-0.5 select-none"><span class="inline-grid place-items-center rounded-full bg-muted border border-border font-medium text-muted-foreground h-6 w-6 text-xs" aria-hidden="true">D</span></span><div class="min-w-0 flex-1"><p class="text-[13px]"><a href="profile.html" class="font-medium hover:underline">daisy</a><span class="mx-1 inline-flex align-middle"><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" class="shrink-0 mt-1 text-success" aria-hidden="true"><path d="M8 9.5a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"></path><path fill-rule="evenodd" d="M8 0a8 8 0 100 16A8 8 0 008 0zM1.5 8a6.5 6.5 0 1113 0 6.5 6.5 0 01-13 0z"></path></svg></span><span class="text-muted-foreground"> opened issue</span><span class="text-muted-foreground"> </span><a href="pr.html" class="font-mono hover:underline text-primary">#88</a><span class="text-muted-foreground"> in </span><a href="repo.html" class="font-mono text-muted-foreground hover:underline">mkappworks/<wbr>cloudzilla</a></p><p class="mt-0.5 text-[12.5px] text-muted-foreground truncate">Schema migration rollback plan</p><p class="mt-1 text-xs text-muted-foreground/70"><time>6 hours ago</time></p></div></li>
           </ol>
         </section>
 
@@ -348,7 +334,7 @@
   for (var k = 0; k < 12; k++) labels[Math.floor((k * weeks + 6) / 12)] = MONTHS[k];
   for (var w = 0; w < weeks; w++) {
     var m = document.createElement('div');
-    m.className = 'whitespace-nowrap';
+    m.className = 'whitespace-nowrap'; m.setAttribute('data-strip-label', '');
     m.textContent = labels[w];
     months.appendChild(m);
   }
@@ -366,6 +352,7 @@
     cells.appendChild(c);
     day.setUTCDate(day.getUTCDate() + 1);
   }
+  if (window.czScrollStripCenter) window.czScrollStripCenter(document.getElementById('heatmap-strip'));
 })();
 </script>
 

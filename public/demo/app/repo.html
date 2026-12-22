@@ -29,9 +29,6 @@
           <a href="profile.html" class="text-muted-foreground hover:underline">mkappworks</a>
           <span class="text-muted-foreground" aria-hidden="true">/</span>
           <a href="repo.html" class="font-semibold hover:underline">cloudzilla</a>
-          <span class="inline-flex items-center text-[10px] px-1.5 py-0.5 bg-muted border border-border rounded-sm text-muted-foreground">
-            Public
-          </span>
         </h1>
         <p class="text-[13px] text-muted-foreground">Self-hosted Git forge in Go: issues, pull requests, code review and CI, with pure-Go git transport.</p>
       </div>
@@ -63,12 +60,51 @@
       </div>
     </section>
 
+    <!-- Mock-only state: ?fork=1 (pages/repo.templ forkSyncStrip). -->
+    <div hidden data-fork-sync id="fork-sync" role="status" class="flex flex-wrap items-center gap-x-2.5 gap-y-2 rounded-md border border-border bg-muted px-4 py-2.5 text-sm">
+      <p class="flex-1 min-w-0">
+        This branch is 2 commits ahead of, 3 behind
+        <a href="repo.html" class="font-mono text-[12.5px] hover:underline">mkappworks/cloudzilla:main</a>
+      </p>
+      <a href="compare.html" class="h-7 px-2.5 inline-flex items-center rounded-md border border-input bg-background text-[12.5px] font-medium hover:bg-accent">Compare</a>
+      <form method="post" action="repo.html" onsubmit="return false">
+        <button type="submit" class="h-7 px-2.5 inline-flex items-center rounded-md border border-input bg-background text-[12.5px] font-medium hover:bg-accent">Sync fork</button>
+      </form>
+    </div>
+
+    <nav class="lg:hidden flex flex-wrap items-center gap-x-4 gap-y-2 text-[12px] text-muted-foreground" aria-label="Repository summary">
+      <a href="release_detail.html" class="inline-flex items-center gap-1.5 min-w-0 hover:text-foreground">
+        <svg class="shrink-0" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false"><path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"></path><line x1="7" y1="7" x2="7.01" y2="7"></line></svg>
+        <span class="truncate text-foreground font-medium">v0.2.0</span>
+        <span>latest</span>
+      </a>
+      <a href="#lang-heading" class="inline-flex items-center gap-3 hover:text-foreground" aria-label="Languages: Go 62%, Templ 21%, CSS 9%, JavaScript 5%, Shell 3%">
+        <span class="inline-flex items-center gap-1.5">
+          <span class="inline-block w-2 h-2 rounded-full" style="background-color: #00ADD8" aria-hidden="true"></span>
+          <span class="text-foreground">Go</span>
+          <span>62%</span>
+        </span>
+        <span class="inline-flex items-center gap-1.5">
+          <span class="inline-block w-2 h-2 rounded-full" style="background-color: #66ADD0" aria-hidden="true"></span>
+          <span class="text-foreground">Templ</span>
+          <span>21%</span>
+        </span>
+        <span class="inline-flex items-center gap-1.5">
+          <span class="inline-block w-2 h-2 rounded-full" style="background-color: #563D7C" aria-hidden="true"></span>
+          <span class="text-foreground">CSS</span>
+          <span>9%</span>
+        </span>
+      </a>
+      <a href="#contrib-heading" class="hover:text-foreground">4 contributors</a>
+      <a href="#about-heading" class="hover:text-foreground">About</a>
+    </nav>
+
     <div class="grid lg:grid-cols-[1fr_320px] gap-8">
 
       <div class="flex flex-col gap-6 min-w-0" data-finder-scope>
         <div class="flex flex-wrap items-center gap-2">
     <div class="relative" data-dropdown>
-      <button type="button" data-dropdown-btn aria-expanded="false" aria-haspopup="menu" aria-label="Switch branch or tag, current: main" class="h-8 px-3 text-[13px] text-foreground border border-border rounded-md hover:bg-accent inline-flex items-center gap-1.5">
+      <button type="button" data-dropdown-btn aria-expanded="false" aria-haspopup="menu" aria-label="Switch branch or tag, current: main" class="h-8 px-3 text-[13px] text-foreground border border-input rounded-md hover:bg-accent inline-flex items-center gap-1.5">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false"><circle cx="6" cy="3" r="3"></circle><circle cx="18" cy="3" r="3"></circle><circle cx="12" cy="21" r="3"></circle><path d="M6 6v3a3 3 0 003 3h6a3 3 0 003-3V6M12 12v6"></path></svg>
         <span class="font-medium">main</span>
         <svg class="text-muted-foreground" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M7 10l5 5 5-5"></path></svg>
@@ -76,27 +112,32 @@
       <div hidden data-dropdown-panel role="menu" aria-label="Switch branches and tags" class="absolute left-0 top-full mt-1.5 z-50 w-[300px] rounded-md border border-border bg-popover text-popover-foreground shadow-md p-1">
         <div class="px-1.5 pb-1.5">
           <label for="branch-filter" class="sr-only">Find a branch or tag</label>
-          <input id="branch-filter" type="search" data-ref-filter placeholder="Find a branch or tag…" class="w-full h-7 px-2.5 text-[12px] bg-card border border-input rounded-md placeholder:text-muted-foreground focus:outline-hidden focus:ring-2 focus:ring-ring"/>
+          <input id="branch-filter" type="search" data-ref-filter placeholder="Find a branch or tag…" class="w-full h-7 px-2.5 text-[12px] bg-field border border-input rounded-md placeholder:text-muted-foreground focus:outline-hidden focus:ring-2 focus:ring-ring"/>
         </div>
-        <p class="px-2.5 pt-1 pb-0.5 text-[10px] uppercase tracking-wider text-muted-foreground font-medium">Branches</p>
-        <a href="repo.html" role="menuitem" data-ref="main" class="flex items-center gap-2 px-2.5 py-1.5 rounded-xs hover:bg-accent bg-accent">
-          <span class="flex-1 font-mono text-[12px] truncate">main</span>
-          <span class="text-[10px] text-muted-foreground">default</span>
+        <p class="px-2.5 pt-1 pb-0.5 text-xs uppercase tracking-wider text-muted-foreground font-medium">Branches</p>
+        <a href="repo.html" role="menuitem" aria-current="true" data-ref="main" class="flex items-center gap-2 px-2.5 py-1.5 rounded-xs hover:bg-accent bg-accent">
+          <span class="w-3 shrink-0" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" focusable="false"><path d="M20 6L9 17l-5-5"></path></svg></span>
+          <span class="flex-1 font-mono text-[12px] truncate font-semibold">main</span>
+          <span class="text-xs text-muted-foreground">default</span>
         </a>
         <a href="repo.html" role="menuitem" data-ref="feat/phase-12.3-discussions" class="flex items-center gap-2 px-2.5 py-1.5 rounded-xs hover:bg-accent">
+          <span class="w-3 shrink-0" aria-hidden="true"></span>
           <span class="flex-1 font-mono text-[12px] truncate">feat/phase-12.3-discussions</span>
           
         </a>
         <a href="repo.html" role="menuitem" data-ref="fix/contributor-stats-sha-dedup" class="flex items-center gap-2 px-2.5 py-1.5 rounded-xs hover:bg-accent">
+          <span class="w-3 shrink-0" aria-hidden="true"></span>
           <span class="flex-1 font-mono text-[12px] truncate">fix/contributor-stats-sha-dedup</span>
           
         </a>
-        <p class="px-2.5 pt-1 pb-0.5 text-[10px] uppercase tracking-wider text-muted-foreground font-medium">Tags</p>
+        <p class="px-2.5 pt-1 pb-0.5 text-xs uppercase tracking-wider text-muted-foreground font-medium">Tags</p>
         <a href="repo.html" role="menuitem" data-ref="v0.2.0" class="flex items-center gap-2 px-2.5 py-1.5 rounded-xs hover:bg-accent">
+          <span class="w-3 shrink-0" aria-hidden="true"></span>
           <span class="flex-1 font-mono text-[12px] truncate">v0.2.0</span>
           
         </a>
         <a href="repo.html" role="menuitem" data-ref="v0.1.0" class="flex items-center gap-2 px-2.5 py-1.5 rounded-xs hover:bg-accent">
+          <span class="w-3 shrink-0" aria-hidden="true"></span>
           <span class="flex-1 font-mono text-[12px] truncate">v0.1.0</span>
           
         </a>
@@ -104,21 +145,25 @@
         <a href="refs.html" role="menuitem" class="flex items-center gap-2 px-2.5 py-1.5 rounded-xs text-[13px] hover:bg-accent">View all branches</a>
       </div>
     </div>
-          <span class="text-[11px] text-muted-foreground">
+          <span class="text-xs text-muted-foreground">
             <a href="refs.html" class="hover:underline">3 branches</a>
             <span aria-hidden="true">·</span>
-            <a href="refs.html#tags-list" class="hover:underline">2 tags</a>
+            <a href="refs.html#tags" class="hover:underline">2 tags</a>
+            <span class="sm:hidden">
+              <span aria-hidden="true">·</span>
+              <a href="commits.html" class="hover:underline">245 commits</a>
+            </span>
           </span>
 
-          <div class="ml-auto flex flex-wrap items-center gap-1.5">
-            <div class="relative">
+          <div class="ml-auto flex flex-wrap items-center gap-1.5 max-sm:w-full">
+            <div class="js-only relative max-sm:basis-full">
               <label for="file-finder" class="sr-only">Go to file</label>
-              <input id="file-finder" type="search" placeholder="Go to file" class="w-48 h-8 pl-3 pr-9 text-[13px] bg-card border border-input rounded-md placeholder:text-muted-foreground focus:outline-hidden focus:ring-2 focus:ring-ring"/>
-              <kbd class="font-mono absolute right-2 top-1.5 text-[10px] px-1.5 py-0.5 bg-muted border border-border rounded-sm text-muted-foreground" aria-hidden="true">T</kbd>
+              <input id="file-finder" type="search" placeholder="Go to file" class="w-48 max-sm:w-full h-8 pl-3 pr-9 text-[13px] bg-field border border-input rounded-md placeholder:text-muted-foreground focus:outline-hidden focus:ring-2 focus:ring-ring"/>
+              <kbd class="font-mono absolute right-2 top-1.5 text-xs px-1.5 py-0.5 bg-muted border border-border rounded-sm text-muted-foreground" aria-hidden="true">T</kbd>
             </div>
 
             <div class="relative" data-dropdown>
-              <button type="button" data-dropdown-btn aria-expanded="false" aria-haspopup="menu" class="h-8 px-3 text-[13px] border border-border rounded-md hover:bg-accent inline-flex items-center gap-1.5">
+              <button type="button" data-dropdown-btn aria-expanded="false" aria-haspopup="menu" class="h-8 px-3 text-[13px] border border-input rounded-md hover:bg-accent inline-flex items-center gap-1.5">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"></path></svg>
                 Add file
                 <svg class="text-muted-foreground" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M7 10l5 5 5-5"></path></svg>
@@ -128,7 +173,7 @@
                   <svg class="text-muted-foreground" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="12" y1="11" x2="12" y2="17"></line><line x1="9" y1="14" x2="15" y2="14"></line></svg>
                   Create new file
                 </a>
-                <a href="new_file.html#upload" role="menuitem" class="flex items-center gap-2 px-2 py-1.5 rounded-xs hover:bg-accent">
+                <a href="upload_file.html" role="menuitem" class="flex items-center gap-2 px-2 py-1.5 rounded-xs hover:bg-accent">
                   <svg class="text-muted-foreground" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
                   Upload files
                 </a>
@@ -148,13 +193,13 @@
                 </div>
                 <label for="clone-url" class="sr-only">Clone URL</label>
                 <div class="flex items-center gap-1.5">
-                  <input id="clone-url" type="text" readonly value="http://localhost:8080/mkappworks/cloudzilla.git" class="flex-1 min-w-0 h-8 px-2.5 text-[12px] font-mono bg-card border border-input rounded-md text-muted-foreground focus:outline-hidden focus:ring-2 focus:ring-ring"/>
-                  <button type="button" data-copy-url class="h-8 w-8 grid place-items-center border border-border rounded-md hover:bg-accent shrink-0" aria-label="Copy clone URL">
+                  <input id="clone-url" type="text" readonly value="http://localhost:8080/mkappworks/cloudzilla.git" class="flex-1 min-w-0 h-8 px-2.5 text-[12px] font-mono bg-field border border-input rounded-md text-muted-foreground focus:outline-hidden focus:ring-2 focus:ring-ring"/>
+                  <button type="button" data-copy-url class="js-only h-8 w-8 grid place-items-center border border-input rounded-md hover:bg-accent shrink-0" aria-label="Copy clone URL" title="Copy clone URL">
                     <svg data-icon-copy width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"></path></svg>
                     <svg data-icon-done hidden class="text-success" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" aria-hidden="true"><path d="M20 6L9 17l-5-5"></path></svg>
                   </button>
                 </div>
-                <p class="text-[11px] text-muted-foreground mt-2">Clone with Git over HTTPS or SSH.</p>
+                <p class="text-xs text-muted-foreground mt-2">Clone with Git over HTTPS or SSH.</p>
                 <div role="separator" class="my-2 h-px bg-border"></div>
                 <a href="#" data-download class="flex items-center gap-2 px-2 py-1.5 rounded-xs text-[13px] hover:bg-accent">
                   <svg class="text-muted-foreground" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
@@ -165,24 +210,32 @@
           </div>
         </div>
 
+        <!-- Mock-only state: ?state=empty (pages/repo.templ emptyRepoSetup). -->
+        <section data-empty-repo hidden aria-labelledby="empty-repo-heading" class="rounded-md border border-border bg-card"><header class="px-5 py-4 border-b border-border"><h2 id="empty-repo-heading" class="text-[14px] font-medium">This repository is empty</h2><p class="mt-1 text-[13px] text-muted-foreground">Push code you already have, or start with a file in the browser.</p></header><div class="px-5 py-4 flex flex-col gap-5"><div class="flex flex-wrap items-center gap-2"><div class="flex items-center gap-0.5 p-0.5 bg-muted border border-border rounded-md" role="tablist" aria-label="Clone protocol"><button type="button" role="tab" data-proto="https" aria-selected="true" class="px-2.5 py-1 rounded-sm text-[12px] bg-card text-foreground shadow-xs">HTTPS</button> <button type="button" role="tab" data-proto="ssh" aria-selected="false" class="px-2.5 py-1 rounded-sm text-[12px] text-muted-foreground hover:text-foreground">SSH</button></div><label for="empty-clone-url" class="sr-only">Clone URL</label> <input id="empty-clone-url" type="text" readonly value="https://cloudzilla.example/mkappworks/cloudzilla.git" class="flex-1 min-w-0 basis-56 h-8 px-2.5 text-[12px] font-mono bg-field border border-input rounded-md text-muted-foreground focus:outline-hidden focus:ring-2 focus:ring-ring"><button type="button" class="js-only h-8 w-8 grid place-items-center border border-border rounded-md hover:bg-accent shrink-0 text-muted-foreground" aria-label="Copy clone URL" title="Copy clone URL"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"></path></svg> </button></div><div><div class="flex items-center justify-between gap-2 mb-1.5"><h3 class="text-[13px] font-medium">Push an existing repository</h3><button type="button" class="js-only h-8 w-8 grid place-items-center border border-border rounded-md hover:bg-accent shrink-0 text-muted-foreground" aria-label="Copy commands" title="Copy commands"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"></path></svg> </button></div><pre class="overflow-x-auto rounded-md border border-border bg-muted px-3 py-2.5 text-[12px] font-mono leading-relaxed">git remote add origin <span data-clone-url>https://cloudzilla.example/mkappworks/cloudzilla.git</span>
+git push -u origin main</pre></div><div><div class="flex items-center justify-between gap-2 mb-1.5"><h3 class="text-[13px] font-medium">Start a new repository on the command line</h3><button type="button" class="js-only h-8 w-8 grid place-items-center border border-border rounded-md hover:bg-accent shrink-0 text-muted-foreground" aria-label="Copy commands" title="Copy commands"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"></path></svg> </button></div><pre class="overflow-x-auto rounded-md border border-border bg-muted px-3 py-2.5 text-[12px] font-mono leading-relaxed">echo &#39;# cloudzilla&#39; &gt; README.md
+git init -b main
+git add README.md
+git commit -m &#34;First commit&#34;
+git remote add origin <span data-clone-url>https://cloudzilla.example/mkappworks/cloudzilla.git</span>
+git push -u origin main</pre></div><p class="text-[12px] text-muted-foreground">Pushing over SSH needs a key on your account: <a href="account_settings.html#ssh-keys" class="underline underline-offset-2 hover:text-foreground">add an SSH key</a>. Over HTTPS, sign in with an <a href="account_settings.html#tokens" class="underline underline-offset-2 hover:text-foreground">access token</a> as the password.</p><div><a href="new_file.html" class="inline-flex items-center gap-1.5 h-8 px-3 text-[13px] bg-primary text-primary-foreground rounded-md hover:bg-primary/90 font-medium">Create your first file</a></div></div></section>
         <section data-files class="rounded-md border border-border bg-card overflow-hidden" aria-labelledby="files-heading">
           <h2 id="files-heading" class="sr-only">Files at main</h2>
-          <div class="px-4 py-2.5 border-b border-border flex items-center gap-3 text-[12px] bg-muted/40">
+          <div class="px-4 py-2.5 border-b border-border flex items-center gap-3 max-sm:flex-wrap max-sm:gap-y-1 text-[12px] bg-muted/40">
             <span class="inline-grid place-items-center rounded-full bg-muted border border-border font-medium text-muted-foreground h-5 w-5 text-[10px]" aria-hidden="true">MK</span>
-            <a href="profile.html" class="font-medium hover:underline truncate">Malith Kuruppu</a>
-            <a href="commit.html" class="text-muted-foreground hover:underline truncate flex-1 min-w-0">feat: add publish step to promote draft releases to published</a>
+            <a href="profile.html" class="font-medium hover:underline truncate min-w-0 max-sm:flex-1">Malith Kuruppu</a>
+            <a href="commit.html" class="text-muted-foreground hover:underline truncate flex-1 min-w-0 max-sm:basis-full max-sm:order-last">feat: add publish step to promote draft releases to published</a>
             <a href="commit.html" class="font-mono text-muted-foreground hover:underline shrink-0">420b44b</a>
             <span class="text-muted-foreground shrink-0">
               <time datetime="2026-05-13T11:00:00Z">2 hours ago</time>
             </span>
-            <a href="commits.html" class="font-mono text-[12px] text-muted-foreground hover:underline shrink-0">245 commits</a>
+            <a href="commits.html" class="max-sm:hidden font-mono text-[12px] text-muted-foreground hover:underline shrink-0">245 commits</a>
           </div>
           <table class="w-full text-left">
             <caption class="sr-only">Repository files at main, directories first</caption>
             <colgroup>
               <col style="width:28px"/>
               <col/>
-              <col style="width:50%"/>
+              <col class="max-sm:hidden" style="width:50%"/>
               <col style="width:120px"/>
             </colgroup>
             <thead class="sr-only">
@@ -199,9 +252,9 @@
               <th scope="row" class="px-4 py-2 font-normal">
                 <a href="tree.html" class="text-[13px] hover:underline">.github</a>
               </th>
-              <td class="px-4 py-2 text-[12px] text-muted-foreground truncate">ci: set up release-please pipeline and branch protection scaffolding (#30)</td>
-              <td class="px-4 py-2 text-[12px] text-muted-foreground text-right font-mono">
-                <time datetime="2026-05-13T09:00:00Z">May 6, 2026</time>
+              <td class="max-sm:hidden px-4 py-2 text-[12px] text-muted-foreground truncate">ci: set up release-please pipeline and branch protection scaffolding (#30)</td>
+              <td class="px-4 py-2 text-[12px] text-muted-foreground text-right font-mono whitespace-nowrap">
+                <time datetime="2026-05-13T09:00:00Z">1 week ago</time>
               </td>
             </tr>
             <tr class="border-b border-border last:border-b-0 hover:bg-muted/40">
@@ -209,9 +262,9 @@
               <th scope="row" class="px-4 py-2 font-normal">
                 <a href="tree.html" class="text-[13px] hover:underline">cmd</a>
               </th>
-              <td class="px-4 py-2 text-[12px] text-muted-foreground truncate">feat: add the cz remote client (#41)</td>
-              <td class="px-4 py-2 text-[12px] text-muted-foreground text-right font-mono">
-                <time datetime="2026-05-13T09:00:00Z">Apr 22, 2026</time>
+              <td class="max-sm:hidden px-4 py-2 text-[12px] text-muted-foreground truncate">feat: add the cz remote client (#41)</td>
+              <td class="px-4 py-2 text-[12px] text-muted-foreground text-right font-mono whitespace-nowrap">
+                <time datetime="2026-05-13T09:00:00Z">3 weeks ago</time>
               </td>
             </tr>
             <tr class="border-b border-border last:border-b-0 hover:bg-muted/40">
@@ -219,8 +272,8 @@
               <th scope="row" class="px-4 py-2 font-normal">
                 <a href="tree.html" class="text-[13px] hover:underline">docs</a>
               </th>
-              <td class="px-4 py-2 text-[12px] text-muted-foreground truncate">docs: refresh README with phase 15 features</td>
-              <td class="px-4 py-2 text-[12px] text-muted-foreground text-right font-mono">
+              <td class="max-sm:hidden px-4 py-2 text-[12px] text-muted-foreground truncate">docs: refresh README with phase 15 features</td>
+              <td class="px-4 py-2 text-[12px] text-muted-foreground text-right font-mono whitespace-nowrap">
                 <time datetime="2026-05-13T09:00:00Z">2 days ago</time>
               </td>
             </tr>
@@ -229,8 +282,8 @@
               <th scope="row" class="px-4 py-2 font-normal">
                 <a href="tree.html" class="text-[13px] hover:underline">internal</a>
               </th>
-              <td class="px-4 py-2 text-[12px] text-muted-foreground truncate">feat: add publish step to promote draft releases to published</td>
-              <td class="px-4 py-2 text-[12px] text-muted-foreground text-right font-mono">
+              <td class="max-sm:hidden px-4 py-2 text-[12px] text-muted-foreground truncate">feat: add publish step to promote draft releases to published</td>
+              <td class="px-4 py-2 text-[12px] text-muted-foreground text-right font-mono whitespace-nowrap">
                 <time datetime="2026-05-13T09:00:00Z">2 hours ago</time>
               </td>
             </tr>
@@ -239,9 +292,9 @@
               <th scope="row" class="px-4 py-2 font-normal">
                 <a href="tree.html" class="text-[13px] hover:underline">tailwind</a>
               </th>
-              <td class="px-4 py-2 text-[12px] text-muted-foreground truncate">tech: move to Tailwind v4 (#38)</td>
-              <td class="px-4 py-2 text-[12px] text-muted-foreground text-right font-mono">
-                <time datetime="2026-05-13T09:00:00Z">Apr 13, 2026</time>
+              <td class="max-sm:hidden px-4 py-2 text-[12px] text-muted-foreground truncate">tech: move to Tailwind v4 (#38)</td>
+              <td class="px-4 py-2 text-[12px] text-muted-foreground text-right font-mono whitespace-nowrap">
+                <time datetime="2026-05-13T09:00:00Z">4 weeks ago</time>
               </td>
             </tr>
             <tr class="border-b border-border last:border-b-0 hover:bg-muted/40">
@@ -249,9 +302,9 @@
               <th scope="row" class="px-4 py-2 font-normal">
                 <a href="blob.html" class="text-[13px] hover:underline">.gitignore</a>
               </th>
-              <td class="px-4 py-2 text-[12px] text-muted-foreground truncate">chore: ignore .worktrees/</td>
-              <td class="px-4 py-2 text-[12px] text-muted-foreground text-right font-mono">
-                <time datetime="2026-05-13T09:00:00Z">Mar 13, 2026</time>
+              <td class="max-sm:hidden px-4 py-2 text-[12px] text-muted-foreground truncate">chore: ignore .worktrees/</td>
+              <td class="px-4 py-2 text-[12px] text-muted-foreground text-right font-mono whitespace-nowrap">
+                <time datetime="2026-05-13T09:00:00Z">2 months ago</time>
               </td>
             </tr>
             <tr class="border-b border-border last:border-b-0 hover:bg-muted/40">
@@ -259,8 +312,8 @@
               <th scope="row" class="px-4 py-2 font-normal">
                 <a href="blob.html" class="text-[13px] hover:underline">CLAUDE.md</a>
               </th>
-              <td class="px-4 py-2 text-[12px] text-muted-foreground truncate">docs: document the dev build tag</td>
-              <td class="px-4 py-2 text-[12px] text-muted-foreground text-right font-mono">
+              <td class="max-sm:hidden px-4 py-2 text-[12px] text-muted-foreground truncate">docs: document the dev build tag</td>
+              <td class="px-4 py-2 text-[12px] text-muted-foreground text-right font-mono whitespace-nowrap">
                 <time datetime="2026-05-13T09:00:00Z">4 days ago</time>
               </td>
             </tr>
@@ -269,9 +322,9 @@
               <th scope="row" class="px-4 py-2 font-normal">
                 <a href="blob.html" class="text-[13px] hover:underline">Makefile</a>
               </th>
-              <td class="px-4 py-2 text-[12px] text-muted-foreground truncate">tech: add test-integration target</td>
-              <td class="px-4 py-2 text-[12px] text-muted-foreground text-right font-mono">
-                <time datetime="2026-05-13T09:00:00Z">Apr 22, 2026</time>
+              <td class="max-sm:hidden px-4 py-2 text-[12px] text-muted-foreground truncate">tech: add test-integration target</td>
+              <td class="px-4 py-2 text-[12px] text-muted-foreground text-right font-mono whitespace-nowrap">
+                <time datetime="2026-05-13T09:00:00Z">3 weeks ago</time>
               </td>
             </tr>
             <tr class="border-b border-border last:border-b-0 hover:bg-muted/40">
@@ -279,8 +332,8 @@
               <th scope="row" class="px-4 py-2 font-normal">
                 <a href="blob.html" class="text-[13px] hover:underline">README.md</a>
               </th>
-              <td class="px-4 py-2 text-[12px] text-muted-foreground truncate">docs: refresh README with phase 15 features</td>
-              <td class="px-4 py-2 text-[12px] text-muted-foreground text-right font-mono">
+              <td class="max-sm:hidden px-4 py-2 text-[12px] text-muted-foreground truncate">docs: refresh README with phase 15 features</td>
+              <td class="px-4 py-2 text-[12px] text-muted-foreground text-right font-mono whitespace-nowrap">
                 <time datetime="2026-05-13T09:00:00Z">2 days ago</time>
               </td>
             </tr>
@@ -289,8 +342,8 @@
               <th scope="row" class="px-4 py-2 font-normal">
                 <a href="blob.html" class="text-[13px] hover:underline">go.mod</a>
               </th>
-              <td class="px-4 py-2 text-[12px] text-muted-foreground truncate">fix: update dependencies in go.mod and go.sum for compatibility and security</td>
-              <td class="px-4 py-2 text-[12px] text-muted-foreground text-right font-mono">
+              <td class="max-sm:hidden px-4 py-2 text-[12px] text-muted-foreground truncate">fix: update dependencies in go.mod and go.sum for compatibility and security</td>
+              <td class="px-4 py-2 text-[12px] text-muted-foreground text-right font-mono whitespace-nowrap">
                 <time datetime="2026-05-13T09:00:00Z">4 days ago</time>
               </td>
             </tr>
@@ -299,8 +352,8 @@
               <th scope="row" class="px-4 py-2 font-normal">
                 <a href="blob.html" class="text-[13px] hover:underline">go.sum</a>
               </th>
-              <td class="px-4 py-2 text-[12px] text-muted-foreground truncate">fix: update dependencies in go.mod and go.sum for compatibility and security</td>
-              <td class="px-4 py-2 text-[12px] text-muted-foreground text-right font-mono">
+              <td class="max-sm:hidden px-4 py-2 text-[12px] text-muted-foreground truncate">fix: update dependencies in go.mod and go.sum for compatibility and security</td>
+              <td class="px-4 py-2 text-[12px] text-muted-foreground text-right font-mono whitespace-nowrap">
                 <time datetime="2026-05-13T09:00:00Z">4 days ago</time>
               </td>
             </tr>
@@ -392,7 +445,7 @@ make dev</code></pre>
             </ul>
 
             <h2>Contributing</h2>
-            <p>See <a href="blob.html">CONTRIBUTING.md</a> for the development workflow. PRs welcome; check the roadmap in <a href="blob.html">docs/ROADMAP.md</a> for in-flight work.</p>
+            <p>See <a href="blob.html">CONTRIBUTING.md</a> for the development workflow. PRs welcome.</p>
           </div>
         </article>
       </div>
@@ -401,11 +454,10 @@ make dev</code></pre>
         <section aria-labelledby="about-heading">
           <h2 id="about-heading" class="text-[13px] font-medium mb-3 flex items-center justify-between">
             <span>About</span>
-            <button type="button" data-open-dialog="repo-edit-modal" class="text-muted-foreground hover:text-foreground" aria-haspopup="dialog" aria-label="Edit repository details">
+            <button type="button" data-open-dialog="repo-edit-modal" class="text-muted-foreground hover:text-foreground" aria-haspopup="dialog" aria-label="Edit repository details" title="Edit repository details">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 113 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
             </button>
           </h2>
-          <p class="text-[13px] text-muted-foreground mb-4 leading-relaxed">Self-hosted Git forge in Go: issues, pull requests, code review and CI, with pure-Go git transport.</p>
 
           <dl class="space-y-2 text-[12px] mb-4">
             <div class="flex items-center gap-2">
@@ -444,10 +496,10 @@ make dev</code></pre>
           </ul>
 
           <div id="repo-topics" class="flex flex-wrap gap-1.5" aria-label="Topics">
-            <a href="topic.html" class="text-[11px] px-2 py-0.5 rounded-full border border-border text-muted-foreground hover:border-foreground/30 hover:text-foreground">git</a>
-            <a href="topic.html" class="text-[11px] px-2 py-0.5 rounded-full border border-border text-muted-foreground hover:border-foreground/30 hover:text-foreground">golang</a>
-            <a href="topic.html" class="text-[11px] px-2 py-0.5 rounded-full border border-border text-muted-foreground hover:border-foreground/30 hover:text-foreground">self-hosted</a>
-            <a href="topic.html" class="text-[11px] px-2 py-0.5 rounded-full border border-border text-muted-foreground hover:border-foreground/30 hover:text-foreground">htmx</a>
+            <a href="topic.html" class="text-xs px-2 py-0.5 rounded-full border border-border text-muted-foreground hover:border-foreground/30 hover:text-foreground">git</a>
+            <a href="topic.html" class="text-xs px-2 py-0.5 rounded-full border border-border text-muted-foreground hover:border-foreground/30 hover:text-foreground">golang</a>
+            <a href="topic.html" class="text-xs px-2 py-0.5 rounded-full border border-border text-muted-foreground hover:border-foreground/30 hover:text-foreground">self-hosted</a>
+            <a href="topic.html" class="text-xs px-2 py-0.5 rounded-full border border-border text-muted-foreground hover:border-foreground/30 hover:text-foreground">htmx</a>
           </div>
         </section>
 
@@ -455,20 +507,23 @@ make dev</code></pre>
           <h2 id="releases-heading" class="text-[13px] font-medium mb-3 flex items-center justify-between">
             <span>
               Releases
-              <span class="font-mono text-muted-foreground ml-0.5 text-[11px]" aria-label="3 releases">3</span>
+              <span class="font-mono text-muted-foreground ml-0.5 text-xs" aria-label="3 releases">3</span>
             </span>
             <a href="releases.html" class="text-[12px] text-muted-foreground hover:text-foreground">All</a>
           </h2>
           <a href="release_detail.html" class="block rounded-md border border-border bg-card p-4 hover:border-foreground/30">
             <p class="text-[13px] font-medium flex items-center gap-2">
               <span class="truncate">v0.2.0</span>
-              <span class="text-[10px] px-1.5 py-0.5 rounded-sm border border-success/30 bg-success/10 text-success font-mono">Latest</span>
+              <span class="text-xs px-1.5 py-0.5 rounded-sm border border-success/30 bg-success/10 text-success font-mono">Latest</span>
             </p>
-            <p class="text-[12px] text-muted-foreground mt-0.5 font-mono">v0.2.0</p>
-            <p class="text-[11px] text-muted-foreground/80 mt-1">
+            <p class="text-xs text-muted-foreground mt-1">
               Released
               <time datetime="2026-05-12T10:00:00Z">yesterday</time>
             </p>
+          </a>
+          <a href="release_detail.html" class="mt-2 flex items-center gap-2 text-[12px] text-muted-foreground hover:text-foreground">
+            <span class="text-xs px-1.5 py-0.5 rounded-sm border border-border bg-muted font-mono">Draft</span>
+            <span class="truncate">v0.3.0 — Phase 16 perf</span>
           </a>
           <a href="releases.html" class="block text-[12px] text-muted-foreground hover:text-foreground mt-2">+ 2 more releases</a>
         </section>
@@ -513,36 +568,34 @@ make dev</code></pre>
           <h2 id="contrib-heading" class="text-[13px] font-medium mb-3 flex items-center justify-between">
             <span>
               Contributors
-              <span class="font-mono text-muted-foreground ml-0.5 text-[11px]" aria-label="4 contributors">4</span>
+              <span class="font-mono text-muted-foreground ml-0.5 text-xs" aria-label="4 contributors">4</span>
             </span>
             <a href="contributors.html" class="text-[12px] text-muted-foreground hover:text-foreground">All</a>
           </h2>
           <ul class="flex flex-wrap gap-1.5">
             <li>
-              <a href="profile.html" class="bg-muted border border-border h-8 w-8 rounded-full grid place-items-center text-[11px] font-medium hover:border-border-strong" aria-label="malith, 245 commits" title="malith — 245 commits">M</a>
+              <a href="profile.html" class="bg-muted border border-input h-8 w-8 rounded-full grid place-items-center text-xs font-medium hover:border-border-strong" aria-label="malith, 245 commits" title="malith — 245 commits">M</a>
             </li>
             <li>
-              <a href="profile.html" class="bg-muted border border-border h-8 w-8 rounded-full grid place-items-center text-[11px] font-medium hover:border-border-strong" aria-label="daisy, 87 commits" title="daisy — 87 commits">D</a>
+              <a href="profile.html" class="bg-muted border border-input h-8 w-8 rounded-full grid place-items-center text-xs font-medium hover:border-border-strong" aria-label="daisy, 87 commits" title="daisy — 87 commits">D</a>
             </li>
             <li>
-              <a href="profile.html" class="bg-muted border border-border h-8 w-8 rounded-full grid place-items-center text-[11px] font-medium hover:border-border-strong" aria-label="yumi, 41 commits" title="yumi — 41 commits">Y</a>
+              <a href="profile.html" class="bg-muted border border-input h-8 w-8 rounded-full grid place-items-center text-xs font-medium hover:border-border-strong" aria-label="yumi, 41 commits" title="yumi — 41 commits">Y</a>
             </li>
             <li>
-              <a href="profile.html" class="bg-muted border border-border h-8 w-8 rounded-full grid place-items-center text-[11px] font-medium hover:border-border-strong" aria-label="kiyo, 23 commits" title="kiyo — 23 commits">K</a>
+              <a href="profile.html" class="bg-muted border border-input h-8 w-8 rounded-full grid place-items-center text-xs font-medium hover:border-border-strong" aria-label="kiyo, 23 commits" title="kiyo — 23 commits">K</a>
             </li>
           </ul>
         </section>
 
         <section aria-labelledby="activity-heading">
           <h2 id="activity-heading" class="text-[13px] font-medium mb-1">Activity heatmap</h2>
-          <p class="text-[12px] text-muted-foreground/80 mb-3">Past 90 days of commit activity</p>
+          <p class="text-[12px] text-muted-foreground mb-3">Past 90 days of commit activity</p>
           <div class="rounded-md border border-border bg-card p-3.5">
-            <div class="flex justify-between text-[10px] text-muted-foreground/80 mb-1.5" aria-hidden="true">
-              <span>Feb</span>
-              <span>Mar</span>
-              <span>Apr</span>
-              <span>May</span>
+            <div class="grid w-full grid-flow-col gap-[3px] mb-1 text-xs leading-none text-muted-foreground" style="grid-auto-columns: minmax(0, 1fr);" aria-hidden="true">
+              <div data-strip-label class="whitespace-nowrap"></div><div data-strip-label class="whitespace-nowrap">Feb</div><div data-strip-label class="whitespace-nowrap"></div><div data-strip-label class="whitespace-nowrap"></div><div data-strip-label class="whitespace-nowrap"></div><div data-strip-label class="whitespace-nowrap">Mar</div><div data-strip-label class="whitespace-nowrap"></div><div data-strip-label class="whitespace-nowrap"></div><div data-strip-label class="whitespace-nowrap"></div><div data-strip-label class="whitespace-nowrap">Apr</div><div data-strip-label class="whitespace-nowrap"></div><div data-strip-label class="whitespace-nowrap"></div><div data-strip-label class="whitespace-nowrap"></div>
             </div>
+            <div class="flex gap-1.5"><div class="flex flex-col shrink-0 text-xs leading-none text-muted-foreground" aria-hidden="true"><div class="grid flex-1 gap-[3px]" style="grid-template-rows: repeat(7, minmax(0, 1fr));"><span></span><span class="self-center">Mon</span><span></span><span class="self-center">Wed</span><span></span><span class="self-center">Fri</span><span></span></div></div><div class="min-w-0 flex-1">
             <div role="img" aria-label="Commit activity over the past 13 weeks" class="grid w-full grid-flow-col gap-[3px]" style="grid-template-rows: repeat(7, 1fr); grid-auto-columns: minmax(0, 1fr); height: 150px;">
               <div class="rounded-[2px] heatmap-cell-4" title="4 commits"></div>
               <div class="rounded-[2px] heatmap-cell-4" title="4 commits"></div>
@@ -636,17 +689,10 @@ make dev</code></pre>
               <div class="rounded-[2px] heatmap-cell-1" title="1 commit"></div>
               <div class="rounded-[2px] heatmap-cell-0" title="0 commits"></div>
             </div>
-            <div class="flex items-center justify-between mt-3 text-[10px] text-muted-foreground/80">
+            </div></div>
+            <div class="flex items-center justify-between mt-3 text-xs text-muted-foreground">
               <span><strong class="text-foreground font-medium">87</strong> commits</span>
-              <span class="flex items-center gap-1">
-                Less
-                <span class="inline-block w-2.5 h-2.5 rounded-[2px] heatmap-cell-0"></span>
-                <span class="inline-block w-2.5 h-2.5 rounded-[2px] heatmap-cell-1"></span>
-                <span class="inline-block w-2.5 h-2.5 rounded-[2px] heatmap-cell-2"></span>
-                <span class="inline-block w-2.5 h-2.5 rounded-[2px] heatmap-cell-3"></span>
-                <span class="inline-block w-2.5 h-2.5 rounded-[2px] heatmap-cell-4"></span>
-                More
-              </span>
+              <span class="flex items-center gap-1.5 text-xs text-muted-foreground" aria-hidden="true"><span>Less</span><span class="inline-block w-2.5 h-2.5 rounded-[2px] heatmap-cell-0" title="0 commits a day"></span><span class="inline-block w-2.5 h-2.5 rounded-[2px] heatmap-cell-1" title="1–2 commits a day"></span><span class="inline-block w-2.5 h-2.5 rounded-[2px] heatmap-cell-2" title="3–5 commits a day"></span><span class="inline-block w-2.5 h-2.5 rounded-[2px] heatmap-cell-3" title="6–9 commits a day"></span><span class="inline-block w-2.5 h-2.5 rounded-[2px] heatmap-cell-4" title="10+ commits a day"></span><span>More</span></span>
             </div>
           </div>
         </section>
@@ -658,7 +704,7 @@ make dev</code></pre>
             <a href="commits.html" class="flex items-center gap-2.5 px-3.5 py-2.5 text-muted-foreground hover:text-foreground hover:bg-muted/40">
               <svg class="text-muted-foreground shrink-0" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"></circle><line x1="2" y1="12" x2="8" y2="12"></line><line x1="16" y1="12" x2="22" y2="12"></line></svg>
               <span>Commits</span>
-              <span class="font-mono text-muted-foreground/70 ml-auto">245</span>
+              <span class="font-mono text-muted-foreground ml-auto">245</span>
             <svg class="text-muted-foreground/70 shrink-0" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M9 18l6-6-6-6"></path></svg>
             </a>
           </li>
@@ -673,7 +719,7 @@ make dev</code></pre>
             <a href="contributors.html" class="flex items-center gap-2.5 px-3.5 py-2.5 text-muted-foreground hover:text-foreground hover:bg-muted/40">
               <svg class="text-muted-foreground shrink-0" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 00-3-3.87"></path><path d="M16 3.13a4 4 0 010 7.75"></path></svg>
               <span>Contributors</span>
-              <span class="font-mono text-muted-foreground/70 ml-auto">4</span>
+              <span class="font-mono text-muted-foreground ml-auto">4</span>
             <svg class="text-muted-foreground/70 shrink-0" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M9 18l6-6-6-6"></path></svg>
             </a>
           </li>
@@ -690,7 +736,7 @@ make dev</code></pre>
     </div>
   </div>
 
-  <dialog id="repo-edit-modal" class="rounded-lg border border-border bg-popover text-popover-foreground p-0 w-[480px] max-w-[calc(100vw-2rem)] max-h-[calc(100dvh-2rem)] overflow-y-auto mt-[28vh] mb-auto translate-y-[min(0px,calc(100dvh-28vh-1rem-100%))] backdrop:bg-black/60 backdrop:backdrop-blur-xs open:animate-in" aria-labelledby="repo-edit-modal-title">
+  <dialog id="repo-edit-modal" class="rounded-lg border border-border bg-popover text-popover-foreground p-0 w-[480px] max-w-[calc(100vw-2rem)] max-h-[calc(100dvh-2rem)] overflow-y-auto mt-[28vh] mb-auto translate-y-[min(0px,calc(100dvh-28vh-1rem-100%))] backdrop:bg-scrim backdrop:backdrop-blur-xs open:animate-in" aria-labelledby="repo-edit-modal-title">
     <div class="sticky top-0 z-10 bg-popover flex flex-col gap-1 p-5 border-b border-border">
       <h2 id="repo-edit-modal-title" class="text-base font-semibold leading-tight">Edit repository details</h2>
     </div>
@@ -699,20 +745,20 @@ make dev</code></pre>
         <div class="space-y-4">
           <div>
             <label for="edit-desc" class="block text-[12px] font-medium mb-1.5">Description</label>
-            <textarea id="edit-desc" name="description" rows="3" class="w-full px-3 py-2 text-[13px] bg-card border border-input rounded-md placeholder:text-muted-foreground focus:outline-hidden focus:ring-2 focus:ring-ring resize-none">Self-hosted Git forge in Go: issues, pull requests, code review and CI, with pure-Go git transport.</textarea>
+            <textarea id="edit-desc" name="description" rows="3" class="w-full px-3 py-2 text-[13px] bg-field border border-input rounded-md placeholder:text-muted-foreground focus:outline-hidden focus:ring-2 focus:ring-ring resize-none">Self-hosted Git forge in Go: issues, pull requests, code review and CI, with pure-Go git transport.</textarea>
           </div>
           <div>
             <label for="edit-site" class="block text-[12px] font-medium mb-1.5">Website</label>
-            <input id="edit-site" name="website" type="text" value="https://cloudzilla.dev" placeholder="https://example.com" class="w-full h-9 px-3 text-[13px] bg-card border border-input rounded-md placeholder:text-muted-foreground focus:outline-hidden focus:ring-2 focus:ring-ring"/>
+            <input id="edit-site" name="website" type="text" value="https://cloudzilla.dev" placeholder="https://example.com" class="w-full h-9 px-3 text-[13px] bg-field border border-input rounded-md placeholder:text-muted-foreground focus:outline-hidden focus:ring-2 focus:ring-ring"/>
           </div>
           <div>
             <label for="edit-license" class="block text-[12px] font-medium mb-1.5">License</label>
-            <input id="edit-license" name="license" type="text" value="BSL 1.1" placeholder="MIT, Apache-2.0, BSL 1.1…" class="w-full h-9 px-3 text-[13px] bg-card border border-input rounded-md placeholder:text-muted-foreground focus:outline-hidden focus:ring-2 focus:ring-ring"/>
+            <input id="edit-license" name="license" type="text" value="BSL 1.1" placeholder="MIT, Apache-2.0, BSL 1.1…" class="w-full h-9 px-3 text-[13px] bg-field border border-input rounded-md placeholder:text-muted-foreground focus:outline-hidden focus:ring-2 focus:ring-ring"/>
           </div>
         </div>
       </div>
       <div class="sticky bottom-0 z-10 bg-popover flex items-center justify-end gap-2 p-5 border-t border-border">
-        <button type="submit" value="cancel" class="h-8 px-3 text-[13px] border border-border rounded-md hover:bg-accent">Cancel</button>
+        <button type="submit" value="cancel" class="h-8 px-3 text-[13px] border border-input rounded-md hover:bg-accent">Cancel</button>
         <button type="submit" value="save" class="h-8 px-3 text-[13px] bg-primary text-primary-foreground rounded-md hover:bg-primary/90 font-medium">Save changes</button>
       </div>
     </form>
@@ -721,6 +767,35 @@ make dev</code></pre>
 
 <div id="cz-footer"></div>
 <script src="shell.js"></script>
+<script>
+// ?fork=1: a fork of its parent, behind and ahead of it, as a writer sees it.
+(function () {
+  if (new URLSearchParams(location.search).get('fork') !== '1') return;
+  document.querySelector('[data-fork-sync]').hidden = false;
+})();
+</script>
+<script>
+// ?state=empty: the repository has no commits, as its writer sees it.
+(function () {
+  if (new URLSearchParams(location.search).get('state') !== 'empty') return;
+  var card = document.querySelector('[data-empty-repo]');
+  card.hidden = false;
+  document.querySelectorAll('[data-files], [data-readme]').forEach(function (el) { el.hidden = true; });
+  var URLS = { https: 'https://cloudzilla.example/mkappworks/cloudzilla.git', ssh: 'ssh://git@cloudzilla.example:2222/mkappworks/cloudzilla.git' };
+  card.querySelectorAll('[data-proto]').forEach(function (tab) {
+    tab.addEventListener('click', function () {
+      card.querySelectorAll('[data-proto]').forEach(function (t) {
+        var on = t === tab;
+        t.setAttribute('aria-selected', on);
+        ['bg-card', 'text-foreground', 'shadow-xs'].forEach(function (c) { t.classList.toggle(c, on); });
+        ['text-muted-foreground', 'hover:text-foreground'].forEach(function (c) { t.classList.toggle(c, !on); });
+      });
+      card.querySelector('#empty-clone-url').value = URLS[tab.dataset.proto];
+      card.querySelectorAll('[data-clone-url]').forEach(function (s) { s.textContent = URLS[tab.dataset.proto]; });
+    });
+  });
+})();
+</script>
 <script>
 (function () {
   function closeAll(except) {
@@ -768,13 +843,15 @@ clone.querySelectorAll('[data-proto]').forEach(function (tab) {
 });
 clone.querySelector('[data-copy-url]').addEventListener('click', function () {
   var btn = this;
-  if (navigator.clipboard) navigator.clipboard.writeText(urlInput.value);
-  btn.querySelector('[data-icon-copy]').hidden = true;
-  btn.querySelector('[data-icon-done]').hidden = false;
-  setTimeout(function () {
-    btn.querySelector('[data-icon-copy]').hidden = false;
-    btn.querySelector('[data-icon-done]').hidden = true;
-  }, 1500);
+  czCopy(urlInput.value, urlInput).then(function (ok) {
+    if (!ok) return;
+    btn.querySelector('[data-icon-copy]').toggleAttribute('hidden', true);
+    btn.querySelector('[data-icon-done]').toggleAttribute('hidden', false);
+    setTimeout(function () {
+      btn.querySelector('[data-icon-copy]').toggleAttribute('hidden', false);
+      btn.querySelector('[data-icon-done]').toggleAttribute('hidden', true);
+    }, 1500);
+  });
 });
 
 var scope = document.querySelector('[data-finder-scope]');

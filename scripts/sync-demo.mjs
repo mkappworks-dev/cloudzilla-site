@@ -25,7 +25,9 @@ fs.mkdirSync(path.join(OUT, 'assets'), { recursive: true });
 execFileSync(TAILWIND, ['-i', path.join(MOCKS, 'input.css'), '-o', path.join(OUT, 'assets', 'tailwind.css'), '--minify'], {
   stdio: ['ignore', 'ignore', 'inherit'],
 });
-for (const f of ['field-validation.js', 'settings-sections.js']) {
+// The scripts the mock server (mockups/server.js) serves at /assets/, so the list can't drift from what the mocks load.
+const ASSET_SCRIPTS = [...fs.readFileSync(path.join(MOCKS, 'server.js'), 'utf8').matchAll(/"static", "([\w-]+\.js)"/g)].map((m) => m[1]);
+for (const f of ASSET_SCRIPTS) {
   fs.copyFileSync(path.join(APP, 'cmd', 'server', 'frontend', 'static', f), path.join(OUT, 'assets', f));
 }
 
@@ -155,6 +157,8 @@ for (const f of fs.readdirSync(MOCKS)) {
   if (!/\.(html|js)$/.test(f) || f === 'server.js') continue;
   let src = fs.readFileSync(path.join(MOCKS, f), 'utf8');
   src = src.replace(MONOGRAM, (_, open) => `${open}${MARK}</svg>`);
+  // shell.js injects these as root-absolute URLs, which on the site would miss the /demo/app prefix.
+  if (f.endsWith('.js')) src = src.replaceAll("'/assets/", "'/demo/app/assets/");
   if (f.endsWith('.html')) {
     src = src
       .replaceAll('"/assets/', '"assets/')

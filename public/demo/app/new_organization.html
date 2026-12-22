@@ -18,14 +18,14 @@
 <a href="/" style="color:inherit;text-decoration:underline">cloudzilla.dev</a></div>
 <a href="#main-content" class="skip-link">Skip to main content</a>
 
-<div id="cz-header"></div>
+<div id="cz-header" data-account-tab="organizations"></div>
 <script src="shell.js"></script>
 
 <main id="main-content" tabindex="-1" class="max-w-[1400px] mx-auto px-6 pt-6 pb-20 flex-1 w-full">
 <div class="space-y-6">
 
   <section aria-labelledby="no-title">
-    <p class="font-mono text-[11px] text-muted-foreground uppercase tracking-wider mb-2">
+    <p class="font-mono text-xs text-muted-foreground uppercase tracking-wider mb-2">
       <a href="organizations.html" class="hover:underline">Organizations</a> · New
     </p>
     <h1 id="no-title" class="text-2xl font-semibold tracking-tight">Tell us about your organization</h1>
@@ -40,29 +40,32 @@
           <label for="org-name" class="block text-sm font-medium">
             Organization name <span class="text-destructive" aria-hidden="true">*</span>
           </label>
-          <input type="text" id="org-name" name="name" required pattern="[A-Za-z0-9._\-]+" placeholder="my-organization" class="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs transition-colors placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50 font-mono" />
-          <p class="text-[11px] text-muted-foreground">This will be the URL: <span class="font-mono">/<span class="text-foreground" id="org-slug-preview">my-organization</span></span>. Letters, numbers, dots, dashes, and underscores only.</p>
+          <input type="text" id="org-name" name="name" required pattern="[A-Za-z0-9._\-]+" placeholder="my-organization" class="flex h-9 w-full rounded-md border border-input bg-field px-3 py-1 text-sm shadow-xs transition-colors placeholder:text-muted-foreground disabled:cursor-not-allowed font-mono" />
+          <p class="text-xs text-muted-foreground">This will be the URL: <span class="font-mono">/<span class="text-foreground" id="org-slug-preview">my-organization</span></span>. Letters, numbers, dots, dashes, and underscores only.</p>
         </div>
 
         <div class="space-y-1.5">
           <label for="org-description" class="block text-sm font-medium">
             Description <span class="text-muted-foreground font-normal">(optional)</span>
           </label>
-          <input type="text" id="org-description" name="description" placeholder="What is this organization for?" class="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs transition-colors placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50" />
+          <input type="text" id="org-description" name="description" placeholder="What is this organization for?" class="flex h-9 w-full rounded-md border border-input bg-field px-3 py-1 text-sm shadow-xs transition-colors placeholder:text-muted-foreground disabled:cursor-not-allowed" />
         </div>
 
         <p class="border-t border-border pt-5 text-sm text-muted-foreground">You will be the owner of this organization.</p>
 
         <div class="border-t border-border pt-5">
           <label class="flex items-start gap-3 cursor-pointer">
-            <input type="checkbox" name="accept_tos" id="accept-tos" required class="h-4 w-4 shrink-0 rounded-sm border border-input bg-transparent accent-ring checked:bg-ring checked:border-ring disabled:cursor-not-allowed disabled:opacity-50 mt-0.5" />
+            <input type="checkbox" name="accept_tos" id="accept-tos" required class="h-4 w-4 shrink-0 rounded-sm border border-input bg-transparent accent-ring checked:bg-ring checked:border-ring disabled:cursor-not-allowed mt-0.5" />
             <span class="text-sm">I understand I'm responsible for this organization's content and conduct, and I agree to the <a href="terms.html" target="_blank" rel="noopener" class="underline underline-offset-2">Terms of Service</a>.</span>
           </label>
         </div>
 
-        <div class="flex items-center justify-end gap-2 pt-2 border-t border-border">
-          <a href="organizations.html" class="inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors disabled:opacity-50 disabled:pointer-events-none border border-input bg-transparent hover:bg-accent hover:text-accent-foreground h-9 px-4 text-sm">Cancel</a>
-          <button type="submit" id="no-submit" disabled class="inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors disabled:opacity-50 disabled:pointer-events-none bg-primary text-primary-foreground hover:bg-primary/90 h-9 px-4 text-sm opacity-50 cursor-not-allowed">Create organization</button>
+        <p class="text-[12px] text-muted-foreground"><span class="text-destructive" aria-hidden="true">*</span> Required</p>
+
+        <div class="flex flex-wrap items-center gap-3 pt-2 border-t border-border">
+          <button type="submit" id="no-submit" disabled aria-describedby="org-submit-reason" class="inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors disabled:pointer-events-none disabled:border-transparent disabled:bg-muted disabled:text-muted-foreground bg-primary text-primary-foreground hover:bg-primary/90 h-9 px-4 text-sm">Create organization</button>
+          <a href="organizations.html" class="inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors disabled:pointer-events-none disabled:border-transparent disabled:bg-muted disabled:text-muted-foreground hover:bg-accent hover:text-accent-foreground h-9 px-4 text-sm">Cancel</a>
+          <span id="org-submit-reason" class="text-[12px] text-muted-foreground max-sm:order-first max-sm:basis-full"></span>
         </div>
       </form>
     </div>
@@ -95,9 +98,12 @@
   var preview = document.getElementById('org-slug-preview');
   function sync() {
     var ok = name.value.trim() !== '' && tos.checked;
+    var todo = []; if (name.value.trim() === '') todo.push('enter an organization name'); if (!tos.checked) todo.push('accept the Terms of Service');
+    var why = todo.length ? 'To create it, ' + todo.join(' and ') + '.' : '';
     submit.disabled = !ok;
-    submit.classList.toggle('opacity-50', !ok);
-    submit.classList.toggle('cursor-not-allowed', !ok);
+    submit.title = why;
+    document.getElementById('org-submit-reason').textContent = why;
+    document.getElementById('org-submit-reason').hidden = !why;
     preview.textContent = name.value.trim() || 'my-organization';
   }
   name.addEventListener('input', sync);

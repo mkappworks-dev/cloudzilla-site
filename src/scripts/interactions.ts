@@ -395,10 +395,9 @@ function setMerge(box: HTMLElement, state: Merge, checksDone: boolean) {
   header.classList.add(bg);
   icon.classList.add(...fill.split(' '));
   h3.classList.add(text);
-  // The frame is trimmed at the text 'Ready to merge' (sync-demo.mjs '&until'), so it stays in the heading, hidden.
   const title = h3.dataset.czTitle ?? '';
   if (state === 'ready') h3.textContent = title;
-  else h3.innerHTML = `<span hidden>${title}</span>${state === 'changes' ? 'Changes requested' : 'Review required'}`;
+  else h3.textContent = state === 'changes' ? 'Changes requested' : 'Review required';
   note.textContent = state === 'changes' ? 'review-bot asked for changes, so merging is blocked.'
     : state === 'pending' ? 'The fix is pushed. Waiting for review-bot to look again.' : note.dataset.czNote ?? '';
   const svg = icon.querySelector('svg');
@@ -407,7 +406,7 @@ function setMerge(box: HTMLElement, state: Merge, checksDone: boolean) {
     const row = li.dataset.czRow ?? '';
     if (/review/i.test(row)) {
       li.innerHTML = state === 'ready' ? row : waitRow(state === 'changes' ? 'Changes requested by review-bot' : 'Waiting for review-bot to re-review');
-    } else if (/checks/i.test(row)) {
+    } else if (/required checks/i.test(row)) {
       li.innerHTML = state === 'pending' && !checksDone ? waitRow('Checks running on the fix') : row;
     }
   });
@@ -440,7 +439,7 @@ const reviewStory: Story = {
     const after = reviewTimes.at;
     after(400, () => { arrive(talk[1]); if (box) setMerge(box, 'pending', false); });
     after(850, () => { if (box) setMerge(box, 'pending', true); });
-    after(1300, () => { arrive(talk[2]); if (box) setMerge(box, 'ready', true); });
+    after(1300, () => { talk.slice(2).forEach(arrive); if (box) setMerge(box, 'ready', true); });
   },
 };
 

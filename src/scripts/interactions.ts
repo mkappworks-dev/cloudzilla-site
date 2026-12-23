@@ -138,7 +138,7 @@ function bufferedFrame(frame: HTMLIFrameElement, hooks: { ready?(f: HTMLIFrameEl
 // The pointer moves only to what it clicks. `view` scrolls something into sight and leaves the pointer where it is.
 // `set` clicks a control whose result the mock reads from the URL hash (a merge, an applied suggestion), so it is
 // written there without opening dialogs or adding history entries. `ms` is how long the result stays on screen.
-type TourAct = { view: string; ms: number } | { press: string; ms: number } | { type: string; text: string; ms: number } | { set: string; hash: string; ms: number };
+type TourAct = { view: string; ms: number } | { press: string; ms: number; phone?: true } | { type: string; text: string; ms: number } | { set: string; hash: string; ms: number };
 interface TourStep { page: string; part: keyof typeof PARTS; link?: string; acts: TourAct[] }
 const PARTS = {
   Code: 'Your code, on your own server',
@@ -149,11 +149,12 @@ const PARTS = {
   Releases: 'Ship releases with notes and files',
   Security: 'Catch leaked secrets in every push',
 };
-// In router.go the press opens a folder in the file tree. Phones have no tree, so there it opens the menu Blame is in.
+// Phones hide the file tree behind a Files button and Blame inside a menu, so they take two more presses.
 const TOUR: TourStep[] = [
-  { page: 'repo.html', part: 'Code', acts: [{ view: 'table a[href="tree.html"]', ms: 700 }, { type: '#file-finder', text: 'router', ms: 350 }] },
-  { page: 'blob.html', part: 'Code', link: '[data-finder-results] a[data-path="internal/router/router.go"]', acts: [{ view: 'text:NewRouter', ms: 1100 }, { press: '[data-name="handler"] > div [data-tree-toggle], [data-dropdown]:has(a[href="blame.html"]) > [data-dropdown-btn]', ms: 900 }] },
-  { page: 'blame.html', part: 'Code', acts: [{ view: 'text:NewRouter', ms: 2000 }] },
+  { page: 'repo.html', part: 'Code', acts: [{ view: 'table a[href^="tree.html"]', ms: 700 }, { type: '#file-finder', text: 'router', ms: 350 }] },
+  { page: 'blob.html', part: 'Code', link: '[data-finder-results] a[data-path="internal/router/router.go"]', acts: [{ view: 'text:NewRouter', ms: 1000 }, { press: '[data-tree-mobile]', ms: 500, phone: true }, { press: '[data-name="handler"] > div [data-tree-toggle]', ms: 500 }] },
+  { page: 'blob.html?path=internal/handler/code_handler.go', part: 'Code', acts: [{ view: 'text:PageBlob', ms: 1400 }, { press: '[data-dropdown]:has(a[href^="blame.html"]) > [data-dropdown-btn]', ms: 500, phone: true }] },
+  { page: 'blame.html?path=internal/handler/code_handler.go', part: 'Code', acts: [{ view: 'text:PageBlob', ms: 1800 }] },
   { page: 'issues.html', part: 'Issues', acts: [] },
   { page: 'issue_detail.html', part: 'Issues', link: '[data-shortcut-list] a[href="issue_detail.html"]', acts: [{ view: '#title-text', ms: 1500 }] },
   { page: 'pr.html', part: 'Pull requests', link: '#comments a[href="pr.html"]', acts: [] },
@@ -285,7 +286,7 @@ function wireDemoWindow() {
   const buttons = new Map<TourStep['part'], HTMLButtonElement>();
   // Real times vary with the window and the network, so each step fills its share of the line over an estimate and the
   // next step picks up from wherever the fill got to.
-  const estimate = (s: TourStep) => s.acts.reduce((ms, act) => ms + act.ms + ('view' in act ? 200 : 'type' in act ? 1500 : 1000), 1600);
+  const estimate = (s: TourStep) => s.acts.filter((act) => !('phone' in act) || win.clientWidth < 768).reduce((ms, act) => ms + act.ms + ('view' in act ? 200 : 'type' in act ? 1500 : 1000), 1600);
   const fillOf = (part: TourStep['part']) => buttons.get(part)?.querySelector<HTMLElement>('i');
   // As a scaleX, not the computed matrix: browsers can't animate from a matrix with a zero scale.
   const filled = (el: HTMLElement) => `scaleX(${new DOMMatrix(getComputedStyle(el).transform).a})`;

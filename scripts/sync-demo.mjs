@@ -5,6 +5,7 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { FILES } from './demo-files.mjs';
 
 const SITE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const APP = path.resolve(process.argv[2] ?? process.env.CLOUDZILLA_APP ?? path.join(SITE, '..', 'cloudzilla-app'));
@@ -30,6 +31,12 @@ const ASSET_SCRIPTS = [...fs.readFileSync(path.join(MOCKS, 'server.js'), 'utf8')
 for (const f of ASSET_SCRIPTS) {
   fs.copyFileSync(path.join(APP, 'cmd', 'server', 'frontend', 'static', f), path.join(OUT, 'assets', f));
 }
+
+fs.writeFileSync(
+  path.join(OUT, 'assets', 'demo-code.js'),
+  `window.CZ_FILES = ${JSON.stringify(FILES)};\n${fs.readFileSync(path.join(SITE, 'scripts', 'demo-code.js'), 'utf8')}`,
+);
+const CODE_PAGES = ['repo.html', 'tree.html', 'blob.html', 'blame.html', 'raw.html', 'edit_file.html'];
 
 // The bar is injected rather than added to the mocks so the app repo's mocks stay a faithful copy of the templ pages.
 const BAR = `<div id="cz-demo-bar" style="position:relative;z-index:100;display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;padding:7px 16px;font:500 12px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;background:#16171a;color:#fafaf9">
@@ -158,6 +165,8 @@ for (const f of fs.readdirSync(MOCKS)) {
   src = src.replace(MONOGRAM, (_, open) => `${open}${MARK}</svg>`);
   // shell.js injects these as root-absolute URLs, which on the site would miss the /demo/app prefix.
   if (f.endsWith('.js')) src = src.replaceAll("'/assets/", "'/demo/app/assets/");
+  // Palette file results open that file rather than the mocks' one sample file.
+  if (f === 'shell.js') src = src.replace("['file', f, 'blob.html', '']", "['file', f, 'blob.html?path=' + f, '']");
   // One theme key for the site and the demo, so a mock opened full screen keeps the theme of the page it came from.
   if (f.endsWith('.js')) src = src.replaceAll("'cz-theme'", "'cz-site-theme'");
   if (f.endsWith('.html')) {
@@ -166,6 +175,13 @@ for (const f of fs.readdirSync(MOCKS)) {
       .replace('<head>', `<head>\n<meta name="robots" content="noindex" />\n${EMBED_HEAD}`)
       .replace(/<body([^>]*)>/, (m) => `${m}\n${BAR}`)
       .replace(/<\/body>(?![\s\S]*<\/body>)/, `${EMBED}\n</body>`);
+    if (CODE_PAGES.includes(f)) {
+      const script = '<script src="assets/demo-code.js"></script>\n';
+      const shell = '<script src="shell.js"></script>';
+      src = src.includes(shell) ? src.replace(shell, script + shell) : src.replace(/<\/body>/, `${script}</body>`);
+      // The open file in the file tree is marked by its fill alone.
+      src = src.replace(' shadow-[inset_3px_0_0_var(--color-primary)]', '');
+    }
     pages++;
   }
   fs.writeFileSync(path.join(OUT, f), src);

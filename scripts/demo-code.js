@@ -60,6 +60,40 @@
     }).join('');
   }
 
+  // As in the app (static/file_tree.js), session cookies keep the open folders and a hidden panel from page to page.
+  function cookie(name) { var m = document.cookie.match(new RegExp('(?:^|; )' + name + '=([^;]*)')); return m ? decodeURIComponent(m[1]) : ''; }
+  function keep(name, value) { document.cookie = name + '=' + encodeURIComponent(value) + '; path=/demo/app; SameSite=Lax'; }
+  function openDirs() { try { return JSON.parse(cookie('cz_tree_open') || '[]'); } catch (e) { return []; } }
+  function without(dir) { return openDirs().filter(function (d) { return d !== dir && d.indexOf(dir + '/') !== 0; }); }
+  function isOpen(dir) { return path === dir || path.indexOf(dir + '/') === 0 || openDirs().indexOf(dir) >= 0; }
+  function setOpen(li, open) {
+    $(':scope > ol', li).hidden = !open;
+    li.setAttribute('aria-expanded', String(open));
+    $('[data-tree-toggle] svg', li).classList.toggle('rotate-90', open);
+  }
+  function rememberSidebar() {
+    var tree = $('[data-file-tree]');
+    if (!tree) return;
+    var dirs = tree.querySelectorAll('[data-tree-dir]');
+    var save = function () {
+      var open = openDirs();
+      dirs.forEach(function (li) { if (li.getAttribute('aria-expanded') === 'true' && open.indexOf(li.dataset.path) < 0) open.push(li.dataset.path); });
+      keep('cz_tree_open', JSON.stringify(open));
+    };
+    save();
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-tree-toggle], [data-tree-expand], [data-tree-collapse], [data-tree-hide], [data-tree-show]');
+      if (!b) return;
+      var li = b.closest('[data-tree-dir]');
+      if (b.matches('[data-tree-collapse]')) keep('cz_tree_open', '[]');
+      else if (li && li.getAttribute('aria-expanded') !== 'true') keep('cz_tree_open', JSON.stringify(without(li.dataset.path)));
+      else if (li || b.matches('[data-tree-expand]')) save();
+      // On phones the hide button only folds the panel away for this page.
+      else if (b.matches('[data-tree-show]') || innerWidth >= 768) keep('cz_tree_hidden', b.matches('[data-tree-hide]') ? '1' : '0');
+    });
+    if (cookie('cz_tree_hidden') === '1') document.addEventListener('DOMContentLoaded', function () { $('[data-tree-hide]', tree).click(); });
+  }
+
   function drawCrumbs() {
     var h1 = $('h1', main), links = h1.querySelectorAll('a'), sep = h1.querySelector('span'), n = 0;
     while (links[n] && links[n].getAttribute('href') !== 'repo.html') n++;
@@ -88,11 +122,10 @@
         a.setAttribute('href', href(e.dir ? 'tree' : 'blob', e.path));
         (e.dir ? li.firstElementChild : a).style.paddingLeft = 8 + depth * 12 + 'px';
         if (e.dir) {
-          var open = path === e.path || path.indexOf(e.path + '/') === 0, kids = $('ol', li);
+          var kids = $('ol', li);
+          li.dataset.path = e.path;
           kids.replaceChildren.apply(kids, build(e.path, depth + 1));
-          kids.hidden = !open;
-          li.setAttribute('aria-expanded', String(open));
-          $('[data-tree-toggle] svg', li).classList.toggle('rotate-90', open);
+          setOpen(li, isOpen(e.path));
         } else if (e.path === path && onClass) {
           a.className = onClass;
           a.setAttribute('aria-current', 'page');
@@ -101,6 +134,21 @@
       });
     }
     root.replaceChildren.apply(root, build('', 0));
+  }
+
+  // The mock's own folder page, opened from the screen list, keeps its content; only its links and open folders change.
+  function wireFolder() {
+    document.querySelectorAll('[data-file-tree] li[data-name]').forEach(function (li) {
+      var names = [], dir = li.hasAttribute('data-tree-dir');
+      for (var el = li; el; el = el.parentElement.closest('li[data-name]')) names.unshift(el.dataset.name);
+      var full = names.join('/');
+      $('a', li).setAttribute('href', href(dir ? 'tree' : 'blob', full));
+      if (dir) { li.dataset.path = full; setOpen(li, li.getAttribute('aria-expanded') === 'true' || isOpen(full)); }
+    });
+    document.querySelectorAll('[data-tree-listing] tbody a').forEach(function (a) {
+      var dir = a.getAttribute('href') === 'tree.html';
+      a.setAttribute('href', href(dir ? 'tree' : 'blob', (dir ? 'internal/view/' : MOCK_DIR + '/') + a.textContent.trim()));
+    });
   }
 
   function drawFolder() {
@@ -117,12 +165,14 @@
         return row;
       }));
     }
-    list(entries(path));
+    if (asked) list(entries(path));
     main.querySelectorAll('a[href*="?dir="]').forEach(function (a) { a.setAttribute('href', a.getAttribute('href').replace(MOCK_DIR, path)); });
-    var finder = $('#file-finder');
+    var finder = $('#file-finder'), first = Array.prototype.slice.call(rows);
+    if (!asked) wireFolder();
     finder.addEventListener('input', function () {
       var q = finder.value.toLowerCase();
-      list(q ? PATHS.filter(function (p) { return p.toLowerCase().indexOf(q) >= 0; }).map(function (p) { return { name: p, path: p, info: FILES[p] }; }) : entries(path));
+      if (!q && !asked) body.replaceChildren.apply(body, first);
+      else list(q ? PATHS.filter(function (p) { return p.toLowerCase().indexOf(q) >= 0; }).map(function (p) { return { name: p, path: p, info: FILES[p] }; }) : entries(path));
     });
   }
 
@@ -229,8 +279,9 @@
   }
 
   if (page === 'repo') return drawFinder();
-  if (page === 'tree') { drawCrumbs(); drawSidebar(); drawFolder(); document.title = document.title.replace(MOCK_DIR, path); return; }
+  if (page === 'tree') { drawCrumbs(); if (asked) drawSidebar(); drawFolder(); rememberSidebar(); document.title = document.title.replace(MOCK_DIR, path); return; }
   drawSidebar();
+  rememberSidebar();
   if (path === MOCK_FILE) { if (page === 'blob' || page === 'blame') drawCrumbs(); return; }
   if (page === 'blob' || page === 'blame') drawCrumbs();
   rename();

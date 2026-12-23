@@ -396,9 +396,12 @@ function wireDemoWindow() {
     const here = buffer.active().contentWindow?.location;
     return !!here && `${here.pathname}${here.search}`.endsWith(`/${s.page}`);
   };
+  // The code pages remember open folders, and the tour opens one on every lap.
+  const closeFolders = () => { const d = doc(); if (d) d.cookie = 'cz_tree_open=; path=/demo/app; max-age=0'; };
   // Opens the next page through its link here. It loads while the pointer travels, so the click answers at once.
   const follow = async (to: number, id: number) => {
     const s = TOUR[to];
+    if (to === 0) closeFolders();
     const link = doc() && findIn(doc() as Document, s.link ?? `a[href="${s.page}"]`);
     let clicked = () => {};
     const linkClicked = new Promise<void>((r) => { clicked = r; });
@@ -424,6 +427,7 @@ function wireDemoWindow() {
   const tour = async (id: number, jumped: boolean) => {
     // Resumed after the visitor wandered off, or before the first page has loaded. A jump always loads, which also
     // cancels a page change still under way.
+    if (step === 0) closeFolders();
     if (jumped || !at(TOUR[step])) await buffer.load(`/demo/app/${TOUR[step].page}`);
     if (!live(id)) return;
     void say(TOUR[step].part);
@@ -515,6 +519,7 @@ function wireDemoBrowser() {
   const buffer = frame ? bufferedFrame(frame, { shown: (f) => {
     const file = f.contentWindow?.location.pathname.split('/').pop() ?? '';
     mark(file.endsWith('.html') ? file : `${file}.html`);
+    if (open && f.contentWindow) open.href = f.contentWindow.location.href;
   } }) : null;
   const mark = (file: string) => {
     const hit = links.find((a) => a.dataset.dbScreen === file);

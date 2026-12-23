@@ -111,6 +111,29 @@ git clone ssh://git@cloudzilla.example:2222/mkappworks/cloudzilla.git
 
 Private repositories require authentication on both transports. Roles are in [access-control.md](access-control.md).
 `],
+  'internal/handler/repo_handler.go': [RELEASE, '2 hours ago', `package handler
+
+import (
+	"net/http"
+
+	"github.com/mkappworks-dev/cloudzilla-app/internal/view/pages"
+)
+
+// PageRepo shows a repository's files and README.
+func (h *Handlers) PageRepo(w http.ResponseWriter, r *http.Request) {
+	repo := repoFrom(r.Context())
+	if repo.IsEmpty {
+		pages.EmptyRepo(repo).Render(r.Context(), w)
+		return
+	}
+	tree, err := h.code.Tree(r.Context(), repo, "")
+	if err != nil {
+		h.renderError(w, r, err)
+		return
+	}
+	pages.Repo(repo, tree).Render(r.Context(), w)
+}
+`],
   'internal/handler/code_handler.go': ['feat: open blame from the file page', '2 hours ago', `package handler
 
 import (
@@ -148,29 +171,6 @@ func (h *Handlers) PageBlame(w http.ResponseWriter, r *http.Request) {
     [18, 'feat: show files with syntax highlighting', 'May 2, 2026', 'daisy'],
     [21, 'feat: open blame from the file page', '2 hours ago', 'malith'],
   ]],
-  'internal/handler/repo_handler.go': [RELEASE, '2 hours ago', `package handler
-
-import (
-	"net/http"
-
-	"github.com/mkappworks-dev/cloudzilla-app/internal/view/pages"
-)
-
-// PageRepo shows a repository's files and README.
-func (h *Handlers) PageRepo(w http.ResponseWriter, r *http.Request) {
-	repo := repoFrom(r.Context())
-	if repo.IsEmpty {
-		pages.EmptyRepo(repo).Render(r.Context(), w)
-		return
-	}
-	tree, err := h.code.Tree(r.Context(), repo, "")
-	if err != nil {
-		h.renderError(w, r, err)
-		return
-	}
-	pages.Repo(repo, tree).Render(r.Context(), w)
-}
-`],
   'internal/router/router.go': [RELEASE, '2 hours ago', null],
   'internal/router/router_test.go': ['Return 404 for an empty repository', '7 months ago', `package router
 

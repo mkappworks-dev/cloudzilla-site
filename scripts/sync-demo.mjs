@@ -151,7 +151,10 @@ const EMBED = `<script>
 </script>`;
 
 // Run in <head> so a mock paints in the site's theme from the first frame, framed or opened on its own.
-const EMBED_HEAD = `<script>(function () { var t = null; try { t = localStorage.getItem('cz-site-theme'); } catch (e) {} if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; document.documentElement.className = t; })();</script>`;
+// The mocks draw their header from a script at the end of <body>; `expect` holds the first paint until it has run, so
+// moving between pages doesn't flash one without its header.
+const EMBED_HEAD = `<link rel="expect" href="#cz-demo-end" blocking="render" />
+<script>(function () { var t = null; try { t = localStorage.getItem('cz-site-theme'); } catch (e) {} if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; document.documentElement.className = t; })();</script>`;
 
 // The site's mark replaces the app's "cz" monogram wherever the mocks draw it (shell.js's header, the sign-in pages),
 // keeping each <svg>'s own size. Matched on the monogram's first path command.
@@ -174,7 +177,9 @@ for (const f of fs.readdirSync(MOCKS)) {
       .replaceAll('"/assets/', '"assets/')
       .replace('<head>', `<head>\n<meta name="robots" content="noindex" />\n${EMBED_HEAD}`)
       .replace(/<body([^>]*)>/, (m) => `${m}\n${BAR}`)
-      .replace(/<\/body>(?![\s\S]*<\/body>)/, `${EMBED}\n</body>`);
+      .replace(/<\/body>(?![\s\S]*<\/body>)/, `${EMBED}\n<i id="cz-demo-end" hidden></i>\n</body>`);
+    // Two settings pages link to the live profile routes, which don't exist under /demo/app.
+    src = src.replaceAll('href="/mkappworks"', 'href="profile.html"').replaceAll('href="/acme-corp"', 'href="org_profile.html"');
     if (CODE_PAGES.includes(f)) {
       const script = '<script src="assets/demo-code.js"></script>\n';
       const shell = '<script src="shell.js"></script>';

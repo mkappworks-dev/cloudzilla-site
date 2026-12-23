@@ -59,9 +59,9 @@ semantics. Section contrast comes from `--cz-card-raised` cells, never from a co
 ## Motion
 
 Three authored moments, each with a finished state when JS is off or motion is reduced:
-- the hero demo window rises on load, then a drawn pointer walks one repository in about 35 seconds by clicking the
-  app's own links: code, an issue, the pull request that closes it (apply a suggestion, then merge), an Actions run
-  with its live log, a package, releases, insights and security. The pointer moves only to what it clicks, in one
+- the hero demo window rises on load, then a drawn pointer walks one repository in about 40 seconds by clicking the
+  app's own links: a file found by name, an issue, the pull request that closes it (apply a suggestion, then merge),
+  an Actions run with its live log, a package, releases and a leaked-secret alert. The pointer moves only to what it clicks, in one
   curve. On desktop the app renders at 1400px and is scaled to fit. Pages crossfade, scrolling is eased, and a caption
   under the window names each part. It loops while on screen; the row of parts under the window jumps to any of them
   (there is no scrubber: the pages are live, so there is no playhead to drag); a Pause tour button hands it back;

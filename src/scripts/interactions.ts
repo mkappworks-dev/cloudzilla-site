@@ -138,7 +138,7 @@ function bufferedFrame(frame: HTMLIFrameElement, hooks: { ready?(f: HTMLIFrameEl
 // The pointer moves only to what it clicks. `view` scrolls something into sight and leaves the pointer where it is.
 // `set` clicks a control whose result the mock reads from the URL hash (a merge, an applied suggestion), so it is
 // written there without opening dialogs or adding history entries. `ms` is how long the result stays on screen.
-type TourAct = { view: string; ms: number } | { set: string; hash: string; ms: number };
+type TourAct = { view: string; ms: number } | { type: string; text: string; ms: number } | { set: string; hash: string; ms: number };
 interface TourStep { page: string; part: keyof typeof PARTS; link?: string; acts: TourAct[] }
 const PARTS = {
   Code: 'Your code, on your own server',
@@ -147,11 +147,11 @@ const PARTS = {
   Actions: 'Run CI with live logs',
   Packages: 'Publish packages and containers',
   Releases: 'Ship releases with notes and files',
-  Insights: 'See how the project is moving',
   Security: 'Catch leaked secrets in every push',
 };
 const TOUR: TourStep[] = [
-  { page: 'repo.html', part: 'Code', acts: [{ view: 'table a[href="tree.html"]', ms: 1300 }] },
+  { page: 'repo.html', part: 'Code', acts: [{ view: 'table a[href="tree.html"]', ms: 700 }, { type: '#file-finder', text: 'router', ms: 350 }] },
+  { page: 'blob.html', part: 'Code', link: '[data-finder-results] a[data-path="internal/router/router.go"]', acts: [{ view: 'text:NewRouter', ms: 1900 }] },
   { page: 'issues.html', part: 'Issues', acts: [] },
   { page: 'issue_detail.html', part: 'Issues', link: '[data-shortcut-list] a[href="issue_detail.html"]', acts: [{ view: '#title-text', ms: 1500 }] },
   { page: 'pr.html', part: 'Pull requests', link: '#comments a[href="pr.html"]', acts: [] },
@@ -162,8 +162,8 @@ const TOUR: TourStep[] = [
   { page: 'repo_packages.html', part: 'Packages', acts: [] },
   { page: 'package_detail.html?state=container', part: 'Packages', acts: [{ view: '#pull-cmd', ms: 1500 }] },
   { page: 'releases.html', part: 'Releases', acts: [{ view: '#rel-v0-2-0 [aria-label="Files"] li:first-child', ms: 1600 }] },
-  { page: 'pulse.html', part: 'Insights', acts: [{ view: 'text:Repository pulse', ms: 1300 }] },
-  { page: 'security_secrets.html', part: 'Security', acts: [{ view: 'text:AWS access key ID', ms: 1500 }] },
+  { page: 'security_secrets.html', part: 'Security', acts: [] },
+  { page: 'security_secret_alert.html?state=open', part: 'Security', acts: [{ view: 'text:How to fix', ms: 2200 }] },
 ];
 // The sample pages show unrelated work. In the tour they follow one change: the first issue and its page become #298,
 // which the pull request says it closes, with links to that pull request, and the running CI build is for its merge.
@@ -401,14 +401,24 @@ function wireDemoWindow() {
     while (live(id)) {
       for (const act of TOUR[step].acts) {
         const d = doc();
-        const el = d && findIn(d, 'view' in act ? act.view : act.set);
+        const el = d && findIn(d, 'view' in act ? act.view : 'type' in act ? act.type : act.set);
         if (!d || !el) continue;
-        await reach(el, id, 'set' in act ? 'button' : undefined); if (!live(id)) return;
-        if ('set' in act) {
+        await reach(el, id, 'view' in act ? undefined : 'button'); if (!live(id)) return;
+        if (!('view' in act)) {
           await sleep(140); if (!live(id)) return;
           click(el);
           await sleep(120); if (!live(id)) return;
-          await setHash(d, act.hash); if (!live(id)) return;
+          if ('set' in act) await setHash(d, act.hash);
+          else {
+            // Typed without focusing the field, which would take the keyboard away from the visitor.
+            const field = el as HTMLInputElement;
+            for (let i = 1; i <= act.text.length; i++) {
+              field.value = act.text.slice(0, i);
+              field.dispatchEvent(new Event('input', { bubbles: true }));
+              await sleep(80); if (!live(id)) return;
+            }
+          }
+          if (!live(id)) return;
         }
         await sleep(act.ms); if (!live(id)) return;
       }

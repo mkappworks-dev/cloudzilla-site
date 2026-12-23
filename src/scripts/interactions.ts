@@ -153,12 +153,12 @@ const PARTS = {
 const TOUR: TourStep[] = [
   { page: 'repo.html', part: 'Code', acts: [{ view: 'table a[href="tree.html"]', ms: 1300 }] },
   { page: 'issues.html', part: 'Issues', acts: [] },
-  { page: 'issue_detail.html', part: 'Issues', link: '[data-shortcut-list] a[href="issue_detail.html"]', acts: [{ view: '#title-text', ms: 1100 }] },
+  { page: 'issue_detail.html', part: 'Issues', link: '[data-shortcut-list] a[href="issue_detail.html"]', acts: [{ view: '#title-text', ms: 1500 }] },
   { page: 'pr.html', part: 'Pull requests', link: '#comments a[href="pr.html"]', acts: [] },
   { page: 'pr_files.html', part: 'Pull requests', acts: [{ set: '#thread-1 [data-set="applied"]', hash: 'sugg=applied', ms: 1100 }] },
   { page: 'pr.html', part: 'Pull requests', acts: [{ set: '[data-begin]', hash: 'pr=merged', ms: 1200 }] },
   { page: 'actions.html', part: 'Actions', acts: [] },
-  { page: 'actions_run.html?state=running', part: 'Actions', acts: [{ view: 'text:$ go test ./...', ms: 2300 }] },
+  { page: 'actions_run.html?state=running', part: 'Actions', acts: [{ view: '#test-3-L3', ms: 2300 }] },
   { page: 'repo_packages.html', part: 'Packages', acts: [] },
   { page: 'package_detail.html?state=container', part: 'Packages', acts: [{ view: '#pull-cmd', ms: 1500 }] },
   { page: 'releases.html', part: 'Releases', acts: [{ view: '#rel-v0-2-0 [aria-label="Files"] li:first-child', ms: 1600 }] },
@@ -191,7 +191,13 @@ function tellStory(doc: Document) {
     linked.hidden = false;
     linked.closest('section')?.querySelector('[data-empty]')?.setAttribute('hidden', '');
     const a = linked.querySelector('a');
-    if (a) a.innerHTML = '<span class="font-mono text-muted-foreground">#341</span> Add OAuth scopes to access tokens';
+    const pull = '<span class="font-mono text-muted-foreground">#341</span> Add OAuth scopes to access tokens';
+    if (a) a.innerHTML = pull;
+    const option = doc.querySelector('[data-key="350"]');
+    option?.setAttribute('aria-checked', 'true');
+    option?.querySelector('[data-check]')?.removeAttribute('hidden');
+    const label = option?.querySelector('span');
+    if (label) label.innerHTML = pull;
   }
   set('#title-text', title);
   set('#title-text ~ span, [aria-current="page"]:not(a)', '#298');
@@ -207,7 +213,7 @@ function tellStory(doc: Document) {
   const body = doc.querySelector<HTMLTextAreaElement>('#issue-body-textarea');
   if (body) body.value = body.defaultValue = 'A personal access token can do everything its owner can. A deploy job that only reads a repository should not hold a token that can also push to it.\n\nTwo things would help:\n\n- Pick scopes such as `repo:read` when creating a token.\n- Reject API requests outside those scopes with `403`.';
   set('#comments > li:first-child .prose', '<p>Agreed. Tokens that exist today should keep working as they are.</p>');
-  set('#comments > li:nth-child(2) .prose', '<p>I opened <a href="pr.html">#341</a> to add them.</p>');
+  set('#comments > li:nth-child(2) .prose', '<p>I opened a pull request for this: <a href="pr.html">#341 Add OAuth scopes to access tokens</a>.</p>');
 }
 // The merge box sits under a long description and history, so reaching it would scroll through most of the page. The
 // tour keeps the summary and the approval.

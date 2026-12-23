@@ -195,6 +195,21 @@
 @media (min-width: 641px) { .cz .hero-sub { white-space: nowrap; } }
 .cz .hero-cta { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 30px; }
 .cz .hero-shot { margin-top: clamp(32px, 4vw, 52px); padding: 0 clamp(12px, 2vw, 24px) clamp(24px, 3vw, 36px); }
+.cz .tour-caption { display: none; min-height: 1.35em; margin: 10px 0 0; padding: 0 calc(var(--cz-pad) - clamp(12px, 2vw, 24px)); font-size: clamp(1rem, 1.6vw, 1.2rem); line-height: 1.35; font-weight: 600; letter-spacing: -.012em; color: hsl(var(--cz-fg)); opacity: 0; transition: opacity .25s ease; }
+.cz .tour-caption.is-shown { opacity: 1; }
+/* On phones the labels don't fit eight across, so they go to screen readers only and the caption names the part. */
+.cz .tour-parts { display: none; grid-template-columns: repeat(8, 1fr); gap: 6px; min-height: 40px; margin-top: 10px; }
+.cz .tour-parts button { position: relative; height: 40px; padding: 10px 0 0; border: 0; background: none; font: inherit; font-size: 13px; text-align: left; color: hsl(var(--cz-muted-foreground)); cursor: pointer; }
+.cz .tour-parts button::before { content: ''; position: absolute; left: 0; right: 0; top: 4px; height: 3px; border-radius: 2px; background: hsl(var(--cz-border) / .16); transition: background-color .25s ease; }
+.cz .tour-parts button:hover, .cz .tour-parts button[aria-current] { color: hsl(var(--cz-fg)); }
+.cz .tour-parts button:hover::before { background: hsl(var(--cz-fg) / .4); }
+.cz .tour-parts button[aria-current]::before { background: hsl(var(--cz-fg)); }
+@media (max-width: 760px) {
+  .cz .tour-parts button::before { top: 18px; }
+  .cz .tour-parts span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+.cz .tour-caption + .caption { margin-top: 4px; }
+@media (prefers-reduced-motion: no-preference) { .cz .tour-caption { display: block; } .cz .tour-parts { display: grid; } }
 .cz .hero-shot .caption { padding: 0 calc(var(--cz-pad) - clamp(12px, 2vw, 24px)); }
 
 /* The live demo window and embedded components render real mock pages in same-origin iframes. */
@@ -209,7 +224,7 @@
 .cz .window-open:hover { color: hsl(var(--cz-fg)); }
 .cz .window-open svg { width: 14px; height: 14px; }
 .cz .window.is-touring iframe { pointer-events: none; }
-.cz .window-pointer { position: absolute; left: 0; top: 0; z-index: 2; pointer-events: none; opacity: 0; transition: transform .45s cubic-bezier(.22, .61, .36, 1), opacity .25s ease; will-change: transform; }
+.cz .window-pointer { position: absolute; left: 0; top: 0; z-index: 2; pointer-events: none; opacity: 0; transition: transform .5s cubic-bezier(.22, .61, .36, 1), opacity .25s ease; will-change: transform; }
 .cz .window-pause {
   position: absolute; right: 12px; bottom: 12px; z-index: 3; display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 11px 0 9px;
   border: 1px solid hsl(var(--cz-border) / .14); border-radius: 999px; background: hsl(var(--cz-card)); color: hsl(var(--cz-muted-foreground));

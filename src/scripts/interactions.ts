@@ -63,7 +63,7 @@ function wireFrames() {
 
 // Two stacked frames: the next page loads into the hidden one and is swapped in once it has loaded, so switching
 // pages never shows the blank document an iframe paints between loads. Links inside the app go through the same swap.
-function bufferedFrame(frame: HTMLIFrameElement, hooks: { ready?(f: HTMLIFrameElement): void; shown?(f: HTMLIFrameElement): void } = {}) {
+function bufferedFrame(frame: HTMLIFrameElement, hooks: { ready?(f: HTMLIFrameElement): void; shown?(f: HTMLIFrameElement): void; replace?: boolean; fade?: number } = {}) {
   const twin = frame.cloneNode(false) as HTMLIFrameElement;
   ['id', 'src', 'data-db-frame'].forEach((a) => twin.removeAttribute(a));
   const parent = frame.parentElement;
@@ -81,19 +81,36 @@ function bufferedFrame(frame: HTMLIFrameElement, hooks: { ready?(f: HTMLIFrameEl
   setShown(twin, false);
   let shown = frame;
   let pending = 0;
-  const load = (url: string) => new Promise<void>((resolve) => {
+  let fading: Promise<unknown> = Promise.resolve();
+  // `gate` holds a page that has loaded back until its moment, so it can load ahead of the click that opens it.
+  const load = (url: string, gate?: (next: HTMLIFrameElement) => Promise<void>) => new Promise<void>(async (resolve) => {
     const id = ++pending;
+    await fading;
+    if (id !== pending) return resolve();
     const next = shown === frame ? twin : frame;
-    next.addEventListener('load', () => {
+    next.addEventListener('load', async () => {
+      if (id === pending) hooks.ready?.(next);
+      await gate?.(next);
       if (id !== pending) return resolve();
-      hooks.ready?.(next);
-      setShown(next, true);
-      setShown(shown, false);
+      const last = shown;
       shown = next;
+      setShown(next, true);
       hooks.shown?.(next);
+      if (hooks.fade) {
+        // Only the twin, which is on top, changes opacity: fading both would let the page behind show through.
+        const fade = twin.animate({ opacity: next === twin ? [0, 1] : [1, 0] }, { duration: hooks.fade, easing: 'ease-in-out', fill: 'both' });
+        fading = fade.finished.then(() => { setShown(last, false); fade.cancel(); });
+        await fading;
+      } else setShown(last, false);
       resolve();
     }, { once: true });
-    next.src = url;
+    const to = new URL(url, location.href);
+    const view = next.contentWindow;
+    // A page the hidden frame already holds, asked for at another hash, would only scroll there and never fire `load`.
+    const held = !!view && !!to.hash && view.location.pathname === to.pathname && view.location.search === to.search;
+    if (view && (hooks.replace || held)) view.location.replace(to.href);
+    else next.src = url;
+    if (held) view?.location.reload();
   });
   const route = (f: HTMLIFrameElement) => f.addEventListener('load', () => {
     const doc = f.contentDocument;
@@ -113,33 +130,68 @@ function bufferedFrame(frame: HTMLIFrameElement, hooks: { ready?(f: HTMLIFrameEl
   return { load, active: () => shown };
 }
 
-// The hero tour: a drawn pointer moves through the app the way a person would, pointing at something worth seeing on
-// each page, then clicking the app's own link to the next one. It runs only while the window is on screen; the
-// pause button (moving content past five seconds must be stoppable) hands the window back to the visitor.
-// A page's acts, in order: point at something, press a control that stays on the page (a folder toggle), scroll
-// slowly down to something, or open a link (the frame then loads `to`, which can carry a query).
-type TourAct = { look: string } | { press: string } | { scroll: string } | { open: string; to: string };
-interface TourStep { page: string; acts: TourAct[] }
-// The demo has one file page (internal/router/router.go), so the file is reached the way that page is truthfully
-// named: through the internal folder and the router folder in the side panel.
+// The hero tour: a drawn pointer walks one repository from code to release by clicking the app's own links, with a
+// caption under the window naming each part. Every page after the first is opened by the link on the page before it, so
+// `page` must match that link's href exactly; `link` narrows down which one when several share it.
+// It runs only while the window is on screen; the pause button (moving content past five seconds must be stoppable)
+// hands the window back to the visitor.
+// `ms` is how long the pointer rests once it arrives. `set` clicks a control whose result the mock reads from the URL
+// hash (a merge, an applied suggestion), so it is written there without opening dialogs or adding history entries.
+type TourAct = { look: string; ms: number } | { set: string; hash: string; ms: number };
+interface TourStep { page: string; part: keyof typeof PARTS; link?: string; acts: TourAct[] }
+const PARTS = {
+  Code: 'Your code, on your own server',
+  Issues: 'Track bugs and plans as issues',
+  'Pull requests': 'Review and merge pull requests',
+  Actions: 'Run CI with live logs',
+  Packages: 'Publish packages and containers',
+  Releases: 'Ship releases with notes and files',
+  Insights: 'See how the project is moving',
+  Security: 'Catch leaked secrets in every push',
+};
 const TOUR: TourStep[] = [
-  { page: 'home', acts: [{ open: 'a[href="repo.html"]', to: 'repo.html' }] },
-  { page: 'repo', acts: [{ open: 'a[href="tree.html"]::internal', to: 'tree.html' }] },
-  { page: 'tree', acts: [{ press: '[aria-controls="file-tree"][aria-expanded="false"]' }, { press: 'li[data-name="router"] [data-tree-toggle]' }, { open: 'li[data-name="router.go"] > a', to: 'blob.html' }] },
-  { page: 'blob', acts: [{ look: '#blob-heading' }, { open: 'a[href="pulls.html"]', to: 'pulls.html' }] },
-  { page: 'pulls', acts: [{ open: 'a[href="pr.html"]', to: 'pr.html' }] },
-  { page: 'pr', acts: [{ look: '#pr-timeline > li' }, { scroll: 'text:All 6 required checks passed' }, { open: 'a[href="pr_files.html"]', to: 'pr_files.html' }] },
-  { page: 'pr_files', acts: [{ look: 'text:internal/middleware/auth.go' }, { open: 'a[href="actions.html"]', to: 'actions.html' }] },
-  { page: 'actions', acts: [{ open: 'a[href="actions_run.html?state=running"]', to: 'actions_run.html?state=running' }] },
-  { page: 'actions_run', acts: [{ look: '#graph-heading' }, { open: 'a[href="repo_packages.html"]', to: 'repo_packages.html' }] },
-  { page: 'repo_packages', acts: [{ open: 'a[href="package_detail.html?state=container"]', to: 'package_detail.html?state=container' }] },
-  { page: 'package_detail', acts: [{ look: 'text:Tags' }, { open: 'a[href="home.html"]', to: 'home.html' }] },
+  { page: 'repo.html', part: 'Code', acts: [{ look: 'table a[href="tree.html"]', ms: 1000 }] },
+  { page: 'issues.html', part: 'Issues', acts: [] },
+  { page: 'issue_detail.html', part: 'Issues', link: '[data-shortcut-list] a[href="issue_detail.html"]', acts: [{ look: '#title-text', ms: 900 }] },
+  { page: 'pr.html', part: 'Pull requests', acts: [] },
+  { page: 'pr_files.html', part: 'Pull requests', acts: [
+    { look: '#thread-1 [data-set="applied"]', ms: 300 }, { set: '#thread-1 [data-set="applied"]', hash: 'sugg=applied', ms: 900 },
+  ] },
+  { page: 'pr.html', part: 'Pull requests', acts: [{ set: '[data-begin]', hash: 'pr=merged', ms: 500 }, { look: '[data-when="pr=merged"]', ms: 600 }] },
+  { page: 'actions.html', part: 'Actions', acts: [] },
+  { page: 'actions_run.html?state=running', part: 'Actions', acts: [{ look: 'text:$ go test ./...', ms: 1800 }] },
+  { page: 'repo_packages.html', part: 'Packages', acts: [] },
+  { page: 'package_detail.html?state=container', part: 'Packages', acts: [{ look: '#pull-cmd', ms: 1000 }] },
+  { page: 'releases.html', part: 'Releases', acts: [{ look: '#rel-v0-2-0 a[href="release_detail.html"]', ms: 1100 }] },
+  { page: 'pulse.html', part: 'Insights', acts: [{ look: 'text:Repository pulse', ms: 900 }] },
+  { page: 'security_secrets.html', part: 'Security', acts: [{ look: 'text:AWS access key ID', ms: 1100 }] },
 ];
+// The sample issue page is about SSH host keys, but the pull request the tour merges closes #298, so in the tour the
+// first issue and its page become #298, with a comment that links the pull request.
+function tellIssueStory(doc: Document) {
+  const set = (sel: string, html: string) => doc.querySelectorAll(sel).forEach((el) => { el.innerHTML = html; });
+  const title = 'OAuth scopes for personal access tokens';
+  const row = doc.querySelector('[data-shortcut-list] a[href="issue_detail.html"]');
+  if (row) {
+    const swaps: Record<string, string> = { '#138': '#298', D: 'Y', daisy: 'yumi', performance: 'feature', db: 'auth' };
+    row.querySelectorAll('span').forEach((el) => { const to = swaps[el.textContent ?? '']; if (to) el.textContent = to; });
+    const heading = row.querySelector('p');
+    if (heading) heading.textContent = title;
+  }
+  if (!doc.getElementById('issue-heading')) return;
+  set('#title-text', title);
+  set('#title-text ~ span, [aria-current="page"]:not(a)', '#298');
+  set('[data-entry="bug"]', 'feature');
+  set('[data-entry="security"]', 'auth');
+  set('details > summary > .flex-1', 'malith · feature, auth · P1 · v1.0 release');
+  set('#desc-rendered', '<p>A personal access token can do everything its owner can. A deploy job that only reads a repository should not hold a token that can also push to it.</p><p>Two things would help:</p><ul><li>Pick scopes such as <code>repo:read</code> when creating a token.</li><li>Reject API requests outside those scopes with <code>403</code>.</li></ul>');
+  set('#comments > li:first-child .prose', '<p>Agreed. Tokens that exist today should keep working as they are.</p>');
+  set('#comments > li:nth-child(2) .prose', '<p>I opened <a href="pr.html">#341</a> to add them.</p>');
+}
 function findIn(doc: Document, spec: string): HTMLElement | null {
-  const visible = (el: Element | null): el is HTMLElement => !!el && el.getClientRects().length > 0 && el.getBoundingClientRect().width > 0;
+  const visible = (el: Element | null): el is HTMLElement => !!el && el.getBoundingClientRect().width > 0 && (el.checkVisibility?.() ?? true);
   if (!spec.startsWith('text:')) {
-    const [sel, text] = spec.split('::');
-    return Array.from(doc.querySelectorAll<HTMLElement>(sel)).find((el) => visible(el) && (!text || el.textContent?.trim() === text)) ?? null;
+    return Array.from(doc.querySelectorAll<HTMLElement>(spec)).find(visible) ?? null;
   }
   const want = spec.slice(5);
   const walker = doc.createTreeWalker(doc.body, NodeFilter.SHOW_TEXT);
@@ -156,14 +208,18 @@ function wireDemoWindow() {
   const toggle = win?.querySelector<HTMLButtonElement>('[data-tour-toggle]');
   if (!win || !frame || !pointer || !toggle) return;
   // Scrollbars are hidden in the toured window: the pointer scrolls it, so the bar is noise, and paused it still scrolls.
-  const buffer = bufferedFrame(frame, { ready: (f) => {
+  // The mock-state pill belongs to the mocks, not the app, and would sit under the pause button. The files page's list of
+  // merge blockers is for a different state of the pull request than the approved one the tour merges.
+  const buffer = bufferedFrame(frame, { replace: true, fade: 380, ready: (f) => {
     const d = f.contentDocument;
-    if (!d || d.getElementById('cz-no-scrollbar')) return;
+    if (!d || d.getElementById('cz-tour-css')) return;
     const css = d.createElement('style');
-    css.id = 'cz-no-scrollbar';
-    css.textContent = 'html { scrollbar-width: none; } html::-webkit-scrollbar { display: none; }';
+    css.id = 'cz-tour-css';
+    css.textContent = 'html { scrollbar-width: none; } html::-webkit-scrollbar { display: none; } [aria-controls="mock-sheet"], [aria-label="Merge blockers"] { display: none !important; }';
     d.head.append(css);
+    tellIssueStory(d);
   } });
+  const caption = document.querySelector<HTMLElement>('[data-tour-caption]');
   if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
   let paused = false;
@@ -171,65 +227,146 @@ function wireDemoWindow() {
   let run = 0;
   let step = 0;
   const live = (id: number) => id === run && !paused && onScreen;
-  const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
-  const goTo = (url: string) => Promise.race([buffer.load(`/demo/app/${url}`), sleep(5000)]);
+  const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
   const doc = () => buffer.active().contentDocument;
-  const pointAt = (el: HTMLElement) => {
-    const w = win.getBoundingClientRect(), f = frame.getBoundingClientRect(), r = el.getBoundingClientRect();
-    pointer.style.opacity = '1';
-    pointer.style.transform = `translate(${f.left - w.left + r.left + Math.min(r.width / 2, 36)}px, ${f.top - w.top + r.top + r.height / 2 - 2}px)`;
-  };
-  const click = () => pointer.querySelector('svg')?.animate([{ transform: 'scale(1)' }, { transform: 'scale(.8)' }, { transform: 'scale(1)' }], { duration: 220 });
-  // Scrolls the frame's own window (el.scrollIntoView would also scroll the page around the hero), eased by hand so a
-  // long scroll reads as a person scrolling rather than a jump.
-  const glide = (el: HTMLElement, ms: number) => new Promise<void>((resolve) => {
-    const view = buffer.active().contentWindow;
-    if (!view) return resolve();
-    const from = view.scrollY;
-    const to = Math.max(0, from + el.getBoundingClientRect().top - view.innerHeight / 2);
-    const t0 = performance.now();
-    const frame = (t: number) => {
-      const k = Math.min(1, (t - t0) / ms);
-      const e = k < 0.5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2;
-      view.scrollTo(0, from + (to - from) * e);
-      if (k < 1) requestAnimationFrame(frame); else resolve();
-    };
-    requestAnimationFrame(frame);
-  });
-  const inView = (el: HTMLElement) => {
-    const r = el.getBoundingClientRect(), h = buffer.active().contentWindow?.innerHeight ?? 0;
-    return r.top >= 50 && r.bottom <= h - 50;
-  };
+  const strip = (f: HTMLIFrameElement) => f.contentDocument?.querySelector<HTMLElement>('nav[aria-label="Repository sections"]');
 
-  const tour = async (id: number) => {
-    await sleep(700);
-    while (live(id)) {
-      const s = TOUR[step];
-      const d = doc();
-      if (!d || !d.location.pathname.endsWith(`/${s.page}.html`)) {
-        await goTo(`${s.page}.html`);
-        await sleep(250);
-        continue;
+  const buttons = new Map<TourStep['part'], HTMLButtonElement>();
+  const say = async (part: TourStep['part']) => {
+    buttons.forEach((b, name) => (name === part ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')));
+    const text = PARTS[part];
+    if (!caption || (caption.textContent === text && caption.classList.contains('is-shown'))) return;
+    const id = run;
+    if (caption.classList.contains('is-shown')) { caption.classList.remove('is-shown'); await sleep(200); }
+    if (!live(id)) return;
+    caption.textContent = text;
+    caption.classList.add('is-shown');
+  };
+  // A click lands on the control, on its first line if it wraps (the middle of a wrapped link can be a gap); a look rests at the lower right, so the pointer never covers what it points at.
+  const pointAt = (el: HTMLElement, clicks: boolean) => {
+    const w = win.getBoundingClientRect(), f = frame.getBoundingClientRect(), r = (clicks && el.getClientRects()[0]) || el.getBoundingClientRect();
+    const x = clicks ? Math.min(r.width / 2, 60) : Math.min(r.width - 6, 260, f.width - r.left - 24);
+    const y = clicks ? r.height / 2 - 2 : Math.min(r.height, 60) - 4;
+    pointer.style.opacity = '1';
+    pointer.style.transform = `translate(${f.left - w.left + r.left + x}px, ${f.top - w.top + r.top + y}px)`;
+  };
+  const click = (el: HTMLElement) => {
+    pointer.querySelector('svg')?.animate([{ transform: 'scale(1)' }, { transform: 'scale(.8)' }, { transform: 'scale(1)' }], { duration: 220 });
+    el.animate({ opacity: [1, .5, 1] }, { duration: 260 });
+  };
+  // Scrolling is eased by hand on the frame's own scrollers: el.scrollIntoView would also scroll the page around the hero.
+  const ease = (distance: number, id: number, move: (done: number) => void) => new Promise<void>((resolve) => {
+    if (Math.abs(distance) < 4) return resolve();
+    const ms = Math.min(800, 350 + Math.abs(distance) * .5);
+    const t0 = performance.now();
+    const tick = (t: number) => {
+      if (!live(id)) return resolve();
+      const k = Math.min(1, Math.max(0, (t - t0) / ms));
+      move(distance * (k < .5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2));
+      if (k < 1) requestAnimationFrame(tick); else resolve();
+    };
+    requestAnimationFrame(tick);
+  });
+  const bring = async (el: HTMLElement, id: number) => {
+    const view = buffer.active().contentWindow;
+    if (!view) return;
+    const r = el.getBoundingClientRect();
+    if (r.top < 40 || r.bottom > view.innerHeight - 60) {
+      const from = view.scrollY;
+      const end = view.document.documentElement.scrollHeight - view.innerHeight;
+      const to = Math.min(end, Math.max(0, from + r.top - view.innerHeight / 2));
+      await ease(to - from, id, (by) => view.scrollTo({ top: from + by, behavior: 'instant' }));
+    }
+    // The section tabs run past the window's side, on phones most of them.
+    const nav = strip(buffer.active());
+    if (nav?.contains(el)) {
+      const left = el.getBoundingClientRect().left, width = el.offsetWidth;
+      if (left < 30 || left + width > nav.clientWidth - 50) {
+        const from = nav.scrollLeft;
+        const to = Math.min(nav.scrollWidth - nav.clientWidth, Math.max(0, from + left - (nav.clientWidth - width) / 2));
+        await ease(to - from, id, (by) => nav.scrollTo({ left: from + by, behavior: 'instant' }));
       }
-      let to: string | null = null;
-      for (const act of s.acts) {
-        const spec = 'look' in act ? act.look : 'press' in act ? act.press : 'scroll' in act ? act.scroll : act.open;
-        const el = findIn(d, spec);
-        if (!el) continue;
-        if (!inView(el)) { await glide(el, 'scroll' in act ? 1500 : 500); if (!live(id)) return; }
-        pointAt(el);
-        await sleep('open' in act || 'press' in act ? 520 : 750); if (!live(id)) return;
-        if ('press' in act) { click(); el.click(); await sleep(450); }
-        if ('open' in act) { click(); await sleep(140); to = act.to; break; }
-        if (!live(id)) return;
-      }
-      step = (step + 1) % TOUR.length;
-      await goTo(to ?? `${TOUR[step].page}.html`); if (!live(id)) return;
-      await sleep(300);
     }
   };
-  const start = () => { if (paused || !onScreen) return; run += 1; win.classList.add('is-touring'); void tour(run); };
-  const stop = () => { run += 1; pointer.style.opacity = '0'; };
+  // The hash is made absolute because a bare one would resolve against this page and load it inside the window.
+  const setHash = async (d: Document, hash: string) => {
+    const change = () => new Promise<void>((done) => {
+      d.defaultView?.addEventListener('hashchange', () => done(), { once: true });
+      setTimeout(done, 300);
+      d.location.replace(new URL(`#${hash}`, d.location.href).href);
+    });
+    if (d.startViewTransition) await d.startViewTransition(change).finished.catch(() => {}); else await change();
+  };
+
+  const at = (s: TourStep) => buffer.active().contentWindow?.location.pathname.endsWith(`/${s.page.split('?')[0]}`);
+  // Opens the next page through its link here. It loads while the pointer travels, so the click answers at once.
+  const follow = async (to: number, id: number) => {
+    const s = TOUR[to];
+    const link = doc() && findIn(doc() as Document, s.link ?? `a[href="${s.page}"]`);
+    let clicked = () => {};
+    const linkClicked = new Promise<void>((r) => { clicked = r; });
+    const opened = buffer.load(`/demo/app/${s.page}`, async (next) => {
+      await linkClicked;
+      // The tab strip keeps its place across the change, or the tab would jump away from the pointer that clicked it.
+      const before = strip(buffer.active()), after = strip(next);
+      if (before && after) after.scrollLeft = before.scrollLeft;
+    });
+    if (link) {
+      await bring(link, id); if (!live(id)) return;
+      pointAt(link, true);
+      await sleep(680); if (!live(id)) return;
+      click(link);
+      await sleep(120); if (!live(id)) return;
+    }
+    step = to;
+    clicked();
+    void say(s.part);
+    await Promise.race([opened, sleep(5000)]);
+  };
+  const tour = async (id: number, jumped: boolean) => {
+    // Resumed after the visitor wandered off, or before the first page has loaded. A jump always loads, which also
+    // cancels a page change still under way.
+    if (jumped || !at(TOUR[step])) await Promise.race([buffer.load(`/demo/app/${TOUR[step].page}`), sleep(5000)]);
+    if (!live(id)) return;
+    void say(TOUR[step].part);
+    await sleep(400);
+    while (live(id)) {
+      for (const act of TOUR[step].acts) {
+        const d = doc();
+        const el = d && findIn(d, 'look' in act ? act.look : act.set);
+        if (!d || !el) continue;
+        await bring(el, id); if (!live(id)) return;
+        pointAt(el, 'set' in act);
+        await sleep('set' in act ? 680 : 520); if (!live(id)) return;
+        if ('set' in act) {
+          click(el);
+          await sleep(120); if (!live(id)) return;
+          await setHash(d, act.hash); if (!live(id)) return;
+        }
+        await sleep(act.ms); if (!live(id)) return;
+      }
+      await follow((step + 1) % TOUR.length, id); if (!live(id)) return;
+      await sleep(150);
+    }
+  };
+  const start = (jumped = false) => { if (paused || !onScreen) return; run += 1; win.classList.add('is-touring'); void tour(run, jumped); };
+  const stop = () => { run += 1; pointer.style.opacity = '0'; caption?.classList.remove('is-shown'); };
+  pointer.style.transform = `translate(${win.clientWidth * .5}px, ${win.clientHeight * .6}px)`;
+
+  const jump = (part: TourStep['part']) => {
+    stop();
+    step = TOUR.findIndex((s) => s.part === part);
+    void say(part);
+    if (paused) void buffer.load(`/demo/app/${TOUR[step].page}`); else start(true);
+  };
+  (Object.keys(PARTS) as TourStep['part'][]).forEach((part) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.innerHTML = `<span>${part}</span>`;
+    b.addEventListener('click', () => jump(part));
+    buttons.set(part, b);
+  });
+  document.querySelector('[data-tour-parts]')?.append(...buttons.values());
 
   toggle.hidden = false;
   toggle.addEventListener('click', () => {

@@ -2,18 +2,21 @@
 // here those links carry `?path=`, and the page draws that path from window.CZ_FILES (scripts/demo-files.mjs).
 // Runs before the mocks' own scripts, so the file tree, the finder and the editor bind to what is drawn here.
 (function () {
-  var FILES = window.CZ_FILES, PATHS = Object.keys(FILES);
+  var asks = new URLSearchParams(location.search), ref = asks.get('ref');
+  var FILES = ref ? Object.assign({}, window.CZ_FILES, window.CZ_BRANCH_FILES) : window.CZ_FILES, PATHS = Object.keys(FILES);
+  if (ref) PATHS.sort();
   var MOCK_FILE = 'internal/router/router.go', MOCK_DIR = 'internal/view/pages';
   var page = location.pathname.split('/').pop().replace(/\.html$/, '');
-  var asked = new URLSearchParams(location.search).get('path');
+  var asked = asks.get('path');
   var path = asked || (page === 'tree' ? MOCK_DIR : page === 'repo' ? '' : MOCK_FILE);
   var main = document.querySelector('main') || document.body;
   var $ = function (sel, el) { return (el || document).querySelector(sel); };
 
   function href(to, p) {
-    if (to === 'tree') return 'tree.html?path=' + p;
-    if (p === MOCK_FILE) return to + '.html';
-    return to + '.html?path=' + p + (to === 'blob' && /\.md$/.test(p) ? '&state=markdown' : '');
+    var at = ref ? '&ref=' + ref : '';
+    if (to === 'tree') return 'tree.html?path=' + p + at;
+    if (p === MOCK_FILE && !ref) return to + '.html';
+    return to + '.html?path=' + p + at + (to === 'blob' && /\.md$/.test(p) ? '&state=markdown' : '');
   }
   function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
   // The entries directly inside a folder, folders first.
@@ -28,7 +31,7 @@
     return dirs.concat(files);
   }
 
-  var KEYWORDS = /^(package|import|func|return|if|else|for|range|var|const|type|struct|interface|defer|nil|templ|module|go|require|name|on|jobs|steps|uses|run|with|needs|permissions)$/;
+  var KEYWORDS = /^(package|import|func|return|if|else|for|range|var|const|type|struct|interface|defer|nil|templ|module|go|require|name|on|jobs|steps|uses|run|with|needs|permissions|CREATE|TABLE|INDEX|ON|INSERT|INTO|SELECT|FROM|NOT|NULL|PRIMARY|KEY|REFERENCES|DELETE|CASCADE|UNIQUE)$/;
   var TOKENS = /(\/\/.*|\/\*.*?\*\/)|("(?:[^"\\]|\\.)*")|([A-Za-z_][\w-]*)(?=(\()?)/g;
   function paint(line, file) {
     if (/\.(md|sum)$/.test(file)) return esc(line);
@@ -56,6 +59,9 @@
       if (h) return '<h' + h[1].length + '>' + inline(h[2]) + '</h' + h[1].length + '>';
       if (b.indexOf('```') === 0) return '<pre><code>' + esc(b.replace(/^```\n|\n```$/g, '')) + '</code></pre>';
       if (b.indexOf('- ') === 0) return '<ul>' + b.split('\n').map(function (l) { return '<li>' + inline(l.slice(2)) + '</li>'; }).join('') + '</ul>';
+      if (b[0] === '|') return '<table>' + b.split('\n').filter(function (_, i) { return i !== 1; }).map(function (l, i) {
+        return '<tr>' + l.split('|').slice(1, -1).map(function (c) { return (i ? '<td>' : '<th>') + inline(c.trim()) + (i ? '</td>' : '</th>'); }).join('') + '</tr>';
+      }).join('') + '</table>';
       return '<p>' + inline(b) + '</p>';
     }).join('');
   }
@@ -208,6 +214,7 @@
   }
 
   function drawFile(file) {
+    var author = ref && window.CZ_BRANCH_FILES[path] ? 'daisy' : 'malith';
     var text = file[2], lines = text.replace(/\n$/, '').split('\n'), first, next;
     if (page === 'raw') { $('pre').textContent = text; return; }
     if (page === 'edit_file') {
@@ -238,7 +245,7 @@
     };
     if (page === 'blame') {
       next = rows[2];
-      var runs = file[3] || [[1, file[0], file[1], 'malith']], people = {}, out = [];
+      var runs = file[3] || [[1, file[0], file[1], author]], people = {}, out = [];
       var credit = function (row, run) {
         row = row.cloneNode(true);
         row.querySelectorAll('a[href="commit.html"]').forEach(function (a) {
@@ -270,6 +277,7 @@
     var commit = main.querySelectorAll('section a[href="commit.html"]');
     commit[0].textContent = file[0];
     commit[1].textContent = shaOf(file[0]);
+    if (author === 'daisy') commit[0].previousElementSibling.textContent = author;
     $('time', commit[0].parentElement).textContent = file[1];
     if (/\.md$/.test(path)) {
       $('[data-md-preview]').innerHTML = markdown(text, path.replace(/[^/]*$/, ''));
@@ -278,11 +286,33 @@
     }
   }
 
+  function nameBranch() {
+    var menu = $('[data-dropdown-panel] [data-ref="main"]', main), walker = document.createTreeWalker(main, NodeFilter.SHOW_TEXT), n;
+    while ((n = walker.nextNode())) if (n.data.trim() === 'main' && !n.parentElement.closest('[data-ref]')) n.data = n.data.replace('main', ref);
+    if (!menu) return;
+    menu.closest('[data-dropdown]').querySelector('[data-dropdown-btn]').setAttribute('aria-label', 'Switch branch or tag, current: ' + ref);
+    var here = menu.cloneNode(true), rest = $('[data-ref]:not([aria-current])', menu.parentElement).cloneNode(true);
+    here.dataset.ref = ref;
+    $('.truncate', here).textContent = ref;
+    here.lastElementChild.remove();
+    here.setAttribute('href', location.pathname.split('/').pop() + location.search);
+    rest.dataset.ref = 'main';
+    $('.truncate', rest).textContent = 'main';
+    rest.append(menu.lastElementChild);
+    menu.replaceWith(rest, here);
+  }
+
+  if (page === 'pr_files') {
+    ref = window.CZ_BRANCH;
+    main.querySelectorAll('.diff-file-header a[href="blob.html"]').forEach(function (a) { a.setAttribute('href', href('blob', $('bdi', a.parentElement).textContent.trim())); });
+    return;
+  }
+  if (ref) nameBranch();
   if (page === 'repo') return drawFinder();
   if (page === 'tree') { drawCrumbs(); if (asked) drawSidebar(); drawFolder(); rememberSidebar(); document.title = document.title.replace(MOCK_DIR, path); return; }
   drawSidebar();
   rememberSidebar();
-  if (path === MOCK_FILE) { if (page === 'blob' || page === 'blame') drawCrumbs(); return; }
+  if (path === MOCK_FILE) { if (page === 'blob' || page === 'blame') drawCrumbs(); if (ref) rename(); return; }
   if (page === 'blob' || page === 'blame') drawCrumbs();
   rename();
   drawFile(FILES[path] || ['Not in this demo', '', 'The demo has no contents for this file.\n']);

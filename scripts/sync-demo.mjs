@@ -5,7 +5,7 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { FILES } from './demo-files.mjs';
+import { BRANCH, BRANCH_FILES, FILES } from './demo-files.mjs';
 
 const SITE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const APP = path.resolve(process.argv[2] ?? process.env.CLOUDZILLA_APP ?? path.join(SITE, '..', 'cloudzilla-app'));
@@ -34,9 +34,9 @@ for (const f of ASSET_SCRIPTS) {
 
 fs.writeFileSync(
   path.join(OUT, 'assets', 'demo-code.js'),
-  `window.CZ_FILES = ${JSON.stringify(FILES)};\n${fs.readFileSync(path.join(SITE, 'scripts', 'demo-code.js'), 'utf8')}`,
+  `window.CZ_FILES = ${JSON.stringify(FILES)};\nwindow.CZ_BRANCH = ${JSON.stringify(BRANCH)};\nwindow.CZ_BRANCH_FILES = ${JSON.stringify(BRANCH_FILES)};\n${fs.readFileSync(path.join(SITE, 'scripts', 'demo-code.js'), 'utf8')}`,
 );
-const CODE_PAGES = ['repo.html', 'tree.html', 'blob.html', 'blame.html', 'raw.html', 'edit_file.html'];
+const CODE_PAGES = ['repo.html', 'tree.html', 'blob.html', 'blame.html', 'raw.html', 'edit_file.html', 'pr_files.html'];
 
 // The bar is injected rather than added to the mocks so the app repo's mocks stay a faithful copy of the templ pages.
 const BAR = `<div id="cz-demo-bar" style="position:relative;z-index:100;display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;padding:7px 16px;font:500 12px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;background:#16171a;color:#fafaf9">

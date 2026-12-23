@@ -96,7 +96,7 @@ function bufferedFrame(frame: HTMLIFrameElement, hooks: { ready?(f: HTMLIFrameEl
       shown = next;
       setShown(next, true);
       hooks.shown?.(next);
-      if (hooks.fade) {
+      if (hooks.fade && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
         // Only the twin, which is on top, changes opacity: fading both would let the page behind show through.
         const fade = twin.animate({ opacity: next === twin ? [0, 1] : [1, 0] }, { duration: hooks.fade, easing: 'ease-in-out', fill: 'both' });
         fading = fade.finished.then(() => { setShown(last, false); fade.cancel(); });
@@ -162,7 +162,9 @@ const TOUR: TourStep[] = [
   { page: 'actions_run.html?state=running', part: 'Actions', acts: [{ look: 'text:$ go test ./...', ms: 1800 }] },
   { page: 'repo_packages.html', part: 'Packages', acts: [] },
   { page: 'package_detail.html?state=container', part: 'Packages', acts: [{ look: '#pull-cmd', ms: 1000 }] },
-  { page: 'releases.html', part: 'Releases', acts: [{ look: '#rel-v0-2-0 a[href="release_detail.html"]', ms: 1100 }] },
+  { page: 'releases.html', part: 'Releases', acts: [
+    { look: '#rel-v0-2-0 a[href="release_detail.html"]', ms: 500 }, { look: '#rel-v0-2-0 [aria-label="Files"] li:first-child a', ms: 900 },
+  ] },
   { page: 'pulse.html', part: 'Insights', acts: [{ look: 'text:Repository pulse', ms: 900 }] },
   { page: 'security_secrets.html', part: 'Security', acts: [{ look: 'text:AWS access key ID', ms: 1100 }] },
 ];
@@ -181,10 +183,17 @@ function tellIssueStory(doc: Document) {
   if (!doc.getElementById('issue-heading')) return;
   set('#title-text', title);
   set('#title-text ~ span, [aria-current="page"]:not(a)', '#298');
+  // The edit form and the close dialog repeat the issue, and a visitor who pauses the tour can open both.
+  doc.querySelector('#title-text ~ span')?.setAttribute('aria-label', 'Issue number 298');
+  doc.querySelectorAll('strong').forEach((el) => { if (el.textContent === '#214') el.textContent = '#298'; else if (el.textContent?.startsWith('SSH host key')) el.textContent = title; });
+  const titleInput = doc.querySelector<HTMLInputElement>('#title-input');
+  if (titleInput) titleInput.value = titleInput.defaultValue = title;
   set('[data-entry="bug"]', 'feature');
   set('[data-entry="security"]', 'auth');
   set('details > summary > .flex-1', 'malith · feature, auth · P1 · v1.0 release');
   set('#desc-rendered', '<p>A personal access token can do everything its owner can. A deploy job that only reads a repository should not hold a token that can also push to it.</p><p>Two things would help:</p><ul><li>Pick scopes such as <code>repo:read</code> when creating a token.</li><li>Reject API requests outside those scopes with <code>403</code>.</li></ul>');
+  const body = doc.querySelector<HTMLTextAreaElement>('#issue-body-textarea');
+  if (body) body.value = body.defaultValue = 'A personal access token can do everything its owner can. A deploy job that only reads a repository should not hold a token that can also push to it.\n\nTwo things would help:\n\n- Pick scopes such as `repo:read` when creating a token.\n- Reject API requests outside those scopes with `403`.';
   set('#comments > li:first-child .prose', '<p>Agreed. Tokens that exist today should keep working as they are.</p>');
   set('#comments > li:nth-child(2) .prose', '<p>I opened <a href="pr.html">#341</a> to add them.</p>');
 }
@@ -298,7 +307,10 @@ function wireDemoWindow() {
     if (d.startViewTransition) await d.startViewTransition(change).finished.catch(() => {}); else await change();
   };
 
-  const at = (s: TourStep) => buffer.active().contentWindow?.location.pathname.endsWith(`/${s.page.split('?')[0]}`);
+  const at = (s: TourStep) => {
+    const here = buffer.active().contentWindow?.location;
+    return !!here && `${here.pathname}${here.search}`.endsWith(`/${s.page}`);
+  };
   // Opens the next page through its link here. It loads while the pointer travels, so the click answers at once.
   const follow = async (to: number, id: number) => {
     const s = TOUR[to];
@@ -377,6 +389,7 @@ function wireDemoWindow() {
     win.classList.toggle('is-touring', !paused);
     if (paused) stop(); else start();
   });
+  matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', (e) => { if (e.matches && !paused) toggle.click(); });
   new IntersectionObserver((entries) => {
     onScreen = entries[entries.length - 1].isIntersecting;
     if (onScreen) start(); else stop();

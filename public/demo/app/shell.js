@@ -475,7 +475,7 @@
   if (!root.dataset.codeDark) root.dataset.codeDark = 'github-dark';
   var toggle = document.getElementById('theme-toggle');
   try {
-    var saved = localStorage.getItem('cz-theme');
+    var saved = localStorage.getItem('cz-site-theme');
     if (saved === 'light' || (!saved && window.matchMedia('(prefers-color-scheme: light)').matches)) {
       root.classList.remove('dark');
       root.classList.add('light');
@@ -501,7 +501,7 @@
       var light = !root.classList.contains('light');
       root.classList.toggle('light', light);
       root.classList.toggle('dark', !light);
-      try { localStorage.setItem('cz-theme', light ? 'light' : 'dark'); } catch (e) { /* storage blocked */ }
+      try { localStorage.setItem('cz-site-theme', light ? 'light' : 'dark'); } catch (e) { /* storage blocked */ }
       syncToggle();
     });
     syncToggle();

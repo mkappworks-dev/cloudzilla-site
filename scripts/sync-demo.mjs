@@ -143,9 +143,8 @@ const EMBED = `<script>
 })();
 </script>`;
 
-// Run in <head> so a mock paints in the right theme from the first frame. Framed, it takes the site's theme (as EMBED
-// does); opened on its own, it makes shell.js's pick early, since the mocks ship as class="dark" and shell.js runs last.
-const EMBED_HEAD = `<script>if (window.self !== window.top) { var t = null; try { t = localStorage.getItem('cz-site-theme'); } catch (e) {} if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; document.documentElement.className = t; } else { try { var s = localStorage.getItem('cz-theme'); if (s === 'light' || (!s && matchMedia('(prefers-color-scheme: light)').matches)) { document.documentElement.classList.remove('dark'); document.documentElement.classList.add('light'); } } catch (e) {} }</script>`;
+// Run in <head> so a mock paints in the site's theme from the first frame, framed or opened on its own.
+const EMBED_HEAD = `<script>(function () { var t = null; try { t = localStorage.getItem('cz-site-theme'); } catch (e) {} if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; document.documentElement.className = t; })();</script>`;
 
 // The site's mark replaces the app's "cz" monogram wherever the mocks draw it (shell.js's header, the sign-in pages),
 // keeping each <svg>'s own size. Matched on the monogram's first path command.
@@ -159,6 +158,8 @@ for (const f of fs.readdirSync(MOCKS)) {
   src = src.replace(MONOGRAM, (_, open) => `${open}${MARK}</svg>`);
   // shell.js injects these as root-absolute URLs, which on the site would miss the /demo/app prefix.
   if (f.endsWith('.js')) src = src.replaceAll("'/assets/", "'/demo/app/assets/");
+  // One theme key for the site and the demo, so a mock opened full screen keeps the theme of the page it came from.
+  if (f.endsWith('.js')) src = src.replaceAll("'cz-theme'", "'cz-site-theme'");
   if (f.endsWith('.html')) {
     src = src
       .replaceAll('"/assets/', '"assets/')

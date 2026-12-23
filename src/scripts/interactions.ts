@@ -20,6 +20,14 @@ function wireTheme() {
       sync();
     }),
   );
+  const follow = () => {
+    let saved: string | null = null;
+    try { saved = localStorage.getItem(THEME_KEY); } catch { /* storage blocked */ }
+    if (saved === 'light' || saved === 'dark') { root.dataset.theme = saved; sync(); }
+  };
+  // The demo's own theme toggle writes the same key, from a frame, another tab, or before Back restores this page.
+  addEventListener('storage', (e) => { if (e.key === THEME_KEY) follow(); });
+  addEventListener('pageshow', (e) => { if (e.persisted) follow(); });
   sync();
 }
 

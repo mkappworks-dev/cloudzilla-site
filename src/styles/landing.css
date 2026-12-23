@@ -200,12 +200,12 @@
 /* On phones the labels don't fit seven across, so they go to screen readers only and the caption names the part. */
 .cz .tour-parts { display: none; grid-template-columns: repeat(7, 1fr); gap: 6px; min-height: 40px; margin-top: 10px; }
 .cz .tour-parts button { position: relative; height: 40px; padding: 10px 0 0; border: 0; background: none; font: inherit; font-size: 13px; text-align: left; color: hsl(var(--cz-muted-foreground)); cursor: pointer; }
-.cz .tour-parts button::before { content: ''; position: absolute; left: 0; right: 0; top: 4px; height: 3px; border-radius: 2px; background: hsl(var(--cz-border) / .16); transition: background-color .25s ease; }
+.cz .tour-parts button::before, .cz .tour-parts i { content: ''; position: absolute; left: 0; right: 0; top: 4px; height: 3px; border-radius: 2px; background: hsl(var(--cz-border) / .16); }
+.cz .tour-parts i { background: hsl(var(--cz-fg)); transform: scaleX(0); transform-origin: 0 50%; }
 .cz .tour-parts button:hover, .cz .tour-parts button[aria-current] { color: hsl(var(--cz-fg)); }
 .cz .tour-parts button:hover::before { background: hsl(var(--cz-fg) / .4); }
-.cz .tour-parts button[aria-current]::before { background: hsl(var(--cz-fg)); }
 @media (max-width: 760px) {
-  .cz .tour-parts button::before { top: 18px; }
+  .cz .tour-parts button::before, .cz .tour-parts i { top: 18px; }
   .cz .tour-parts span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
 .cz .tour-foot { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 32px; margin-top: 12px; }

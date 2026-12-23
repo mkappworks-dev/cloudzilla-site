@@ -281,6 +281,32 @@ function wireDemoWindow() {
   const strip = (f: HTMLIFrameElement) => f.contentDocument?.querySelector<HTMLElement>('nav[aria-label="Repository sections"]');
 
   const buttons = new Map<TourStep['part'], HTMLButtonElement>();
+  // Real times vary with the window and the network, so each step fills its share of the line over an estimate and the
+  // next step picks up from wherever the fill got to.
+  const estimate = (s: TourStep) => s.acts.reduce((ms, act) => ms + act.ms + ('view' in act ? 200 : 'type' in act ? 1500 : 1000), 1600);
+  const fillOf = (part: TourStep['part']) => buttons.get(part)?.querySelector<HTMLElement>('i');
+  // As a scaleX, not the computed matrix: browsers can't animate from a matrix with a zero scale.
+  const filled = (el: HTMLElement) => `scaleX(${new DOMMatrix(getComputedStyle(el).transform).a})`;
+  const setFill = (el: HTMLElement | null | undefined, to: number, ms = 0) => {
+    if (!el) return;
+    const from = ms ? filled(el) : `scaleX(${to})`;
+    el.style.transition = 'none';
+    el.style.transform = from;
+    if (!ms) return;
+    void el.offsetWidth;
+    el.style.transition = `transform ${ms}ms linear`;
+    el.style.transform = `scaleX(${to})`;
+  };
+  const freeze = () => { const el = fillOf(TOUR[step].part); if (el) { el.style.transform = filled(el); el.style.transition = 'none'; } };
+  const showProgress = () => {
+    const { part } = TOUR[step];
+    const parts = Object.keys(PARTS) as TourStep['part'][];
+    parts.forEach((p) => { if (p !== part) setFill(fillOf(p), parts.indexOf(p) < parts.indexOf(part) ? 1 : 0); });
+    const steps = TOUR.filter((s) => s.part === part);
+    const total = steps.reduce((ms, s) => ms + estimate(s), 0);
+    const done = steps.slice(0, steps.indexOf(TOUR[step]) + 1).reduce((ms, s) => ms + estimate(s), 0);
+    setFill(fillOf(part), done / total, estimate(TOUR[step]));
+  };
   let said = 0;
   const say = async (part: TourStep['part']) => {
     buttons.forEach((b, name) => (name === part ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')));
@@ -385,7 +411,9 @@ function wireDemoWindow() {
       click(link);
       await sleep(120); if (!live(id)) return;
     }
+    if (TOUR[to].part !== TOUR[step].part) setFill(fillOf(TOUR[to].part), 0);
     step = to;
+    showProgress();
     clicked();
     void say(s.part);
     await opened;
@@ -396,6 +424,7 @@ function wireDemoWindow() {
     if (jumped || !at(TOUR[step])) await buffer.load(`/demo/app/${TOUR[step].page}`);
     if (!live(id)) return;
     void say(TOUR[step].part);
+    showProgress();
     pointer.style.opacity = '1';
     await sleep(400);
     while (live(id)) {
@@ -427,19 +456,21 @@ function wireDemoWindow() {
     }
   };
   const start = (jumped = false) => { if (paused || !onScreen) return; run += 1; win.classList.add('is-touring'); void tour(run, jumped); };
-  const stop = () => { run += 1; pointer.style.opacity = '0'; };
+  const stop = () => { run += 1; pointer.style.opacity = '0'; freeze(); };
   place();
 
   const jump = (part: TourStep['part']) => {
     stop();
     step = TOUR.findIndex((s) => s.part === part);
     void say(part);
+    showProgress();
+    setFill(fillOf(part), 0);
     if (paused) void buffer.load(`/demo/app/${TOUR[step].page}`); else start(true);
   };
   (Object.keys(PARTS) as TourStep['part'][]).forEach((part) => {
     const b = document.createElement('button');
     b.type = 'button';
-    b.innerHTML = `<span>${part}</span>`;
+    b.innerHTML = `<i></i><span>${part}</span>`;
     b.addEventListener('click', () => jump(part));
     buttons.set(part, b);
   });

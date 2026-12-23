@@ -814,12 +814,12 @@ const ciStory: Story = {
   stop: ciTimes.clear,
 };
 
-// A new image version is pushed: the tags stop at v0.4.0, a v0.4.1 row arrives publishing, then becomes the latest
-// tag and the pull command follows it, and its pulls count up. The tags card keeps its full height throughout.
+// A new image version is pushed: the tags stop at v0.4.0, a v0.4.1 row arrives publishing, then the latest tag and the
+// pull command move to it, and its pulls count up. The tags card keeps its full height throughout.
 const PUBLISHING = '<span class="inline-flex items-center gap-1.5 text-[12px] text-muted-foreground"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.2-8.6"><animateTransform attributeName="transform" type="rotate" from="0 12 12" to="360 12 12" dur=".9s" repeatCount="indefinite"/></path></svg>Publishing</span>';
 const packageTimes = timeline();
 const numberIn = (el: Element | null | undefined) => Number((el?.textContent ?? '').replace(/[^\d]/g, ''));
-interface Package { tags: HTMLElement; rows: HTMLElement[]; pulls: { total: number; tag: number }; pullsHead?: HTMLElement; pullsCell?: HTMLElement; done: Map<HTMLElement, string>; before: Map<HTMLElement, string>; cmd: HTMLInputElement | null; command: string }
+interface Package { tags: HTMLElement; newest: HTMLElement; pulls: { total: number; tag: number }; pullsHead?: HTMLElement; pullsCell?: HTMLElement; done: Map<HTMLElement, string>; before: Map<HTMLElement, string>; cmd: HTMLInputElement | null; command: string }
 const packages = new WeakMap<Document, Package>();
 function setPulls(pkg: Package, tag: number) {
   const { pullsHead, pullsCell, pulls } = pkg;
@@ -827,7 +827,7 @@ function setPulls(pkg: Package, tag: number) {
   if (pullsCell) pullsCell.textContent = tag.toLocaleString('en-US');
 }
 function setPackage(pkg: Package, state: 'before' | 'publishing' | 'after') {
-  const { rows: [newest], done, before, cmd, command } = pkg;
+  const { newest, done, before, cmd, command } = pkg;
   const after = state === 'after';
   (after ? done : before).forEach((html, el) => { el.innerHTML = html; });
   newest.style.display = state === 'before' ? 'none' : '';
@@ -842,8 +842,8 @@ const packagesStory: Story = {
   prepare: (doc) => {
     const tags = doc.querySelector<HTMLElement>('section:has(#tags-heading)');
     const rows = Array.from(tags?.querySelectorAll<HTMLElement>('tbody tr') ?? []);
-    const [newest, prev] = rows;
-    if (!tags || !newest || !prev) return;
+    const [latest, prev, newest] = ['latest', 'v0.4.0', 'v0.4.1'].map((tag) => rows.find((row) => row.querySelector('th code')?.textContent === tag));
+    if (!tags || !latest || !prev || !newest) return;
     const cell = (row: HTMLElement, n: number) => row.querySelectorAll<HTMLElement>('td')[n];
     const all = <T extends HTMLElement>(sel: string) => Array.from(doc.querySelectorAll<T>(sel));
     const cmd = doc.querySelector<HTMLInputElement>('#pull-cmd');
@@ -851,21 +851,20 @@ const packagesStory: Story = {
     const pin = all('p span.font-mono').find((el) => el.textContent?.startsWith('cloudzilla-server@'));
     const pullsHead = all('span').find((el) => /^[\d,]+ pulls$/.test(el.textContent?.trim() ?? ''));
     const pullsCell = cell(newest, 2);
+    const count = tags.querySelector<HTMLElement>('header span');
     // Until v0.4.1 lands, everything about the latest version reads as v0.4.0's own row does.
-    const code = prev.querySelector('th code')?.outerHTML ?? '';
     const before = new Map<HTMLElement | null | undefined, string>([
       [version, 'v0.4.0'],
       [version?.parentElement?.querySelector('time'), cell(prev, 3)?.textContent?.split('·').pop()?.trim() ?? ''],
       [pin, `cloudzilla-server@${cell(prev, 0)?.querySelector('span.font-mono')?.textContent?.trim() ?? ''}`],
-      [tags.querySelector<HTMLElement>('header span'), String(rows.length - 1)],
-      [newest.querySelector('th'), newest.querySelector('th code')?.outerHTML ?? ''],
-      [prev.querySelector('th'), `<div class="flex flex-wrap items-center gap-1.5">${code}${code.replace(/>[^<]*<\/code>$/, '>latest</code>')}</div>`],
+      [count, String(numberIn(count) - 1)],
+      ...[0, 1, 3].map((n) => [cell(latest, n), cell(prev, n)?.innerHTML ?? ''] as const),
       [cell(newest, 0), cell(newest, 0)?.innerHTML ?? ''],
     ]);
     before.delete(undefined); before.delete(null);
     const real = before as Map<HTMLElement, string>;
     packages.set(doc, {
-      tags, rows, cmd, command: cmd?.value ?? '', pullsHead, pullsCell, before: real,
+      tags, newest, cmd, command: cmd?.value ?? '', pullsHead, pullsCell, before: real,
       done: new Map(Array.from(real.keys()).map((el) => [el, el.innerHTML])),
       pulls: { total: numberIn(pullsHead), tag: numberIn(pullsCell) },
     });
@@ -883,12 +882,10 @@ const packagesStory: Story = {
   play: (doc) => {
     const pkg = packages.get(doc);
     if (!pkg) return;
-    const { rows: [newest, ...older], cmd, before, pulls } = pkg;
+    const { newest, cmd, before, pulls } = pkg;
     packageTimes.at(600, () => {
       setPackage(pkg, 'publishing');
       fadeIn(newest, 400);
-      const h = newest.offsetHeight;
-      older.forEach((row) => row.animate([{ transform: `translateY(${-h}px)` }, { transform: 'none' }], { duration: 350, easing: 'cubic-bezier(.4, 0, .2, 1)' }));
     });
     packageTimes.at(1500, () => {
       setPackage(pkg, 'after');

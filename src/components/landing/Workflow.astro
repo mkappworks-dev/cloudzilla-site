@@ -8,6 +8,8 @@ const READY = 'section[data-when="pr=open merge=ready viewer=reviewer,author"]';
 const MERGE_HIDE = '#pr-description, [data-when^="pr=open pending="], [data-when^="pr=open viewer=reviewer"], #merge-box ul.divide-y > li:first-child, #merge-box ul.divide-y > li:last-child, [data-merge-note="other-checks"], footer [data-when="head=same"]';
 // The two optional groups an admin can skip; LDAP and the test form are the page's other sections.
 const SSO_HIDE = 'div.rounded-lg:has(#sso-ldap-form), #sso-saml-test-form, #sso-saml-form > div:has(#saml_nameid_format), #sso-saml-form > div:has(#saml_allow_idp_initiated), aside:has([data-settings-current]), nav[aria-label="Admin sections"] a[href="admin_settings.html"]';
+// The untagged digest: a row the story has no use for, and v0.4.1 lands last without it.
+const PACKAGE_HIDE = `${MOCK_BAR}, section:has(#tags-heading) tbody tr:last-child`;
 const rows = [
   {
     title: 'Review every change before it lands',
@@ -25,7 +27,7 @@ const rows = [
     title: 'Publish images and packages next to the code',
     body: 'Push container images and packages to the same server that hosts your code.',
     points: ['Works with docker push and docker pull', 'Generic packages for any other file', 'Storage counts toward each owner\'s quota'],
-    frame: { play: 'packages', page: 'package_detail', query: 'state=container', frag: 'main > div', hide: MOCK_BAR, until: 'text:Tags', h: 640, narrow: { frag: 'text:Tags', height: 300 }, title: 'A container image package with its install command and tags' },
+    frame: { play: 'packages', page: 'package_detail', query: 'state=container', frag: 'main > div', hide: PACKAGE_HIDE, until: 'text:Tags', h: 640, narrow: { frag: 'text:Tags', hide: PACKAGE_HIDE, height: 300 }, title: 'A container image package with its install command and tags' },
   },
   {
     title: 'Enterprise sign-in, without an enterprise tier',

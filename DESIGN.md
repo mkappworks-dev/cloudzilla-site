@@ -72,8 +72,9 @@ Three authored moments, each with a finished state when JS is off or motion is r
     gives way to its Ready to merge box when the bot approves;
   - CI (3 s): run #144 replays sped up, each job queued, running and done with the page's icons, its clock counting to
     its real time, then Running becomes Succeeded;
-  - packages (3 s): the tags stop at v0.4.0, v0.4.1 publishes and becomes latest while the title line, pull command and
-    digest follow it, then its pulls count up. The Publishing row is the one state the app does not have (owner's call);
+  - packages (3 s): the tags stop at v0.4.0, v0.4.1 publishes in its own row, then the latest tag, title line, pull
+    command and digest move to it and its pulls count up. The Publishing row is the one state the app does not have
+    (owner's call);
   - sign-in (about 10 s): a drawn pointer visits the Users and Audit log tabs, fills in the SAML form, then saves and
     turns SAML on through the page's own confirmations. The only row with a pointer, since it is the only one a person
     does by hand; its frame is watched, not clicked (`link={false}`).

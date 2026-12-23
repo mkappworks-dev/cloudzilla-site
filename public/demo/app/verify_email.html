@@ -2,7 +2,8 @@
 <html lang="en" class="dark">
 <head>
 <meta name="robots" content="noindex" />
-<script>if (window.self !== window.top) { var t = null; try { t = localStorage.getItem('cz-site-theme'); } catch (e) {} if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; document.documentElement.className = t; } else { try { var s = localStorage.getItem('cz-theme'); if (s === 'light' || (!s && matchMedia('(prefers-color-scheme: light)').matches)) { document.documentElement.classList.remove('dark'); document.documentElement.classList.add('light'); } } catch (e) {} }</script>
+<link rel="expect" href="#cz-demo-end" blocking="render" />
+<script>(function () { var t = null; try { t = localStorage.getItem('cz-site-theme'); } catch (e) {} if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; document.documentElement.className = t; })();</script>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Verify email — Cloudzilla</title>
@@ -24,8 +25,8 @@
   <div class="max-w-md mx-auto mt-16 rounded-md border border-border bg-card p-6">
     <div id="pending">
       <div class="text-center mb-6">
-      <a href="index.html" class="inline-flex" aria-label="Cloudzilla home"><svg width="36" height="36" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path fill="currentColor" d="M10.5 8.5A5.5 5.5 0 0 1 21.5 8.5ZM23.5 10.5A5.5 5.5 0 0 1 23.5 21.5ZM21.5 23.5A5.5 5.5 0 0 1 10.5 23.5ZM8.5 21.5A5.5 5.5 0 0 1 8.5 10.5Z"></path><rect x="10.2" y="10.2" width="11.6" height="11.6" rx="1.2" fill="currentColor"></rect></svg></a>
-      <p class="mt-4 font-mono text-[11px] text-muted-foreground uppercase tracking-wider">Email verification</p>
+      <a href="index.html" class="inline-flex" aria-label="Cloudzilla home" title="Cloudzilla home"><svg width="36" height="36" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path fill="currentColor" d="M10.5 8.5A5.5 5.5 0 0 1 21.5 8.5ZM23.5 10.5A5.5 5.5 0 0 1 23.5 21.5ZM21.5 23.5A5.5 5.5 0 0 1 10.5 23.5ZM8.5 21.5A5.5 5.5 0 0 1 8.5 10.5Z"></path><rect x="10.2" y="10.2" width="11.6" height="11.6" rx="1.2" fill="currentColor"></rect></svg></a>
+      <p class="mt-4 font-mono text-xs text-muted-foreground uppercase tracking-wider">Email verification</p>
       <h1 class="mt-1 text-xl font-semibold tracking-tight">Verify your email address</h1>
       
     </div>
@@ -34,24 +35,63 @@
         <span class="font-medium text-foreground">alice</span>. If you didn't create or change that account, close this page.
       </p>
       <form id="form">
-        <button type="submit" class="inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors disabled:opacity-50 disabled:pointer-events-none bg-primary text-primary-foreground hover:bg-primary/90 h-9 px-4 text-sm w-full">Verify email address</button>
+        <button type="submit" class="inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors disabled:pointer-events-none disabled:border-transparent disabled:bg-muted disabled:text-muted-foreground bg-primary text-primary-foreground hover:bg-primary/90 h-9 px-4 text-sm w-full">Verify email address</button>
       </form>
     </div>
     <div id="verified" hidden>
       <div class="text-center mb-6">
-      <a href="index.html" class="inline-flex" aria-label="Cloudzilla home"><svg width="36" height="36" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path fill="currentColor" d="M10.5 8.5A5.5 5.5 0 0 1 21.5 8.5ZM23.5 10.5A5.5 5.5 0 0 1 23.5 21.5ZM21.5 23.5A5.5 5.5 0 0 1 10.5 23.5ZM8.5 21.5A5.5 5.5 0 0 1 8.5 10.5Z"></path><rect x="10.2" y="10.2" width="11.6" height="11.6" rx="1.2" fill="currentColor"></rect></svg></a>
-      <p class="mt-4 font-mono text-[11px] text-muted-foreground uppercase tracking-wider">Email verification</p>
+      <a href="index.html" class="inline-flex" aria-label="Cloudzilla home" title="Cloudzilla home"><svg width="36" height="36" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path fill="currentColor" d="M10.5 8.5A5.5 5.5 0 0 1 21.5 8.5ZM23.5 10.5A5.5 5.5 0 0 1 23.5 21.5ZM21.5 23.5A5.5 5.5 0 0 1 10.5 23.5ZM8.5 21.5A5.5 5.5 0 0 1 8.5 10.5Z"></path><rect x="10.2" y="10.2" width="11.6" height="11.6" rx="1.2" fill="currentColor"></rect></svg></a>
+      <p class="mt-4 font-mono text-xs text-muted-foreground uppercase tracking-wider">Email verification</p>
       <h1 class="mt-1 text-xl font-semibold tracking-tight">Email verified</h1>
       <p class="mt-2 text-[13px] text-muted-foreground">Your email address is verified.</p>
     </div>
-      <a href="login.html" class="inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors border border-input bg-transparent hover:bg-accent hover:text-accent-foreground h-9 px-4 text-sm w-full">Sign in</a>
+      <a href="login.html" class="inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors disabled:pointer-events-none disabled:border-transparent disabled:bg-muted disabled:text-muted-foreground bg-primary text-primary-foreground hover:bg-primary/90 h-9 px-4 text-sm w-full">Sign in</a>
     </div>
+    <div id="dead" hidden></div>
   </div>
 </main>
 
 <div id="cz-footer"></div>
+<script src="contact-box.js"></script>
 <script>
 (function () {
+  // Mock only: deadLink — reason and next step, then the actions, then Back to sign in unless an action already leads there.
+  function deadLink(heading, why, next, actions, back) {
+    return '<div class="text-center mb-6"><a href="index.html" class="inline-flex" aria-label="Cloudzilla home" title="Cloudzilla home"><svg width="36" height="36" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path fill="currentColor" d="M10.5 8.5A5.5 5.5 0 0 1 21.5 8.5ZM23.5 10.5A5.5 5.5 0 0 1 23.5 21.5ZM21.5 23.5A5.5 5.5 0 0 1 10.5 23.5ZM8.5 21.5A5.5 5.5 0 0 1 8.5 10.5Z"></path><rect x="10.2" y="10.2" width="11.6" height="11.6" rx="1.2" fill="currentColor"></rect></svg></a><p class="mt-4 font-mono text-xs text-muted-foreground uppercase tracking-wider">Cloudzilla</p>' +
+      '<h1 class="mt-1 text-xl font-semibold tracking-tight">' + heading + '</h1><p class="mt-2 text-[13px] text-muted-foreground">' + why + ' ' + next + '</p></div>' +
+      '<div class="flex flex-col gap-3">' + actions + '</div>' +
+      (back ? '<p class="mt-5 text-center text-[12px] text-muted-foreground"><a href="login.html" class="text-foreground hover:underline">Back to sign in</a></p>' : '');
+  }
+  var nosmtp = location.search.indexOf('nosmtp=1') !== -1;
+  // Mock only: ?state=expired or ?state=invalid draws a dead link, signed out; &signed_in=1 draws the signed-in version,
+  // which offers Send a new link; &nosmtp=1 draws either for an instance that can't send email, and &admin=1 with both
+  // draws a superadmin's, who verifies from the admin settings.
+  var q = location.search.match(/state=(expired|invalid)/);
+  if (q) {
+    var signedIn = location.search.indexOf('signed_in=1') !== -1;
+    var settings = '<a href="account_settings.html#email" class="inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors border border-input bg-transparent hover:bg-accent hover:text-accent-foreground h-9 px-4 text-sm w-full">Go to email settings</a>';
+    var next, actions;
+    var admin = signedIn && location.search.indexOf('admin=1') !== -1;
+    if (nosmtp && admin) {
+      next = 'This instance can\u2019t send email, so mark your address verified from the admin settings.';
+      actions = '<a href="admin_settings.html#email-verification" class="inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors disabled:pointer-events-none disabled:border-transparent disabled:bg-muted disabled:text-muted-foreground bg-primary text-primary-foreground hover:bg-primary/90 h-9 px-4 text-sm w-full">Verify it in admin settings</a>' + settings;
+    } else if (nosmtp) {
+      next = 'This instance can\u2019t send email, so ask an administrator to mark your address verified.';
+      actions = czContactBox('Ask an administrator', 'Tell them the username of your account and the address to verify.') + (signedIn ? settings : '');
+    } else if (signedIn) {
+      next = 'Send a new link below. If that doesn\u2019t work, ask an administrator to mark your address verified.';
+      actions = '<button type="button" onclick="czToast(\'Verification email sent\')" class="inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors disabled:pointer-events-none disabled:border-transparent disabled:bg-muted disabled:text-muted-foreground bg-primary text-primary-foreground hover:bg-primary/90 h-9 px-4 text-sm w-full">Send a new link</button>' + settings;
+    } else {
+      next = 'Sign in to ask for a new one.';
+      actions = '<a href="login.html" class="inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors disabled:pointer-events-none disabled:border-transparent disabled:bg-muted disabled:text-muted-foreground bg-primary text-primary-foreground hover:bg-primary/90 h-9 px-4 text-sm w-full">Sign in</a>';
+    }
+    var dead = document.getElementById('dead');
+    dead.innerHTML = q[1] === 'expired'
+      ? deadLink('This verification link has expired', 'Verification links work for 24 hours.', next, actions, !signedIn && nosmtp)
+      : deadLink('This verification link isn\u2019t valid', 'It may have been used already, replaced by a newer link, or sent to an address your account no longer uses.', next, actions, !signedIn && nosmtp);
+    dead.hidden = false;
+    document.getElementById('pending').hidden = true;
+  }
   document.getElementById('form').addEventListener('submit', function (e) {
     e.preventDefault();
     document.getElementById('pending').hidden = true;
@@ -92,16 +132,22 @@
     if (spec.indexOf('card:') === 0) return card(scope.querySelector(spec.slice(5)));
     return scope.querySelector(spec);
   }
+  // Fields stay in the document, unseen, because the page's own scripts read them.
+  function drop(n) { if (n.querySelector('input, select, textarea')) n.style.display = 'none'; else n.remove(); }
   // '&click' puts a mock into one of its states first; '&hide' drops elements (comma-separated selectors).
   if (q.get('click')) { var c = document.querySelector(q.get('click')); if (c) c.click(); }
   (q.get('hide') || '').split(',').filter(Boolean).forEach(function (sel) {
-    try { document.querySelectorAll(sel).forEach(function (n) { n.remove(); }); } catch (e) { /* a bad selector hides nothing */ }
+    try { document.querySelectorAll(sel).forEach(drop); } catch (e) { /* a bad selector hides nothing */ }
   });
   var el = resolve(frag);
   if (!el) return;
   // A narrower-than-frame component (the sign-in card) sits centered, as it does on its own page.
   el.style.margin = '0 auto';
-  document.body.replaceChildren(el);
+  // The page's own dialogs come along, closed, so a story can go through a confirmation. Inert, they never take focus
+  // from the site around the frame.
+  var dialogs = Array.prototype.filter.call(document.querySelectorAll('dialog'), function (d) { return !el.contains(d); });
+  dialogs.forEach(function (d) { d.inert = true; });
+  document.body.replaceChildren.apply(document.body, [el].concat(dialogs));
   document.body.className = 'antialiased font-sans text-foreground';
   document.body.style.cssText = 'margin:0;padding:1px;background:transparent';
   root.style.background = 'transparent';
@@ -139,6 +185,8 @@
     el.querySelectorAll('*').forEach(function (n) {
       // Content below the '&until' cut is hidden, so its wide log lines mustn't shrink what is shown.
       if (n.getBoundingClientRect().top >= cut) return;
+      // Tab strips scroll sideways in the app too.
+      if (n.closest('nav')) return;
       var d = n.scrollWidth - n.clientWidth;
       if (d > extra && /auto|scroll/.test(getComputedStyle(n).overflowX)) extra = d;
     });
@@ -162,5 +210,6 @@
   setTimeout(post, 600);
 })();
 </script>
+<i id="cz-demo-end" hidden></i>
 </body>
 </html>

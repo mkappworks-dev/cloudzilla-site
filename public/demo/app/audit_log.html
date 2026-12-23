@@ -2,7 +2,8 @@
 <html lang="en" class="dark">
 <head>
 <meta name="robots" content="noindex" />
-<script>if (window.self !== window.top) { var t = null; try { t = localStorage.getItem('cz-site-theme'); } catch (e) {} if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; document.documentElement.className = t; } else { try { var s = localStorage.getItem('cz-theme'); if (s === 'light' || (!s && matchMedia('(prefers-color-scheme: light)').matches)) { document.documentElement.classList.remove('dark'); document.documentElement.classList.add('light'); } } catch (e) {} }</script>
+<link rel="expect" href="#cz-demo-end" blocking="render" />
+<script>(function () { var t = null; try { t = localStorage.getItem('cz-site-theme'); } catch (e) {} if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; document.documentElement.className = t; })();</script>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Audit log — Cloudzilla</title>
@@ -22,240 +23,405 @@
 
 <main id="main-content" tabindex="-1" class="max-w-[1400px] mx-auto px-6 pt-6 pb-20 flex-1 w-full">
 <div class="space-y-6">
-<nav aria-label="Admin sections" class="flex items-center gap-1 pb-px shadow-[inset_0_-1px_0_var(--color-border)] text-sm whitespace-nowrap overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+<nav data-scroll-strip aria-label="Admin sections" class="flex items-center gap-1 pb-px shadow-[inset_0_-1px_0_var(--color-border)] text-sm whitespace-nowrap overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
   <a href="admin_settings.html" class="px-3 py-2.5 border-b -mb-px border-transparent text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5">Settings</a>
   <a href="admin_users.html" class="px-3 py-2.5 border-b -mb-px border-transparent text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5">Users</a>
   <a href="audit_log.html" aria-current="page" class="px-3 py-2.5 border-b -mb-px border-foreground text-foreground font-medium inline-flex items-center gap-1.5">Audit log</a>
   <a href="sso_settings.html" class="px-3 py-2.5 border-b -mb-px border-transparent text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5">Single sign-on</a>
+<a href="admin_access_policies.html" class="px-3 py-2.5 border-b -mb-px border-transparent text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5">Access policies</a>
+  <a href="admin_mirrors.html" class="px-3 py-2.5 border-b -mb-px border-transparent text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5">Mirrors</a>
+  <a href="admin_mode.html" class="px-3 py-2.5 border-b -mb-px border-transparent text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5">Admin mode <span class="text-xs font-normal text-muted-foreground">off</span></a>
 </nav>
 <div class="flex justify-between items-center">
   <h1 class="text-2xl font-semibold tracking-tight">Audit log</h1>
   <span id="audit-count" class="text-sm text-muted-foreground">126 entries</span>
 </div>
 
-<div class="rounded-md border border-border bg-card p-4">
+<div class="flex flex-col gap-3">
+<button type="button" id="audit-filters-toggle" aria-expanded="false" aria-controls="audit-filters" class="sm:hidden self-start inline-flex h-8 items-center gap-1.5 rounded-md border border-input bg-card px-2.5 text-[13px] text-foreground hover:bg-accent" onclick="var o=this.getAttribute('aria-expanded')!=='true';this.setAttribute('aria-expanded',o);document.getElementById('audit-filters').classList.toggle('max-sm:hidden',!o)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M3 5h18M6 12h12M10 19h4"></path></svg> Filters</button>
+<div id="audit-filters" class="rounded-md border border-border bg-card p-4 max-sm:hidden">
   <form id="audit-filter" method="GET" action="audit_log.html" class="flex flex-wrap gap-4 items-end">
-    <div class="space-y-1.5">
-      <label for="filter-action" class="block text-xs font-medium text-muted-foreground">Action</label>
-      <input id="filter-action" type="text" name="action" placeholder="e.g. login, repo.create" class="flex h-9 rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50 w-48" />
+    <div class="space-y-1.5 max-sm:w-full">
+      <label for="filter-actor" class="block text-xs font-medium text-muted-foreground">Actor starts with</label>
+      <input id="filter-actor" type="text" name="actor" placeholder="e.g. alice" class="flex h-9 rounded-md border border-input bg-field px-3 py-1 text-sm shadow-xs transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground disabled:cursor-not-allowed w-full sm:w-40" />
     </div>
-    <div class="space-y-1.5">
+    <div class="space-y-1.5 max-sm:w-full">
+      <label for="filter-action" class="block text-xs font-medium text-muted-foreground">Action</label>
+      <div class="relative w-full sm:w-80"><select data-select-menu id="filter-action" name="action" class="appearance-none flex h-9 w-full rounded-md border border-input bg-field pl-3 pr-8 py-1 text-sm shadow-xs disabled:cursor-not-allowed"><option value="">All actions</option><option value="login">Signed in (login)</option><option value="user.oauth.connect">Connected a sign-in provider (user.oauth.connect)</option><option value="user.oauth.disconnect">Disconnected a sign-in provider (user.oauth.disconnect)</option><option value="user.password.change">Changed password (user.password.change)</option><option value="user.password.reset">Reset password (user.password.reset)</option><option value="user.password.reset_link">Issued a password reset link (user.password.reset_link)</option><option value="user.sessions.revoke">Signed out all sessions (user.sessions.revoke)</option><option value="user.email.add">Added an email address (user.email.add)</option><option value="user.email.change">Changed email address (user.email.change)</option><option value="user.email.remove">Removed an email address (user.email.remove)</option><option value="user.email.verify">Verified an email address (user.email.verify)</option><option value="user.export.request">Requested a data export (user.export.request)</option><option value="user.export.download">Downloaded a data export (user.export.download)</option><option value="user.device.approve">Approved a device (user.device.approve)</option><option value="user.device.deny">Denied a device (user.device.deny)</option><option value="user.token.create">Created an access token (user.token.create)</option><option value="token.auto_revoke">Auto-revoked a leaked token (token.auto_revoke)</option><option value="user.gpg_key.add">Added a GPG key (user.gpg_key.add)</option><option value="user.gpg_key.update">Updated a GPG key (user.gpg_key.update)</option><option value="user.gpg_key.delete">Deleted a GPG key (user.gpg_key.delete)</option><option value="user.gpg_key.revoke">Revoked a GPG key (user.gpg_key.revoke)</option><option value="user.gpg_key.restore">Restored a GPG key (user.gpg_key.restore)</option><option value="user.ssh_signing_key.add">Added an SSH signing key (user.ssh_signing_key.add)</option><option value="user.ssh_signing_key.delete">Deleted an SSH signing key (user.ssh_signing_key.delete)</option><option value="user.ssh_signing_key.revoke">Revoked an SSH signing key (user.ssh_signing_key.revoke)</option><option value="user.ssh_signing_key.restore">Restored an SSH signing key (user.ssh_signing_key.restore)</option><option value="repo.create">Created a repository (repo.create)</option><option value="repo.import">Imported a repository (repo.import)</option><option value="repo.rename">Renamed a repository (repo.rename)</option><option value="repo.delete">Deleted a repository (repo.delete)</option><option value="repo.transfer.request">Requested a repository transfer (repo.transfer.request)</option><option value="repo.transfer">Transferred a repository (repo.transfer)</option><option value="repo.transfer.cancel">Cancelled a repository transfer (repo.transfer.cancel)</option><option value="repo.transfer.decline">Declined a repository transfer (repo.transfer.decline)</option><option value="repo.mirror.create">Created a pull mirror (repo.mirror.create)</option><option value="repo.mirror.update">Updated a pull mirror (repo.mirror.update)</option><option value="repo.mirror.delete">Deleted a pull mirror (repo.mirror.delete)</option><option value="repo.push_mirror.create">Created a push mirror (repo.push_mirror.create)</option><option value="repo.push_mirror.update">Updated a push mirror (repo.push_mirror.update)</option><option value="repo.push_mirror.delete">Deleted a push mirror (repo.push_mirror.delete)</option><option value="pull.review.dismiss">Dismissed a review (pull.review.dismiss)</option><option value="branch_protection.bypass">Bypassed branch protection (branch_protection.bypass)</option><option value="secret_scan.close">Closed a secret alert (secret_scan.close)</option><option value="secret_scan.reopen">Reopened a secret alert (secret_scan.reopen)</option><option value="secret_scan.allow">Allowed a detected secret (secret_scan.allow)</option><option value="org.profile.update">Updated an organization profile (org.profile.update)</option><option value="org.defaults.update">Updated organization defaults (org.defaults.update)</option><option value="org.rename">Renamed an organization (org.rename)</option><option value="org.delete">Deleted an organization (org.delete)</option><option value="org.avatar.update">Changed an organization avatar (org.avatar.update)</option><option value="org.avatar.remove">Removed an organization avatar (org.avatar.remove)</option><option value="org.team.create">Created a team (org.team.create)</option><option value="org.team.update">Updated a team (org.team.update)</option><option value="org.team.delete">Deleted a team (org.team.delete)</option><option value="org.team.member_add">Added a team member (org.team.member_add)</option><option value="org.team.member_remove">Removed a team member (org.team.member_remove)</option><option value="org.team.repo_grant">Granted a team a repository (org.team.repo_grant)</option><option value="org.team.repo_revoke">Revoked a team&#x27;s repository (org.team.repo_revoke)</option><option value="admin.mode.enter">Entered admin mode (admin.mode.enter)</option><option value="admin.mode.leave">Left admin mode (admin.mode.leave)</option><option value="admin.mode.action">Changed something in admin mode (admin.mode.action)</option><option value="admin.user.suspend">Suspended a user (admin.user.suspend)</option><option value="admin.user.unsuspend">Unsuspended a user (admin.user.unsuspend)</option><option value="admin.user.promote">Made a user superadmin (admin.user.promote)</option><option value="admin.user.demote">Removed superadmin (admin.user.demote)</option><option value="admin.user.2fa_reset">Reset two-factor (admin.user.2fa_reset)</option><option value="admin.user.credentials_revoke">Revoked a user&#x27;s tokens and keys (admin.user.credentials_revoke)</option><option value="admin.user.delete">Deleted a user (admin.user.delete)</option><option value="admin.org.owner_add">Added an organization owner (admin.org.owner_add)</option><option value="admin.signing_key.rotate">Rotated the instance signing key (admin.signing_key.rotate)</option><option value="admin.ip_allowlist.add">Added an IP allowlist rule (admin.ip_allowlist.add)</option><option value="admin.ip_allowlist.enable">Turned an IP allowlist rule on (admin.ip_allowlist.enable)</option><option value="admin.ip_allowlist.disable">Turned an IP allowlist rule off (admin.ip_allowlist.disable)</option><option value="admin.ip_allowlist.delete">Deleted an IP allowlist rule (admin.ip_allowlist.delete)</option><option value="sso.ldap.promote">LDAP promoted a user (sso.ldap.promote)</option><option value="sso.ldap.demote">LDAP demoted a user (sso.ldap.demote)</option><option value="sso.ldap.sync_abandon">Abandoned an LDAP sync (sso.ldap.sync_abandon)</option></select><svg class="absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none text-muted-foreground" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M7 10l5 5 5-5"></path></svg></div>
+    </div>
+    <div class="space-y-1.5 max-sm:w-full">
       <label for="filter-target-type" class="block text-xs font-medium text-muted-foreground">Target type</label>
-      <input id="filter-target-type" type="text" name="target_type" placeholder="e.g. repo, user" class="flex h-9 rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50 w-40" />
+      <div class="relative w-full sm:w-44"><select data-select-menu id="filter-target-type" name="target_type" class="appearance-none flex h-9 w-full rounded-md border border-input bg-field pl-3 pr-8 py-1 text-sm shadow-xs disabled:cursor-not-allowed"><option value="">All targets</option><option value="user">User</option><option value="repo">Repository</option><option value="org">Organization</option><option value="pull">Pull request</option><option value="secret_scan_alert">Secret alert</option><option value="instance_signing_key">Instance signing key</option><option value="ip_allowlist_rule">IP allowlist rule</option></select><svg class="absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none text-muted-foreground" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M7 10l5 5 5-5"></path></svg></div>
+    </div>
+    <div class="space-y-1.5 max-sm:w-full">
+      <label for="filter-from" class="block text-xs font-medium text-muted-foreground">From (UTC)</label>
+      <div class="w-full sm:w-36"><div class="relative" data-date="From"><input type="hidden" name="from" id="filter-from-value" value="" /><button type="button" id="filter-from" aria-haspopup="dialog" class="flex h-9 w-full items-center justify-between gap-2 rounded-md border border-input bg-card px-2.5 text-left text-[13px] focus:outline-hidden focus:ring-2 focus:ring-ring"><span class="text-muted-foreground">Any day</span><svg class="shrink-0 text-muted-foreground" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg></button><input type="date" tabindex="-1" aria-hidden="true" class="absolute inset-0 opacity-0 pointer-events-none" /></div></div>
+    </div>
+    <div class="space-y-1.5 max-sm:w-full">
+      <label for="filter-to" class="block text-xs font-medium text-muted-foreground">Through (UTC, day included)</label>
+      <div class="w-full sm:w-36"><div class="relative" data-date="Through"><input type="hidden" name="to" id="filter-to-value" value="" /><button type="button" id="filter-to" aria-haspopup="dialog" class="flex h-9 w-full items-center justify-between gap-2 rounded-md border border-input bg-card px-2.5 text-left text-[13px] focus:outline-hidden focus:ring-2 focus:ring-ring"><span class="text-muted-foreground">Any day</span><svg class="shrink-0 text-muted-foreground" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg></button><input type="date" tabindex="-1" aria-hidden="true" class="absolute inset-0 opacity-0 pointer-events-none" /></div></div>
     </div>
     <div class="flex gap-2">
-      <button type="submit" class="inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors disabled:opacity-50 disabled:pointer-events-none h-9 px-4 text-sm bg-primary text-primary-foreground hover:bg-primary/90">Filter</button>
-      <a href="audit_log.html" id="audit-reset" class="inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors bg-secondary text-secondary-foreground hover:bg-secondary/80 h-9 px-4 text-sm">Reset</a>
+      <button type="submit" class="inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors disabled:pointer-events-none disabled:border-transparent disabled:bg-muted disabled:text-muted-foreground h-9 px-4 text-sm bg-primary text-primary-foreground hover:bg-primary/90">Filter</button>
+      <a href="audit_log.html" id="audit-reset" class="inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors border border-input bg-transparent hover:bg-accent hover:text-accent-foreground h-9 px-4 text-sm">Reset</a>
     </div>
   </form>
 </div>
+</div>
 
-<div class="rounded-md border border-border bg-card overflow-hidden">
+<div data-scroll-strip class="rounded-md border border-border bg-card overflow-x-auto">
   <table id="audit-table" class="w-full text-sm">
     <thead>
       <tr class="text-left text-muted-foreground border-b border-border bg-muted">
-        <th scope="col" class="px-4 py-3 font-medium" aria-sort="descending"><a href="#" data-sort="time" class="inline-flex items-center gap-1 hover:text-foreground text-foreground">Time <span aria-hidden="true" class="text-[10px]">↓</span></a></th>
-        <th scope="col" class="px-4 py-3 font-medium"><a href="#" data-sort="actor" class="inline-flex items-center gap-1 hover:text-foreground">Actor <span aria-hidden="true" class="text-[10px]"><span class="opacity-40">↕</span></span></a></th>
-        <th scope="col" class="px-4 py-3 font-medium"><a href="#" data-sort="action" class="inline-flex items-center gap-1 hover:text-foreground">Action <span aria-hidden="true" class="text-[10px]"><span class="opacity-40">↕</span></span></a></th>
-        <th scope="col" class="px-4 py-3 font-medium"><a href="#" data-sort="target" class="inline-flex items-center gap-1 hover:text-foreground">Target <span aria-hidden="true" class="text-[10px]"><span class="opacity-40">↕</span></span></a></th>
-        <th scope="col" class="px-4 py-3 font-medium">Details</th>
-        <th scope="col" class="px-4 py-3 font-medium">IP address</th>
+        <th scope="col" class="px-4 py-3 font-medium sm:hidden"><div data-sort-strip class="flex flex-wrap items-center gap-x-3 [&>a]:min-h-6"><span class="font-normal">Sort</span><a href="#" data-sort="time" aria-current="true" aria-label="Time, sorted descending" class="inline-flex items-center gap-1 hover:text-foreground text-foreground">Time <svg class="shrink-0" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 10l5 5 5-5"></path></svg></a><a href="#" data-sort="actor" class="inline-flex items-center gap-1 hover:text-foreground">Actor <svg class="shrink-0 text-muted-foreground/60" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 9l4-4 4 4M8 15l4 4 4-4"></path></svg></a><a href="#" data-sort="action" class="inline-flex items-center gap-1 hover:text-foreground">Action <svg class="shrink-0 text-muted-foreground/60" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 9l4-4 4 4M8 15l4 4 4-4"></path></svg></a><a href="#" data-sort="target" class="inline-flex items-center gap-1 hover:text-foreground">Target <svg class="shrink-0 text-muted-foreground/60" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 9l4-4 4 4M8 15l4 4 4-4"></path></svg></a></div></th>
+        <th scope="col" class="px-4 py-3 font-medium max-sm:hidden" aria-sort="descending"><a href="#" data-sort="time" class="inline-flex items-center gap-1 hover:text-foreground text-foreground">Time (UTC) <svg class="shrink-0" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 10l5 5 5-5"></path></svg></a></th>
+        <th scope="col" class="px-4 py-3 font-medium max-lg:hidden"><a href="#" data-sort="actor" class="inline-flex items-center gap-1 hover:text-foreground">Actor <svg class="shrink-0 text-muted-foreground/60" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 9l4-4 4 4M8 15l4 4 4-4"></path></svg></a></th>
+        <th scope="col" class="px-4 py-3 font-medium max-sm:hidden"><a href="#" data-sort="action" class="inline-flex items-center gap-1 hover:text-foreground">Action <svg class="shrink-0 text-muted-foreground/60" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 9l4-4 4 4M8 15l4 4 4-4"></path></svg></a></th>
+        <th scope="col" class="px-4 py-3 font-medium max-lg:hidden"><a href="#" data-sort="target" class="inline-flex items-center gap-1 hover:text-foreground">Target <svg class="shrink-0 text-muted-foreground/60" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 9l4-4 4 4M8 15l4 4 4-4"></path></svg></a></th>
+        <th scope="col" class="max-sm:hidden px-4 py-3 font-medium">Details</th>
+        <th scope="col" class="max-lg:hidden px-4 py-3 font-medium">IP address</th>
       </tr>
     </thead>
     <tbody class="divide-y divide-border">
+          <tr class="hover:bg-muted/40" data-action="admin.mode.enter" data-target-type="">
+            <td class="sm:hidden px-4 py-3 space-y-1.5">
+              <div><p class="text-foreground">Entered admin mode</p><code class="text-xs font-mono text-muted-foreground">admin.mode.enter</code></div>
+              <p class="text-xs text-muted-foreground"><span class="font-medium text-foreground"><a href="#" class="underline decoration-muted-foreground/40 underline-offset-2 hover:decoration-current">malith</a></span> · <time datetime="2026-11-06T09:45:30Z" title="2026-11-06T09:45:30Z" data-local-time="fixed">Nov 6, 2026 09:45 UTC</time> · <span class="whitespace-nowrap font-mono">203.0.113.7</span></p>
+              <div class="text-xs"><dl class="space-y-0.5 sm:min-w-48"><div class="flex gap-1.5"><dt class="text-muted-foreground shrink-0">expires_at</dt><dd class="min-w-0 font-mono text-foreground wrap-anywhere"><time datetime="2026-11-06T10:15:30Z" title="2026-11-06T10:15:30Z" data-local-time="fixed">Nov 6, 2026 10:15 UTC</time></dd></div></dl></div>
+            </td>
+            <td class="max-sm:hidden px-4 py-3 text-muted-foreground whitespace-nowrap">
+              <time datetime="2026-11-06T09:45:30Z" title="2026-11-06T09:45:30Z" data-local-time="fixed">Nov 6, 2026 09:45 UTC</time>
+              <div class="lg:hidden mt-1 font-medium text-foreground"><a href="#" class="underline decoration-muted-foreground/40 underline-offset-2 hover:decoration-current">malith</a></div>
+              <div class="lg:hidden mt-0.5 font-mono text-xs">203.0.113.7</div>
+            </td>
+            <td class="max-lg:hidden px-4 py-3 font-medium text-foreground"><a href="#" class="underline decoration-muted-foreground/40 underline-offset-2 hover:decoration-current">malith</a></td>
+            <td class="max-sm:hidden px-4 py-3">
+              <p class="text-foreground">Entered admin mode</p>
+              <code class="text-xs font-mono text-muted-foreground">admin.mode.enter</code>
+            </td>
+            <td class="max-lg:hidden px-4 py-3 text-foreground"></td>
+            <td class="max-sm:hidden px-4 py-3 text-xs"><dl class="space-y-0.5 sm:min-w-48"><div class="flex gap-1.5"><dt class="text-muted-foreground shrink-0">expires_at</dt><dd class="min-w-0 font-mono text-foreground wrap-anywhere"><time datetime="2026-11-06T10:15:30Z" title="2026-11-06T10:15:30Z" data-local-time="fixed">Nov 6, 2026 10:15 UTC</time></dd></div></dl></td>
+            <td class="max-lg:hidden px-4 py-3 text-muted-foreground font-mono text-xs">203.0.113.7</td>
+          </tr>
           <tr class="hover:bg-muted/40" data-action="admin.user.suspend" data-target-type="user">
-            <td class="px-4 py-3 text-muted-foreground whitespace-nowrap">
-              <time datetime="2026-11-06T09:41:12Z">Nov 6, 2026 09:41:12</time>
+            <td class="sm:hidden px-4 py-3 space-y-1.5">
+              <div><p class="text-foreground">Suspended a user</p><code class="text-xs font-mono text-muted-foreground">admin.user.suspend</code></div>
+              <div><span class="text-xs text-muted-foreground mr-1">User</span> <a href="#" class="underline decoration-muted-foreground/40 underline-offset-2 hover:decoration-current">tomas</a></div>
+              <p class="text-xs text-muted-foreground"><span class="font-medium text-foreground"><a href="#" class="underline decoration-muted-foreground/40 underline-offset-2 hover:decoration-current">malith</a></span> · <time datetime="2026-11-06T09:41:12Z" title="2026-11-06T09:41:12Z" data-local-time="fixed">Nov 6, 2026 09:41 UTC</time> · <span class="whitespace-nowrap font-mono">203.0.113.7</span></p>
+              <div class="text-xs"><dl class="space-y-0.5 sm:min-w-48"><div class="flex gap-1.5"><dt class="text-muted-foreground shrink-0">reason</dt><dd class="min-w-0 font-mono text-foreground wrap-anywhere">Spam in issues</dd></div></dl></div>
             </td>
-            <td class="px-4 py-3 font-medium text-foreground">malith</td>
-            <td class="px-4 py-3">
-              <code class="text-xs bg-muted border border-border rounded-sm px-1.5 py-0.5 font-mono text-foreground">admin.user.suspend</code>
+            <td class="max-sm:hidden px-4 py-3 text-muted-foreground whitespace-nowrap">
+              <time datetime="2026-11-06T09:41:12Z" title="2026-11-06T09:41:12Z" data-local-time="fixed">Nov 6, 2026 09:41 UTC</time>
+              <div class="lg:hidden mt-1 font-medium text-foreground"><a href="#" class="underline decoration-muted-foreground/40 underline-offset-2 hover:decoration-current">malith</a></div>
+              <div class="lg:hidden mt-0.5 font-mono text-xs">203.0.113.7</div>
             </td>
-            <td class="px-4 py-3 text-foreground">
-              <span class="text-xs text-muted-foreground mr-1">user</span>
-              tomas
+            <td class="max-lg:hidden px-4 py-3 font-medium text-foreground"><a href="#" class="underline decoration-muted-foreground/40 underline-offset-2 hover:decoration-current">malith</a></td>
+            <td class="max-sm:hidden px-4 py-3">
+              <p class="text-foreground">Suspended a user</p>
+              <code class="text-xs font-mono text-muted-foreground">admin.user.suspend</code>
+              <div class="lg:hidden mt-1.5 text-foreground"><span class="text-xs text-muted-foreground mr-1">User</span>
+              <a href="#" class="underline decoration-muted-foreground/40 underline-offset-2 hover:decoration-current">tomas</a></div>
             </td>
-            <td class="px-4 py-3 text-xs"><dl class="space-y-0.5"><div class="flex gap-1.5"><dt class="text-muted-foreground shrink-0">reason</dt><dd class="font-mono text-foreground break-all">Spam in issues</dd></div></dl></td>
-            <td class="px-4 py-3 text-muted-foreground font-mono text-xs">203.0.113.7</td>
+            <td class="max-lg:hidden px-4 py-3 text-foreground">
+              <span class="text-xs text-muted-foreground mr-1">User</span>
+              <a href="#" class="underline decoration-muted-foreground/40 underline-offset-2 hover:decoration-current">tomas</a>
+            </td>
+            <td class="max-sm:hidden px-4 py-3 text-xs"><dl class="space-y-0.5 sm:min-w-48"><div class="flex gap-1.5"><dt class="text-muted-foreground shrink-0">reason</dt><dd class="min-w-0 font-mono text-foreground wrap-anywhere">Spam in issues</dd></div></dl></td>
+            <td class="max-lg:hidden px-4 py-3 text-muted-foreground font-mono text-xs">203.0.113.7</td>
           </tr>
           <tr class="hover:bg-muted/40" data-action="repo.create" data-target-type="repo">
-            <td class="px-4 py-3 text-muted-foreground whitespace-nowrap">
-              <time datetime="2026-11-06T09:38:55Z">Nov 6, 2026 09:38:55</time>
+            <td class="sm:hidden px-4 py-3 space-y-1.5">
+              <div><p class="text-foreground">Created a repository</p><code class="text-xs font-mono text-muted-foreground">repo.create</code></div>
+              <div><span class="text-xs text-muted-foreground mr-1">Repository</span> <a href="#" class="underline decoration-muted-foreground/40 underline-offset-2 hover:decoration-current">daisy/dotfiles</a></div>
+              <p class="text-xs text-muted-foreground"><span class="font-medium text-foreground"><a href="#" class="underline decoration-muted-foreground/40 underline-offset-2 hover:decoration-current">daisy</a></span> · <time datetime="2026-11-06T09:38:55Z" title="2026-11-06T09:38:55Z" data-local-time="fixed">Nov 6, 2026 09:38 UTC</time> · <span class="whitespace-nowrap font-mono">198.51.100.23</span></p>
             </td>
-            <td class="px-4 py-3 font-medium text-foreground">daisy</td>
-            <td class="px-4 py-3">
-              <code class="text-xs bg-muted border border-border rounded-sm px-1.5 py-0.5 font-mono text-foreground">repo.create</code>
+            <td class="max-sm:hidden px-4 py-3 text-muted-foreground whitespace-nowrap">
+              <time datetime="2026-11-06T09:38:55Z" title="2026-11-06T09:38:55Z" data-local-time="fixed">Nov 6, 2026 09:38 UTC</time>
+              <div class="lg:hidden mt-1 font-medium text-foreground"><a href="#" class="underline decoration-muted-foreground/40 underline-offset-2 hover:decoration-current">daisy</a></div>
+              <div class="lg:hidden mt-0.5 font-mono text-xs">198.51.100.23</div>
             </td>
-            <td class="px-4 py-3 text-foreground">
-              <span class="text-xs text-muted-foreground mr-1">repo</span>
-              daisy/dotfiles
+            <td class="max-lg:hidden px-4 py-3 font-medium text-foreground"><a href="#" class="underline decoration-muted-foreground/40 underline-offset-2 hover:decoration-current">daisy</a></td>
+            <td class="max-sm:hidden px-4 py-3">
+              <p class="text-foreground">Created a repository</p>
+              <code class="text-xs font-mono text-muted-foreground">repo.create</code>
+              <div class="lg:hidden mt-1.5 text-foreground"><span class="text-xs text-muted-foreground mr-1">Repository</span>
+              <a href="#" class="underline decoration-muted-foreground/40 underline-offset-2 hover:decoration-current">daisy/dotfiles</a></div>
             </td>
-            <td class="px-4 py-3 text-xs"><span class="text-muted-foreground">—</span></td>
-            <td class="px-4 py-3 text-muted-foreground font-mono text-xs">198.51.100.23</td>
+            <td class="max-lg:hidden px-4 py-3 text-foreground">
+              <span class="text-xs text-muted-foreground mr-1">Repository</span>
+              <a href="#" class="underline decoration-muted-foreground/40 underline-offset-2 hover:decoration-current">daisy/dotfiles</a>
+            </td>
+            <td class="max-sm:hidden px-4 py-3 text-xs"><span class="text-muted-foreground">—</span></td>
+            <td class="max-lg:hidden px-4 py-3 text-muted-foreground font-mono text-xs">198.51.100.23</td>
           </tr>
           <tr class="hover:bg-muted/40" data-action="user.token.create" data-target-type="user">
-            <td class="px-4 py-3 text-muted-foreground whitespace-nowrap">
-              <time datetime="2026-11-06T08:57:03Z">Nov 6, 2026 08:57:03</time>
+            <td class="sm:hidden px-4 py-3 space-y-1.5">
+              <div><p class="text-foreground">Created an access token</p><code class="text-xs font-mono text-muted-foreground">user.token.create</code></div>
+              <div><span class="text-xs text-muted-foreground mr-1">User</span> <a href="#" class="underline decoration-muted-foreground/40 underline-offset-2 hover:decoration-current">priya</a></div>
+              <p class="text-xs text-muted-foreground"><span class="font-medium text-foreground"><a href="#" class="underline decoration-muted-foreground/40 underline-offset-2 hover:decoration-current">priya</a></span> · <time datetime="2026-11-06T08:57:03Z" title="2026-11-06T08:57:03Z" data-local-time="fixed">Nov 6, 2026 08:57 UTC</time> · <span class="whitespace-nowrap font-mono">192.0.2.88</span></p>
             </td>
-            <td class="px-4 py-3 font-medium text-foreground">priya</td>
-            <td class="px-4 py-3">
-              <code class="text-xs bg-muted border border-border rounded-sm px-1.5 py-0.5 font-mono text-foreground">user.token.create</code>
+            <td class="max-sm:hidden px-4 py-3 text-muted-foreground whitespace-nowrap">
+              <time datetime="2026-11-06T08:57:03Z" title="2026-11-06T08:57:03Z" data-local-time="fixed">Nov 6, 2026 08:57 UTC</time>
+              <div class="lg:hidden mt-1 font-medium text-foreground"><a href="#" class="underline decoration-muted-foreground/40 underline-offset-2 hover:decoration-current">priya</a></div>
+              <div class="lg:hidden mt-0.5 font-mono text-xs">192.0.2.88</div>
             </td>
-            <td class="px-4 py-3 text-foreground">
-              <span class="text-xs text-muted-foreground mr-1">user</span>
-              priya
+            <td class="max-lg:hidden px-4 py-3 font-medium text-foreground"><a href="#" class="underline decoration-muted-foreground/40 underline-offset-2 hover:decoration-current">priya</a></td>
+            <td class="max-sm:hidden px-4 py-3">
+              <p class="text-foreground">Created an access token</p>
+              <code class="text-xs font-mono text-muted-foreground">user.token.create</code>
+              <div class="lg:hidden mt-1.5 text-foreground"><span class="text-xs text-muted-foreground mr-1">User</span>
+              <a href="#" class="underline decoration-muted-foreground/40 underline-offset-2 hover:decoration-current">priya</a></div>
             </td>
-            <td class="px-4 py-3 text-xs"><span class="text-muted-foreground">—</span></td>
-            <td class="px-4 py-3 text-muted-foreground font-mono text-xs">192.0.2.88</td>
+            <td class="max-lg:hidden px-4 py-3 text-foreground">
+              <span class="text-xs text-muted-foreground mr-1">User</span>
+              <a href="#" class="underline decoration-muted-foreground/40 underline-offset-2 hover:decoration-current">priya</a>
+            </td>
+            <td class="max-sm:hidden px-4 py-3 text-xs"><span class="text-muted-foreground">—</span></td>
+            <td class="max-lg:hidden px-4 py-3 text-muted-foreground font-mono text-xs">192.0.2.88</td>
           </tr>
           <tr class="hover:bg-muted/40" data-action="repo.transfer.request" data-target-type="repo">
-            <td class="px-4 py-3 text-muted-foreground whitespace-nowrap">
-              <time datetime="2026-11-05T17:22:40Z">Nov 5, 2026 17:22:40</time>
+            <td class="sm:hidden px-4 py-3 space-y-1.5">
+              <div><p class="text-foreground">Requested a repository transfer</p><code class="text-xs font-mono text-muted-foreground">repo.transfer.request</code></div>
+              <div><span class="text-xs text-muted-foreground mr-1">Repository</span> <a href="#" class="underline decoration-muted-foreground/40 underline-offset-2 hover:decoration-current">yumi/notes</a></div>
+              <p class="text-xs text-muted-foreground"><span class="font-medium text-foreground"><a href="#" class="underline decoration-muted-foreground/40 underline-offset-2 hover:decoration-current">yumi</a></span> · <time datetime="2026-11-05T17:22:40Z" title="2026-11-05T17:22:40Z" data-local-time="fixed">Nov 5, 2026 17:22 UTC</time> · <span class="whitespace-nowrap font-mono">198.51.100.41</span></p>
+              <div class="text-xs"><dl class="space-y-0.5 sm:min-w-48"><div class="flex gap-1.5"><dt class="text-muted-foreground shrink-0">to</dt><dd class="min-w-0 font-mono text-foreground wrap-anywhere">acme-corp</dd></div></dl></div>
             </td>
-            <td class="px-4 py-3 font-medium text-foreground">yumi</td>
-            <td class="px-4 py-3">
-              <code class="text-xs bg-muted border border-border rounded-sm px-1.5 py-0.5 font-mono text-foreground">repo.transfer.request</code>
+            <td class="max-sm:hidden px-4 py-3 text-muted-foreground whitespace-nowrap">
+              <time datetime="2026-11-05T17:22:40Z" title="2026-11-05T17:22:40Z" data-local-time="fixed">Nov 5, 2026 17:22 UTC</time>
+              <div class="lg:hidden mt-1 font-medium text-foreground"><a href="#" class="underline decoration-muted-foreground/40 underline-offset-2 hover:decoration-current">yumi</a></div>
+              <div class="lg:hidden mt-0.5 font-mono text-xs">198.51.100.41</div>
             </td>
-            <td class="px-4 py-3 text-foreground">
-              <span class="text-xs text-muted-foreground mr-1">repo</span>
-              yumi/notes
+            <td class="max-lg:hidden px-4 py-3 font-medium text-foreground"><a href="#" class="underline decoration-muted-foreground/40 underline-offset-2 hover:decoration-current">yumi</a></td>
+            <td class="max-sm:hidden px-4 py-3">
+              <p class="text-foreground">Requested a repository transfer</p>
+              <code class="text-xs font-mono text-muted-foreground">repo.transfer.request</code>
+              <div class="lg:hidden mt-1.5 text-foreground"><span class="text-xs text-muted-foreground mr-1">Repository</span>
+              <a href="#" class="underline decoration-muted-foreground/40 underline-offset-2 hover:decoration-current">yumi/notes</a></div>
             </td>
-            <td class="px-4 py-3 text-xs"><dl class="space-y-0.5"><div class="flex gap-1.5"><dt class="text-muted-foreground shrink-0">to</dt><dd class="font-mono text-foreground break-all">acme-corp</dd></div></dl></td>
-            <td class="px-4 py-3 text-muted-foreground font-mono text-xs">198.51.100.41</td>
+            <td class="max-lg:hidden px-4 py-3 text-foreground">
+              <span class="text-xs text-muted-foreground mr-1">Repository</span>
+              <a href="#" class="underline decoration-muted-foreground/40 underline-offset-2 hover:decoration-current">yumi/notes</a>
+            </td>
+            <td class="max-sm:hidden px-4 py-3 text-xs"><dl class="space-y-0.5 sm:min-w-48"><div class="flex gap-1.5"><dt class="text-muted-foreground shrink-0">to</dt><dd class="min-w-0 font-mono text-foreground wrap-anywhere">acme-corp</dd></div></dl></td>
+            <td class="max-lg:hidden px-4 py-3 text-muted-foreground font-mono text-xs">198.51.100.41</td>
           </tr>
           <tr class="hover:bg-muted/40" data-action="admin.user.promote" data-target-type="user">
-            <td class="px-4 py-3 text-muted-foreground whitespace-nowrap">
-              <time datetime="2026-11-05T16:10:09Z">Nov 5, 2026 16:10:09</time>
+            <td class="sm:hidden px-4 py-3 space-y-1.5">
+              <div><p class="text-foreground">Made a user superadmin</p><code class="text-xs font-mono text-muted-foreground">admin.user.promote</code></div>
+              <div><span class="text-xs text-muted-foreground mr-1">User</span> <a href="#" class="underline decoration-muted-foreground/40 underline-offset-2 hover:decoration-current">priya</a></div>
+              <p class="text-xs text-muted-foreground"><span class="font-medium text-foreground"><a href="#" class="underline decoration-muted-foreground/40 underline-offset-2 hover:decoration-current">malith</a></span> · <time datetime="2026-11-05T16:10:09Z" title="2026-11-05T16:10:09Z" data-local-time="fixed">Nov 5, 2026 16:10 UTC</time> · <span class="whitespace-nowrap font-mono">203.0.113.7</span></p>
             </td>
-            <td class="px-4 py-3 font-medium text-foreground">malith</td>
-            <td class="px-4 py-3">
-              <code class="text-xs bg-muted border border-border rounded-sm px-1.5 py-0.5 font-mono text-foreground">admin.user.promote</code>
+            <td class="max-sm:hidden px-4 py-3 text-muted-foreground whitespace-nowrap">
+              <time datetime="2026-11-05T16:10:09Z" title="2026-11-05T16:10:09Z" data-local-time="fixed">Nov 5, 2026 16:10 UTC</time>
+              <div class="lg:hidden mt-1 font-medium text-foreground"><a href="#" class="underline decoration-muted-foreground/40 underline-offset-2 hover:decoration-current">malith</a></div>
+              <div class="lg:hidden mt-0.5 font-mono text-xs">203.0.113.7</div>
             </td>
-            <td class="px-4 py-3 text-foreground">
-              <span class="text-xs text-muted-foreground mr-1">user</span>
-              priya
+            <td class="max-lg:hidden px-4 py-3 font-medium text-foreground"><a href="#" class="underline decoration-muted-foreground/40 underline-offset-2 hover:decoration-current">malith</a></td>
+            <td class="max-sm:hidden px-4 py-3">
+              <p class="text-foreground">Made a user superadmin</p>
+              <code class="text-xs font-mono text-muted-foreground">admin.user.promote</code>
+              <div class="lg:hidden mt-1.5 text-foreground"><span class="text-xs text-muted-foreground mr-1">User</span>
+              <a href="#" class="underline decoration-muted-foreground/40 underline-offset-2 hover:decoration-current">priya</a></div>
             </td>
-            <td class="px-4 py-3 text-xs"><span class="text-muted-foreground">—</span></td>
-            <td class="px-4 py-3 text-muted-foreground font-mono text-xs">203.0.113.7</td>
+            <td class="max-lg:hidden px-4 py-3 text-foreground">
+              <span class="text-xs text-muted-foreground mr-1">User</span>
+              <a href="#" class="underline decoration-muted-foreground/40 underline-offset-2 hover:decoration-current">priya</a>
+            </td>
+            <td class="max-sm:hidden px-4 py-3 text-xs"><span class="text-muted-foreground">—</span></td>
+            <td class="max-lg:hidden px-4 py-3 text-muted-foreground font-mono text-xs">203.0.113.7</td>
           </tr>
           <tr class="hover:bg-muted/40" data-action="repo.import" data-target-type="repo">
-            <td class="px-4 py-3 text-muted-foreground whitespace-nowrap">
-              <time datetime="2026-11-05T14:02:31Z">Nov 5, 2026 14:02:31</time>
+            <td class="sm:hidden px-4 py-3 space-y-1.5">
+              <div><p class="text-foreground">Imported a repository</p><code class="text-xs font-mono text-muted-foreground">repo.import</code></div>
+              <div><span class="text-xs text-muted-foreground mr-1">Repository</span> <a href="#" class="underline decoration-muted-foreground/40 underline-offset-2 hover:decoration-current">rchen/warehouse-etl</a></div>
+              <p class="text-xs text-muted-foreground"><span class="font-medium text-foreground"><a href="#" class="underline decoration-muted-foreground/40 underline-offset-2 hover:decoration-current">rchen</a></span> · <time datetime="2026-11-05T14:02:31Z" title="2026-11-05T14:02:31Z" data-local-time="fixed">Nov 5, 2026 14:02 UTC</time> · <span class="whitespace-nowrap font-mono">192.0.2.14</span></p>
             </td>
-            <td class="px-4 py-3 font-medium text-foreground">rchen</td>
-            <td class="px-4 py-3">
-              <code class="text-xs bg-muted border border-border rounded-sm px-1.5 py-0.5 font-mono text-foreground">repo.import</code>
+            <td class="max-sm:hidden px-4 py-3 text-muted-foreground whitespace-nowrap">
+              <time datetime="2026-11-05T14:02:31Z" title="2026-11-05T14:02:31Z" data-local-time="fixed">Nov 5, 2026 14:02 UTC</time>
+              <div class="lg:hidden mt-1 font-medium text-foreground"><a href="#" class="underline decoration-muted-foreground/40 underline-offset-2 hover:decoration-current">rchen</a></div>
+              <div class="lg:hidden mt-0.5 font-mono text-xs">192.0.2.14</div>
             </td>
-            <td class="px-4 py-3 text-foreground">
-              <span class="text-xs text-muted-foreground mr-1">repo</span>
-              rchen/warehouse-etl
+            <td class="max-lg:hidden px-4 py-3 font-medium text-foreground"><a href="#" class="underline decoration-muted-foreground/40 underline-offset-2 hover:decoration-current">rchen</a></td>
+            <td class="max-sm:hidden px-4 py-3">
+              <p class="text-foreground">Imported a repository</p>
+              <code class="text-xs font-mono text-muted-foreground">repo.import</code>
+              <div class="lg:hidden mt-1.5 text-foreground"><span class="text-xs text-muted-foreground mr-1">Repository</span>
+              <a href="#" class="underline decoration-muted-foreground/40 underline-offset-2 hover:decoration-current">rchen/warehouse-etl</a></div>
             </td>
-            <td class="px-4 py-3 text-xs"><span class="text-muted-foreground">—</span></td>
-            <td class="px-4 py-3 text-muted-foreground font-mono text-xs">192.0.2.14</td>
+            <td class="max-lg:hidden px-4 py-3 text-foreground">
+              <span class="text-xs text-muted-foreground mr-1">Repository</span>
+              <a href="#" class="underline decoration-muted-foreground/40 underline-offset-2 hover:decoration-current">rchen/warehouse-etl</a>
+            </td>
+            <td class="max-sm:hidden px-4 py-3 text-xs"><span class="text-muted-foreground">—</span></td>
+            <td class="max-lg:hidden px-4 py-3 text-muted-foreground font-mono text-xs">192.0.2.14</td>
           </tr>
           <tr class="hover:bg-muted/40" data-action="user.password.change" data-target-type="user">
-            <td class="px-4 py-3 text-muted-foreground whitespace-nowrap">
-              <time datetime="2026-11-05T11:47:18Z">Nov 5, 2026 11:47:18</time>
+            <td class="sm:hidden px-4 py-3 space-y-1.5">
+              <div><p class="text-foreground">Changed password</p><code class="text-xs font-mono text-muted-foreground">user.password.change</code></div>
+              <div><span class="text-xs text-muted-foreground mr-1">User</span> <a href="#" class="underline decoration-muted-foreground/40 underline-offset-2 hover:decoration-current">daisy</a></div>
+              <p class="text-xs text-muted-foreground"><span class="font-medium text-foreground"><a href="#" class="underline decoration-muted-foreground/40 underline-offset-2 hover:decoration-current">daisy</a></span> · <time datetime="2026-11-05T11:47:18Z" title="2026-11-05T11:47:18Z" data-local-time="fixed">Nov 5, 2026 11:47 UTC</time> · <span class="whitespace-nowrap font-mono">198.51.100.23</span></p>
             </td>
-            <td class="px-4 py-3 font-medium text-foreground">daisy</td>
-            <td class="px-4 py-3">
-              <code class="text-xs bg-muted border border-border rounded-sm px-1.5 py-0.5 font-mono text-foreground">user.password.change</code>
+            <td class="max-sm:hidden px-4 py-3 text-muted-foreground whitespace-nowrap">
+              <time datetime="2026-11-05T11:47:18Z" title="2026-11-05T11:47:18Z" data-local-time="fixed">Nov 5, 2026 11:47 UTC</time>
+              <div class="lg:hidden mt-1 font-medium text-foreground"><a href="#" class="underline decoration-muted-foreground/40 underline-offset-2 hover:decoration-current">daisy</a></div>
+              <div class="lg:hidden mt-0.5 font-mono text-xs">198.51.100.23</div>
             </td>
-            <td class="px-4 py-3 text-foreground">
-              <span class="text-xs text-muted-foreground mr-1">user</span>
-              daisy
+            <td class="max-lg:hidden px-4 py-3 font-medium text-foreground"><a href="#" class="underline decoration-muted-foreground/40 underline-offset-2 hover:decoration-current">daisy</a></td>
+            <td class="max-sm:hidden px-4 py-3">
+              <p class="text-foreground">Changed password</p>
+              <code class="text-xs font-mono text-muted-foreground">user.password.change</code>
+              <div class="lg:hidden mt-1.5 text-foreground"><span class="text-xs text-muted-foreground mr-1">User</span>
+              <a href="#" class="underline decoration-muted-foreground/40 underline-offset-2 hover:decoration-current">daisy</a></div>
             </td>
-            <td class="px-4 py-3 text-xs"><span class="text-muted-foreground">—</span></td>
-            <td class="px-4 py-3 text-muted-foreground font-mono text-xs">198.51.100.23</td>
+            <td class="max-lg:hidden px-4 py-3 text-foreground">
+              <span class="text-xs text-muted-foreground mr-1">User</span>
+              <a href="#" class="underline decoration-muted-foreground/40 underline-offset-2 hover:decoration-current">daisy</a>
+            </td>
+            <td class="max-sm:hidden px-4 py-3 text-xs"><span class="text-muted-foreground">—</span></td>
+            <td class="max-lg:hidden px-4 py-3 text-muted-foreground font-mono text-xs">198.51.100.23</td>
           </tr>
           <tr class="hover:bg-muted/40" data-action="admin.user.credentials_revoke" data-target-type="user">
-            <td class="px-4 py-3 text-muted-foreground whitespace-nowrap">
-              <time datetime="2026-11-04T19:30:52Z">Nov 4, 2026 19:30:52</time>
+            <td class="sm:hidden px-4 py-3 space-y-1.5">
+              <div><p class="text-foreground">Revoked a user&#x27;s tokens and keys</p><code class="text-xs font-mono text-muted-foreground">admin.user.credentials_revoke</code></div>
+              <div><span class="text-xs text-muted-foreground mr-1">User</span> <a href="#" class="underline decoration-muted-foreground/40 underline-offset-2 hover:decoration-current">tomas</a></div>
+              <p class="text-xs text-muted-foreground"><span class="font-medium text-foreground"><a href="#" class="underline decoration-muted-foreground/40 underline-offset-2 hover:decoration-current">malith</a></span> · <time datetime="2026-11-04T19:30:52Z" title="2026-11-04T19:30:52Z" data-local-time="fixed">Nov 4, 2026 19:30 UTC</time> · <span class="whitespace-nowrap font-mono">203.0.113.7</span></p>
+              <div class="text-xs"><dl class="space-y-0.5 sm:min-w-48"><div class="flex gap-1.5"><dt class="text-muted-foreground shrink-0">access_tokens</dt><dd class="min-w-0 font-mono text-foreground wrap-anywhere">2</dd></div><div class="flex gap-1.5"><dt class="text-muted-foreground shrink-0">oauth_authorizations</dt><dd class="min-w-0 font-mono text-foreground wrap-anywhere">0</dd></div><div class="flex gap-1.5"><dt class="text-muted-foreground shrink-0">ssh_keys</dt><dd class="min-w-0 font-mono text-foreground wrap-anywhere">1</dd></div></dl></div>
             </td>
-            <td class="px-4 py-3 font-medium text-foreground">malith</td>
-            <td class="px-4 py-3">
-              <code class="text-xs bg-muted border border-border rounded-sm px-1.5 py-0.5 font-mono text-foreground">admin.user.credentials_revoke</code>
+            <td class="max-sm:hidden px-4 py-3 text-muted-foreground whitespace-nowrap">
+              <time datetime="2026-11-04T19:30:52Z" title="2026-11-04T19:30:52Z" data-local-time="fixed">Nov 4, 2026 19:30 UTC</time>
+              <div class="lg:hidden mt-1 font-medium text-foreground"><a href="#" class="underline decoration-muted-foreground/40 underline-offset-2 hover:decoration-current">malith</a></div>
+              <div class="lg:hidden mt-0.5 font-mono text-xs">203.0.113.7</div>
             </td>
-            <td class="px-4 py-3 text-foreground">
-              <span class="text-xs text-muted-foreground mr-1">user</span>
-              tomas
+            <td class="max-lg:hidden px-4 py-3 font-medium text-foreground"><a href="#" class="underline decoration-muted-foreground/40 underline-offset-2 hover:decoration-current">malith</a></td>
+            <td class="max-sm:hidden px-4 py-3">
+              <p class="text-foreground">Revoked a user&#x27;s tokens and keys</p>
+              <code class="text-xs font-mono text-muted-foreground">admin.user.credentials_revoke</code>
+              <div class="lg:hidden mt-1.5 text-foreground"><span class="text-xs text-muted-foreground mr-1">User</span>
+              <a href="#" class="underline decoration-muted-foreground/40 underline-offset-2 hover:decoration-current">tomas</a></div>
             </td>
-            <td class="px-4 py-3 text-xs"><dl class="space-y-0.5"><div class="flex gap-1.5"><dt class="text-muted-foreground shrink-0">access_tokens</dt><dd class="font-mono text-foreground break-all">2</dd></div><div class="flex gap-1.5"><dt class="text-muted-foreground shrink-0">oauth_authorizations</dt><dd class="font-mono text-foreground break-all">0</dd></div><div class="flex gap-1.5"><dt class="text-muted-foreground shrink-0">ssh_keys</dt><dd class="font-mono text-foreground break-all">1</dd></div></dl></td>
-            <td class="px-4 py-3 text-muted-foreground font-mono text-xs">203.0.113.7</td>
+            <td class="max-lg:hidden px-4 py-3 text-foreground">
+              <span class="text-xs text-muted-foreground mr-1">User</span>
+              <a href="#" class="underline decoration-muted-foreground/40 underline-offset-2 hover:decoration-current">tomas</a>
+            </td>
+            <td class="max-sm:hidden px-4 py-3 text-xs"><dl class="space-y-0.5 sm:min-w-48"><div class="flex gap-1.5"><dt class="text-muted-foreground shrink-0">access_tokens</dt><dd class="min-w-0 font-mono text-foreground wrap-anywhere">2</dd></div><div class="flex gap-1.5"><dt class="text-muted-foreground shrink-0">oauth_authorizations</dt><dd class="min-w-0 font-mono text-foreground wrap-anywhere">0</dd></div><div class="flex gap-1.5"><dt class="text-muted-foreground shrink-0">ssh_keys</dt><dd class="min-w-0 font-mono text-foreground wrap-anywhere">1</dd></div></dl></td>
+            <td class="max-lg:hidden px-4 py-3 text-muted-foreground font-mono text-xs">203.0.113.7</td>
           </tr>
           <tr class="hover:bg-muted/40" data-action="org.profile.update" data-target-type="org">
-            <td class="px-4 py-3 text-muted-foreground whitespace-nowrap">
-              <time datetime="2026-11-04T15:05:27Z">Nov 4, 2026 15:05:27</time>
+            <td class="sm:hidden px-4 py-3 space-y-1.5">
+              <div><p class="text-foreground">Updated an organization profile</p><code class="text-xs font-mono text-muted-foreground">org.profile.update</code></div>
+              <div><span class="text-xs text-muted-foreground mr-1">Organization</span> <a href="#" class="underline decoration-muted-foreground/40 underline-offset-2 hover:decoration-current">acme-corp</a></div>
+              <p class="text-xs text-muted-foreground"><span class="font-medium text-foreground"><a href="#" class="underline decoration-muted-foreground/40 underline-offset-2 hover:decoration-current">priya</a></span> · <time datetime="2026-11-04T15:05:27Z" title="2026-11-04T15:05:27Z" data-local-time="fixed">Nov 4, 2026 15:05 UTC</time> · <span class="whitespace-nowrap font-mono">192.0.2.88</span></p>
             </td>
-            <td class="px-4 py-3 font-medium text-foreground">priya</td>
-            <td class="px-4 py-3">
-              <code class="text-xs bg-muted border border-border rounded-sm px-1.5 py-0.5 font-mono text-foreground">org.profile.update</code>
+            <td class="max-sm:hidden px-4 py-3 text-muted-foreground whitespace-nowrap">
+              <time datetime="2026-11-04T15:05:27Z" title="2026-11-04T15:05:27Z" data-local-time="fixed">Nov 4, 2026 15:05 UTC</time>
+              <div class="lg:hidden mt-1 font-medium text-foreground"><a href="#" class="underline decoration-muted-foreground/40 underline-offset-2 hover:decoration-current">priya</a></div>
+              <div class="lg:hidden mt-0.5 font-mono text-xs">192.0.2.88</div>
             </td>
-            <td class="px-4 py-3 text-foreground">
-              <span class="text-xs text-muted-foreground mr-1">org</span>
-              acme-corp
+            <td class="max-lg:hidden px-4 py-3 font-medium text-foreground"><a href="#" class="underline decoration-muted-foreground/40 underline-offset-2 hover:decoration-current">priya</a></td>
+            <td class="max-sm:hidden px-4 py-3">
+              <p class="text-foreground">Updated an organization profile</p>
+              <code class="text-xs font-mono text-muted-foreground">org.profile.update</code>
+              <div class="lg:hidden mt-1.5 text-foreground"><span class="text-xs text-muted-foreground mr-1">Organization</span>
+              <a href="#" class="underline decoration-muted-foreground/40 underline-offset-2 hover:decoration-current">acme-corp</a></div>
             </td>
-            <td class="px-4 py-3 text-xs"><span class="text-muted-foreground">—</span></td>
-            <td class="px-4 py-3 text-muted-foreground font-mono text-xs">192.0.2.88</td>
+            <td class="max-lg:hidden px-4 py-3 text-foreground">
+              <span class="text-xs text-muted-foreground mr-1">Organization</span>
+              <a href="#" class="underline decoration-muted-foreground/40 underline-offset-2 hover:decoration-current">acme-corp</a>
+            </td>
+            <td class="max-sm:hidden px-4 py-3 text-xs"><span class="text-muted-foreground">—</span></td>
+            <td class="max-lg:hidden px-4 py-3 text-muted-foreground font-mono text-xs">192.0.2.88</td>
           </tr>
           <tr class="hover:bg-muted/40" data-action="repo.mirror.create" data-target-type="repo">
-            <td class="px-4 py-3 text-muted-foreground whitespace-nowrap">
-              <time datetime="2026-11-04T10:16:44Z">Nov 4, 2026 10:16:44</time>
+            <td class="sm:hidden px-4 py-3 space-y-1.5">
+              <div><p class="text-foreground">Created a pull mirror</p><code class="text-xs font-mono text-muted-foreground">repo.mirror.create</code></div>
+              <div><span class="text-xs text-muted-foreground mr-1">Repository</span> <a href="#" class="underline decoration-muted-foreground/40 underline-offset-2 hover:decoration-current">mkappworks/cloudzilla</a></div>
+              <p class="text-xs text-muted-foreground"><span class="font-medium text-foreground"><a href="#" class="underline decoration-muted-foreground/40 underline-offset-2 hover:decoration-current">yumi</a></span> · <time datetime="2026-11-04T10:16:44Z" title="2026-11-04T10:16:44Z" data-local-time="fixed">Nov 4, 2026 10:16 UTC</time> · <span class="whitespace-nowrap font-mono">198.51.100.41</span></p>
             </td>
-            <td class="px-4 py-3 font-medium text-foreground">yumi</td>
-            <td class="px-4 py-3">
-              <code class="text-xs bg-muted border border-border rounded-sm px-1.5 py-0.5 font-mono text-foreground">repo.mirror.create</code>
+            <td class="max-sm:hidden px-4 py-3 text-muted-foreground whitespace-nowrap">
+              <time datetime="2026-11-04T10:16:44Z" title="2026-11-04T10:16:44Z" data-local-time="fixed">Nov 4, 2026 10:16 UTC</time>
+              <div class="lg:hidden mt-1 font-medium text-foreground"><a href="#" class="underline decoration-muted-foreground/40 underline-offset-2 hover:decoration-current">yumi</a></div>
+              <div class="lg:hidden mt-0.5 font-mono text-xs">198.51.100.41</div>
             </td>
-            <td class="px-4 py-3 text-foreground">
-              <span class="text-xs text-muted-foreground mr-1">repo</span>
-              mkappworks/cloudzilla
+            <td class="max-lg:hidden px-4 py-3 font-medium text-foreground"><a href="#" class="underline decoration-muted-foreground/40 underline-offset-2 hover:decoration-current">yumi</a></td>
+            <td class="max-sm:hidden px-4 py-3">
+              <p class="text-foreground">Created a pull mirror</p>
+              <code class="text-xs font-mono text-muted-foreground">repo.mirror.create</code>
+              <div class="lg:hidden mt-1.5 text-foreground"><span class="text-xs text-muted-foreground mr-1">Repository</span>
+              <a href="#" class="underline decoration-muted-foreground/40 underline-offset-2 hover:decoration-current">mkappworks/cloudzilla</a></div>
             </td>
-            <td class="px-4 py-3 text-xs"><span class="text-muted-foreground">—</span></td>
-            <td class="px-4 py-3 text-muted-foreground font-mono text-xs">198.51.100.41</td>
+            <td class="max-lg:hidden px-4 py-3 text-foreground">
+              <span class="text-xs text-muted-foreground mr-1">Repository</span>
+              <a href="#" class="underline decoration-muted-foreground/40 underline-offset-2 hover:decoration-current">mkappworks/cloudzilla</a>
+            </td>
+            <td class="max-sm:hidden px-4 py-3 text-xs"><span class="text-muted-foreground">—</span></td>
+            <td class="max-lg:hidden px-4 py-3 text-muted-foreground font-mono text-xs">198.51.100.41</td>
           </tr>
           <tr class="hover:bg-muted/40" data-action="user.sessions.revoke" data-target-type="user">
-            <td class="px-4 py-3 text-muted-foreground whitespace-nowrap">
-              <time datetime="2026-11-03T21:08:13Z">Nov 3, 2026 21:08:13</time>
+            <td class="sm:hidden px-4 py-3 space-y-1.5">
+              <div><p class="text-foreground">Signed out all sessions</p><code class="text-xs font-mono text-muted-foreground">user.sessions.revoke</code></div>
+              <div><span class="text-xs text-muted-foreground mr-1">User</span> <a href="#" class="underline decoration-muted-foreground/40 underline-offset-2 hover:decoration-current">rchen</a></div>
+              <p class="text-xs text-muted-foreground"><span class="font-medium text-foreground"><a href="#" class="underline decoration-muted-foreground/40 underline-offset-2 hover:decoration-current">rchen</a></span> · <time datetime="2026-11-03T21:08:13Z" title="2026-11-03T21:08:13Z" data-local-time="fixed">Nov 3, 2026 21:08 UTC</time> · <span class="whitespace-nowrap font-mono">192.0.2.14</span></p>
             </td>
-            <td class="px-4 py-3 font-medium text-foreground">rchen</td>
-            <td class="px-4 py-3">
-              <code class="text-xs bg-muted border border-border rounded-sm px-1.5 py-0.5 font-mono text-foreground">user.sessions.revoke</code>
+            <td class="max-sm:hidden px-4 py-3 text-muted-foreground whitespace-nowrap">
+              <time datetime="2026-11-03T21:08:13Z" title="2026-11-03T21:08:13Z" data-local-time="fixed">Nov 3, 2026 21:08 UTC</time>
+              <div class="lg:hidden mt-1 font-medium text-foreground"><a href="#" class="underline decoration-muted-foreground/40 underline-offset-2 hover:decoration-current">rchen</a></div>
+              <div class="lg:hidden mt-0.5 font-mono text-xs">192.0.2.14</div>
             </td>
-            <td class="px-4 py-3 text-foreground">
-              <span class="text-xs text-muted-foreground mr-1">user</span>
-              rchen
+            <td class="max-lg:hidden px-4 py-3 font-medium text-foreground"><a href="#" class="underline decoration-muted-foreground/40 underline-offset-2 hover:decoration-current">rchen</a></td>
+            <td class="max-sm:hidden px-4 py-3">
+              <p class="text-foreground">Signed out all sessions</p>
+              <code class="text-xs font-mono text-muted-foreground">user.sessions.revoke</code>
+              <div class="lg:hidden mt-1.5 text-foreground"><span class="text-xs text-muted-foreground mr-1">User</span>
+              <a href="#" class="underline decoration-muted-foreground/40 underline-offset-2 hover:decoration-current">rchen</a></div>
             </td>
-            <td class="px-4 py-3 text-xs"><span class="text-muted-foreground">—</span></td>
-            <td class="px-4 py-3 text-muted-foreground font-mono text-xs">192.0.2.14</td>
+            <td class="max-lg:hidden px-4 py-3 text-foreground">
+              <span class="text-xs text-muted-foreground mr-1">User</span>
+              <a href="#" class="underline decoration-muted-foreground/40 underline-offset-2 hover:decoration-current">rchen</a>
+            </td>
+            <td class="max-sm:hidden px-4 py-3 text-xs"><span class="text-muted-foreground">—</span></td>
+            <td class="max-lg:hidden px-4 py-3 text-muted-foreground font-mono text-xs">192.0.2.14</td>
           </tr>
           <tr class="hover:bg-muted/40" data-action="admin.org.owner_add" data-target-type="org">
-            <td class="px-4 py-3 text-muted-foreground whitespace-nowrap">
-              <time datetime="2026-11-03T13:55:00Z">Nov 3, 2026 13:55:00</time>
+            <td class="sm:hidden px-4 py-3 space-y-1.5">
+              <div><p class="text-foreground">Added an organization owner</p><code class="text-xs font-mono text-muted-foreground">admin.org.owner_add</code></div>
+              <div><span class="text-xs text-muted-foreground mr-1">Organization</span> <a href="#" class="underline decoration-muted-foreground/40 underline-offset-2 hover:decoration-current">acme-corp</a></div>
+              <p class="text-xs text-muted-foreground"><span class="font-medium text-foreground"><a href="#" class="underline decoration-muted-foreground/40 underline-offset-2 hover:decoration-current">malith</a></span> · <time datetime="2026-11-03T13:55:00Z" title="2026-11-03T13:55:00Z" data-local-time="fixed">Nov 3, 2026 13:55 UTC</time> · <span class="whitespace-nowrap font-mono">203.0.113.7</span></p>
             </td>
-            <td class="px-4 py-3 font-medium text-foreground">malith</td>
-            <td class="px-4 py-3">
-              <code class="text-xs bg-muted border border-border rounded-sm px-1.5 py-0.5 font-mono text-foreground">admin.org.owner_add</code>
+            <td class="max-sm:hidden px-4 py-3 text-muted-foreground whitespace-nowrap">
+              <time datetime="2026-11-03T13:55:00Z" title="2026-11-03T13:55:00Z" data-local-time="fixed">Nov 3, 2026 13:55 UTC</time>
+              <div class="lg:hidden mt-1 font-medium text-foreground"><a href="#" class="underline decoration-muted-foreground/40 underline-offset-2 hover:decoration-current">malith</a></div>
+              <div class="lg:hidden mt-0.5 font-mono text-xs">203.0.113.7</div>
             </td>
-            <td class="px-4 py-3 text-foreground">
-              <span class="text-xs text-muted-foreground mr-1">org</span>
-              acme-corp
+            <td class="max-lg:hidden px-4 py-3 font-medium text-foreground"><a href="#" class="underline decoration-muted-foreground/40 underline-offset-2 hover:decoration-current">malith</a></td>
+            <td class="max-sm:hidden px-4 py-3">
+              <p class="text-foreground">Added an organization owner</p>
+              <code class="text-xs font-mono text-muted-foreground">admin.org.owner_add</code>
+              <div class="lg:hidden mt-1.5 text-foreground"><span class="text-xs text-muted-foreground mr-1">Organization</span>
+              <a href="#" class="underline decoration-muted-foreground/40 underline-offset-2 hover:decoration-current">acme-corp</a></div>
             </td>
-            <td class="px-4 py-3 text-xs"><span class="text-muted-foreground">—</span></td>
-            <td class="px-4 py-3 text-muted-foreground font-mono text-xs">203.0.113.7</td>
+            <td class="max-lg:hidden px-4 py-3 text-foreground">
+              <span class="text-xs text-muted-foreground mr-1">Organization</span>
+              <a href="#" class="underline decoration-muted-foreground/40 underline-offset-2 hover:decoration-current">acme-corp</a>
+            </td>
+            <td class="max-sm:hidden px-4 py-3 text-xs"><span class="text-muted-foreground">—</span></td>
+            <td class="max-lg:hidden px-4 py-3 text-muted-foreground font-mono text-xs">203.0.113.7</td>
           </tr>
     </tbody>
   </table>
   <div id="audit-empty" class="hidden text-center py-12 text-muted-foreground">
-    <p>No audit log entries found.</p>
+    <p>No entries match these filters:</p>
+    <p id="audit-empty-filters" class="mt-1 text-sm text-foreground"></p>
+    <div class="mt-4">
+      <a href="audit_log.html" id="audit-clear" class="inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors border border-input bg-transparent hover:bg-accent hover:text-accent-foreground h-9 px-4 text-sm">Clear filters</a>
+    </div>
   </div>
 </div>
 
-<div id="audit-pager" class="flex justify-between items-center text-sm">
-  <span class="text-muted-foreground">Page 1 of 3</span>
-  <div class="flex gap-2">
-    <a href="#" class="px-3 py-1 bg-muted text-foreground rounded-sm hover:bg-muted transition-colors">Next &rarr;</a>
-  </div>
-</div>
+<nav class="mt-6 flex items-center justify-center gap-4 text-[12px]" aria-label="Pagination" id="audit-pager">
+  <span class="h-8 px-3 border border-border rounded-md text-muted-foreground inline-flex items-center gap-1.5 opacity-50" aria-disabled="true">← Previous</span>
+  <span class="font-mono text-muted-foreground">Page 1 of 3</span>
+  <a href="#" class="h-8 px-3 border border-input rounded-md text-muted-foreground inline-flex items-center gap-1.5 hover:bg-muted">Next →</a>
+</nav>
 </div>
 </main>
 
@@ -264,22 +430,69 @@
 (function () {
   var action = document.getElementById('filter-action');
   var type = document.getElementById('filter-target-type');
+  var actor = document.getElementById('filter-actor');
   var rows = document.querySelectorAll('#audit-table tbody tr');
+  var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  var days = {};
+
+  // Mock only: the real field is the DatePicker calendar; here a native picker stands in for it.
+  document.querySelectorAll('[data-date]').forEach(function (box) {
+    var btn = box.querySelector('button'), input = box.querySelector('input[type=date]'), hidden = box.querySelector('input[type=hidden]');
+    btn.addEventListener('click', function () { if (input.showPicker) input.showPicker(); else input.focus(); });
+    input.addEventListener('change', function () {
+      var p = input.value.split('-');
+      hidden.value = input.value;
+      btn.firstChild.textContent = input.value ? MONTHS[+p[1] - 1] + ' ' + (+p[2]) + ', ' + p[0] : 'Any day';
+      btn.firstChild.className = input.value ? '' : 'text-muted-foreground';
+    });
+    days[box.dataset.date] = hidden;
+  });
+  function clearDates() {
+    document.querySelectorAll('[data-date]').forEach(function (box) {
+      var input = box.querySelector('input[type=date]');
+      input.value = '';
+      input.dispatchEvent(new Event('change'));
+    });
+  }
+
+  function describe() {
+    var out = [];
+    if (actor.value.trim()) out.push('actor starts with \u201c' + actor.value.trim() + '\u201d');
+    if (action.value) out.push('action: ' + action.options[action.selectedIndex].text.replace(/ \(.*\)$/, ''));
+    if (type.value) out.push('target: ' + type.options[type.selectedIndex].text);
+    if (days.From.value) out.push('from ' + label(days.From.value));
+    if (days.Through.value) out.push('through ' + label(days.Through.value));
+    return out;
+  }
+  function label(v) { var p = v.split('-'); return MONTHS[+p[1] - 1] + ' ' + (+p[2]) + ', ' + p[0]; }
+
   function apply() {
-    var a = action.value.trim().toLowerCase();
-    var t = type.value.trim().toLowerCase();
-    var filtered = !!(a || t);
+    var a = action.value;
+    var t = type.value;
+    var who = actor.value.trim().toLowerCase();
+    var from = days.From.value, to = days.Through.value;
+    var filtered = !!(a || t || who || from || to);
     var shown = 0;
     rows.forEach(function (r) {
-      var ok = (!a || r.dataset.action.indexOf(a) === 0) && (!t || r.dataset.targetType === t);
+      var day = r.querySelector('time').getAttribute('datetime').slice(0, 10);
+      var ok = (!a || r.dataset.action === a) && (!t || r.dataset.targetType === t) &&
+        (!who || r.cells[2].textContent.trim().toLowerCase().indexOf(who) === 0) &&
+        (!from || day >= from) && (!to || day <= to);
       r.classList.toggle('hidden', !ok);
       if (ok) shown++;
     });
     document.getElementById('audit-table').classList.toggle('hidden', shown === 0);
     document.getElementById('audit-empty').classList.toggle('hidden', shown !== 0);
+    document.getElementById('audit-empty-filters').textContent = describe().join(' \u00b7 ');
     document.getElementById('audit-pager').classList.toggle('hidden', filtered);
     var n = filtered ? shown : 126;
     document.getElementById('audit-count').textContent = n + (n === 1 ? ' entry' : ' entries');
+  }
+  function reset(e) {
+    e.preventDefault();
+    action.value = ''; type.value = ''; actor.value = '';
+    clearDates();
+    apply();
   }
 
   // Mirrors the SortHeader links: the sorted column flips, a new one starts newest first (time) or A to Z.
@@ -288,9 +501,9 @@
   var heads = document.querySelectorAll('#audit-table th a[data-sort]');
   var cells = {
     time: function (r) { return r.querySelector('time').getAttribute('datetime'); },
-    actor: function (r) { return r.cells[1].textContent.trim().toLowerCase(); },
+    actor: function (r) { return r.cells[2].textContent.trim().toLowerCase(); },
     action: function (r) { return r.dataset.action; },
-    target: function (r) { return r.cells[3].textContent.replace(/\s+/g, ' ').trim().toLowerCase(); }
+    target: function (r) { return r.cells[4].textContent.replace(/\s+/g, ' ').trim().toLowerCase(); }
   };
   function sortRows() {
     var sign = sortDesc ? -1 : 1;
@@ -300,10 +513,15 @@
     }).forEach(function (r) { tbody.appendChild(r); });
     heads.forEach(function (a) {
       var on = a.dataset.sort === sortKey;
-      var th = a.parentNode;
-      if (on) th.setAttribute('aria-sort', sortDesc ? 'descending' : 'ascending'); else th.removeAttribute('aria-sort');
+      var th = a.parentNode, dir = sortDesc ? 'descending' : 'ascending';
+      if (th.matches('[data-sort-strip]')) {
+        if (on) { a.setAttribute('aria-current', 'true'); a.setAttribute('aria-label', a.textContent.trim() + ', sorted ' + dir); }
+        else { a.removeAttribute('aria-current'); a.removeAttribute('aria-label'); }
+      } else if (on) th.setAttribute('aria-sort', dir); else th.removeAttribute('aria-sort');
       a.classList.toggle('text-foreground', on);
-      a.querySelector('span').innerHTML = on ? (sortDesc ? '\u2193' : '\u2191') : '<span class="opacity-40">\u2195</span>';
+      var icon = a.querySelector('svg');
+      icon.innerHTML = on ? (sortDesc ? '<path d="M7 10l5 5 5-5"></path>' : '<path d="M7 14l5-5 5 5"></path>') : '<path d="M8 9l4-4 4 4M8 15l4 4 4-4"></path>';
+      icon.classList.toggle('text-muted-foreground/60', !on);
     });
   }
   heads.forEach(function (a) {
@@ -316,11 +534,8 @@
     });
   });
   document.getElementById('audit-filter').addEventListener('submit', function (e) { e.preventDefault(); apply(); });
-  document.getElementById('audit-reset').addEventListener('click', function (e) {
-    e.preventDefault();
-    action.value = ''; type.value = '';
-    apply();
-  });
+  document.getElementById('audit-reset').addEventListener('click', reset);
+  document.getElementById('audit-clear').addEventListener('click', reset);
 })();
 </script>
 <script src="shell.js"></script>
@@ -356,16 +571,22 @@
     if (spec.indexOf('card:') === 0) return card(scope.querySelector(spec.slice(5)));
     return scope.querySelector(spec);
   }
+  // Fields stay in the document, unseen, because the page's own scripts read them.
+  function drop(n) { if (n.querySelector('input, select, textarea')) n.style.display = 'none'; else n.remove(); }
   // '&click' puts a mock into one of its states first; '&hide' drops elements (comma-separated selectors).
   if (q.get('click')) { var c = document.querySelector(q.get('click')); if (c) c.click(); }
   (q.get('hide') || '').split(',').filter(Boolean).forEach(function (sel) {
-    try { document.querySelectorAll(sel).forEach(function (n) { n.remove(); }); } catch (e) { /* a bad selector hides nothing */ }
+    try { document.querySelectorAll(sel).forEach(drop); } catch (e) { /* a bad selector hides nothing */ }
   });
   var el = resolve(frag);
   if (!el) return;
   // A narrower-than-frame component (the sign-in card) sits centered, as it does on its own page.
   el.style.margin = '0 auto';
-  document.body.replaceChildren(el);
+  // The page's own dialogs come along, closed, so a story can go through a confirmation. Inert, they never take focus
+  // from the site around the frame.
+  var dialogs = Array.prototype.filter.call(document.querySelectorAll('dialog'), function (d) { return !el.contains(d); });
+  dialogs.forEach(function (d) { d.inert = true; });
+  document.body.replaceChildren.apply(document.body, [el].concat(dialogs));
   document.body.className = 'antialiased font-sans text-foreground';
   document.body.style.cssText = 'margin:0;padding:1px;background:transparent';
   root.style.background = 'transparent';
@@ -403,6 +624,8 @@
     el.querySelectorAll('*').forEach(function (n) {
       // Content below the '&until' cut is hidden, so its wide log lines mustn't shrink what is shown.
       if (n.getBoundingClientRect().top >= cut) return;
+      // Tab strips scroll sideways in the app too.
+      if (n.closest('nav')) return;
       var d = n.scrollWidth - n.clientWidth;
       if (d > extra && /auto|scroll/.test(getComputedStyle(n).overflowX)) extra = d;
     });
@@ -426,5 +649,6 @@
   setTimeout(post, 600);
 })();
 </script>
+<i id="cz-demo-end" hidden></i>
 </body>
 </html>

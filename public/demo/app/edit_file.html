@@ -2,7 +2,8 @@
 <html lang="en" class="dark">
 <head>
 <meta name="robots" content="noindex" />
-<script>if (window.self !== window.top) { var t = null; try { t = localStorage.getItem('cz-site-theme'); } catch (e) {} if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; document.documentElement.className = t; } else { try { var s = localStorage.getItem('cz-theme'); if (s === 'light' || (!s && matchMedia('(prefers-color-scheme: light)').matches)) { document.documentElement.classList.remove('dark'); document.documentElement.classList.add('light'); } } catch (e) {} }</script>
+<link rel="expect" href="#cz-demo-end" blocking="render" />
+<script>(function () { var t = null; try { t = localStorage.getItem('cz-site-theme'); } catch (e) {} if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; document.documentElement.className = t; })();</script>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Editing internal/router/router.go · mkappworks/cloudzilla — Cloudzilla</title>
@@ -10,6 +11,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Geist:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  /* Static approximation of tools/codemirror/entry.js; the real editor replaces the textarea in the app. */
+  .cz-editor{--cz-kw:#cf222e;--cz-str:#0a3069;--cz-com:#57606a;--cz-fn:#6639ba}
+  .dark .cz-editor{--cz-kw:#ff7b72;--cz-str:#a5d6ff;--cz-com:#8b949e;--cz-fn:#d2a8ff}
+  .cz-editor .k{color:var(--cz-kw)}.cz-editor .s{color:var(--cz-str)}.cz-editor .c{color:var(--cz-com);font-style:italic}.cz-editor .f{color:var(--cz-fn)}
+</style>
 </head>
 <body class="min-h-screen flex flex-col antialiased font-sans">
 <div id="cz-demo-bar" style="position:relative;z-index:100;display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;padding:7px 16px;font:500 12px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;background:#16171a;color:#fafaf9">
@@ -23,30 +30,36 @@
 <main id="main-content" tabindex="-1" class="max-w-[1400px] mx-auto px-6 pt-6 pb-20 flex-1 w-full">
   <div class="space-y-6 max-w-5xl">
     <section aria-labelledby="editfile-title">
-      <p class="font-mono text-[11px] text-muted-foreground uppercase tracking-wider mb-2">
+      <p class="font-mono text-xs text-muted-foreground uppercase tracking-wider mb-2">
         <a href="repo.html" class="hover:underline">cloudzilla</a>
         <span aria-hidden="true">·</span>
         Edit file
       </p>
       <h1 id="editfile-title" class="text-2xl font-semibold tracking-tight break-all">Editing internal/router/router.go</h1>
       <p class="text-[13px] text-muted-foreground mt-1">
-        Committing to
+        Based on
         <span class="font-mono text-foreground">main</span>
       </p>
     </section>
 
     <div data-mock-only class="flex flex-wrap items-center gap-2 text-[12px] text-muted-foreground">
       <span>Mock state:</span>
-      <button type="button" data-ef-state="open" class="h-7 px-2.5 border border-border rounded-md hover:bg-accent">Just opened</button>
-      <button type="button" data-ef-state="clean" class="h-7 px-2.5 border border-border rounded-md hover:bg-accent">Clean merge</button>
-      <button type="button" data-ef-state="conflict" class="h-7 px-2.5 border border-border rounded-md hover:bg-accent">Conflict markers</button>
-      <button type="button" data-ef-state="markers" class="h-7 px-2.5 border border-border rounded-md hover:bg-accent">Markers refused</button>
-      <button type="button" data-ef-state="deleted" class="h-7 px-2.5 border border-border rounded-md hover:bg-accent">Deleted upstream</button>
-      <button type="button" data-ef-state="protected" class="h-7 px-2.5 border border-border rounded-md hover:bg-accent">Protected branch</button>
-      <button type="button" data-ef-state="secret" class="h-7 px-2.5 border border-border rounded-md hover:bg-accent">Secret refused</button>
-      <button type="button" data-ef-state="taken" class="h-7 px-2.5 border border-border rounded-md hover:bg-accent">Branch name taken</button>
+      <button type="button" data-ef-state="open" class="h-7 px-2.5 border border-input rounded-md hover:bg-accent">Just opened</button>
+      <button type="button" data-ef-state="clean" class="h-7 px-2.5 border border-input rounded-md hover:bg-accent">Clean merge</button>
+      <button type="button" data-ef-state="conflict" class="h-7 px-2.5 border border-input rounded-md hover:bg-accent">Conflict markers</button>
+      <button type="button" data-ef-state="markers" class="h-7 px-2.5 border border-input rounded-md hover:bg-accent">Markers refused</button>
+      <button type="button" data-ef-state="deleted" class="h-7 px-2.5 border border-input rounded-md hover:bg-accent">Deleted upstream</button>
+      <button type="button" data-ef-state="protected" class="h-7 px-2.5 border border-input rounded-md hover:bg-accent">Protected branch</button>
+      <button type="button" data-ef-state="secret" class="h-7 px-2.5 border border-input rounded-md hover:bg-accent">Secret refused</button>
+      <button type="button" data-ef-state="taken" class="h-7 px-2.5 border border-input rounded-md hover:bg-accent">Branch name taken</button>
     </div>
 
+    <div id="ef-secret" role="alert" class="hidden text-sm bg-destructive/10 border border-destructive/40 rounded-md px-3 py-2.5 space-y-1">
+      <p class="font-medium text-destructive">Commit blocked: this file contains a secret</p>
+      <p>AWS access key ID on line 3 of internal/router/router.go.</p>
+      <p class="text-muted-foreground">Remove it and commit again. If it isn’t a live secret, a writer can allow it from the alert.</p>
+      <p><a href="security_secret_alert.html" class="font-medium underline underline-offset-2 hover:text-foreground">View the security alert</a></p>
+    </div>
     <div id="ef-alert" role="alert" class="hidden text-sm text-destructive bg-destructive/10 border border-destructive/40 rounded-md px-3 py-2"><p></p></div>
     <div id="ef-notice" role="status" class="hidden text-sm bg-muted/50 border border-border rounded-md px-3 py-2"><p></p></div>
     <section id="ef-upstream" aria-labelledby="editfile-upstream" class="hidden space-y-2">
@@ -77,13 +90,31 @@
         </div>
         <div id="ef-pane-edit" role="tabpanel" aria-labelledby="ef-tab-edit" class="p-5 space-y-4">
         <div>
-          <label for="ef-path" class="block text-[12px] font-medium mb-1.5">File path</label>
-          <input id="ef-path" name="path" type="text" value="internal/router/router.go" required class="w-full h-9 px-3 text-[13px] font-mono bg-background border border-input rounded-md focus:outline-hidden focus:ring-2 focus:ring-ring" />
-          <p class="text-[11px] text-muted-foreground mt-1">Change the path to rename or move the file.</p>
+          <label for="ef-path" class="block text-[12px] font-medium mb-1.5">File path <span class="text-destructive ml-0.5" aria-hidden="true">*</span></label>
+          <input id="ef-path" name="path" type="text" value="internal/router/router.go" required class="w-full h-9 px-3 text-[13px] font-mono bg-field border border-input rounded-md focus:outline-hidden focus:ring-2 focus:ring-ring" />
+          <p class="text-xs text-muted-foreground mt-1">Change the path to rename or move the file.</p>
         </div>
         <div data-field>
           <label for="ef-content" class="block text-[12px] font-medium mb-1.5">Contents</label>
-          <textarea id="ef-content" name="content" rows="24" spellcheck="false" class="w-full px-3 py-2 text-[13px] font-mono bg-background border border-input rounded-md focus:outline-hidden focus:ring-2 focus:ring-ring resize-y aria-invalid:border-destructive">
+          <div class="cz-editor rounded-md border border-input bg-field text-[13px] font-mono leading-6 py-2 overflow-auto max-h-[70vh] min-h-96 focus-within:ring-2 focus-within:ring-ring" role="textbox" aria-multiline="true" aria-label="internal/router/router.go" tabindex="0">
+          <div class="flex"><span class="w-10 shrink-0 select-none pr-2 text-right text-muted-foreground bg-muted border-r border-border">1</span><span class="pl-3 whitespace-pre"><span class="k">package</span> router</span></div>
+          <div class="flex"><span class="w-10 shrink-0 select-none pr-2 text-right text-muted-foreground bg-muted border-r border-border">2</span><span class="pl-3 whitespace-pre"></span></div>
+          <div class="flex"><span class="w-10 shrink-0 select-none pr-2 text-right text-muted-foreground bg-muted border-r border-border">3</span><span class="pl-3 whitespace-pre"><span class="k">import</span> (</span></div>
+          <div class="flex"><span class="w-10 shrink-0 select-none pr-2 text-right text-muted-foreground bg-muted border-r border-border">4</span><span class="pl-3 whitespace-pre">	<span class="s">"net/http"</span></span></div>
+          <div class="flex"><span class="w-10 shrink-0 select-none pr-2 text-right text-muted-foreground bg-muted border-r border-border">5</span><span class="pl-3 whitespace-pre"></span></div>
+          <div class="flex"><span class="w-10 shrink-0 select-none pr-2 text-right text-muted-foreground bg-muted border-r border-border">6</span><span class="pl-3 whitespace-pre">	<span class="s">"github.com/go-chi/chi/v5"</span></span></div>
+          <div class="flex"><span class="w-10 shrink-0 select-none pr-2 text-right text-muted-foreground bg-muted border-r border-border">7</span><span class="pl-3 whitespace-pre">	<span class="s">"github.com/mkappworks-dev/cloudzilla-app/internal/handler"</span></span></div>
+          <div class="flex"><span class="w-10 shrink-0 select-none pr-2 text-right text-muted-foreground bg-muted border-r border-border">8</span><span class="pl-3 whitespace-pre">)</span></div>
+          <div class="flex"><span class="w-10 shrink-0 select-none pr-2 text-right text-muted-foreground bg-muted border-r border-border">9</span><span class="pl-3 whitespace-pre"></span></div>
+          <div class="flex"><span class="w-10 shrink-0 select-none pr-2 text-right text-muted-foreground bg-muted border-r border-border">10</span><span class="pl-3 whitespace-pre"><span class="c">// New returns a chi router with all Cloudzilla routes registered.</span></span></div>
+          <div class="flex"><span class="w-10 shrink-0 select-none pr-2 text-right text-muted-foreground bg-muted border-r border-border">11</span><span class="pl-3 whitespace-pre"><span class="k">func</span> <span class="f">New</span>(h *handler.Handlers) http.Handler {</span></div>
+          <div class="flex"><span class="w-10 shrink-0 select-none pr-2 text-right text-muted-foreground bg-muted border-r border-border">12</span><span class="pl-3 whitespace-pre">	r := chi.<span class="f">NewRouter</span>()</span></div>
+          <div class="flex"><span class="w-10 shrink-0 select-none pr-2 text-right text-muted-foreground bg-muted border-r border-border">13</span><span class="pl-3 whitespace-pre"></span></div>
+          <div class="flex"><span class="w-10 shrink-0 select-none pr-2 text-right text-muted-foreground bg-muted border-r border-border">14</span><span class="pl-3 whitespace-pre">	r.<span class="f">Get</span>(<span class="s">"/"</span>, h.Home)</span></div>
+          <div class="flex"><span class="w-10 shrink-0 select-none pr-2 text-right text-muted-foreground bg-muted border-r border-border">15</span><span class="pl-3 whitespace-pre">	<span class="k">return</span> r</span></div>
+          <div class="flex"><span class="w-10 shrink-0 select-none pr-2 text-right text-muted-foreground bg-muted border-r border-border">16</span><span class="pl-3 whitespace-pre">}</span></div>
+          </div>
+          <textarea id="ef-content" name="content" rows="24" spellcheck="false" hidden class="w-full px-3 py-2 text-[13px] font-mono bg-field border border-input rounded-md focus:outline-hidden focus:ring-2 focus:ring-ring resize-y aria-invalid:border-destructive">
 package router
  
 import (
@@ -144,9 +175,9 @@ func New(h *handler.Handlers) http.Handler {
                       <tr><td colspan="4" class="bg-primary/10 text-foreground px-4 py-1 select-none">@@ -12,7 +12,8 @@</td></tr>
                       <tr><td class="select-none text-muted-foreground text-right pr-2 pl-4 py-0.5 w-10 align-top border-r border-border">12</td><td class="select-none text-muted-foreground text-right pr-2 pl-2 py-0.5 w-10 align-top border-r border-border">12</td><td class="select-none px-2 py-0.5 w-4 align-top text-muted-foreground">&nbsp;</td><td class="pl-2 pr-4 py-0.5 whitespace-pre align-top">	r := chi.NewRouter()</td></tr>
                       <tr><td class="select-none text-muted-foreground text-right pr-2 pl-4 py-0.5 w-10 align-top border-r border-border">13</td><td class="select-none text-muted-foreground text-right pr-2 pl-2 py-0.5 w-10 align-top border-r border-border">13</td><td class="select-none px-2 py-0.5 w-4 align-top text-muted-foreground">&nbsp;</td><td class="pl-2 pr-4 py-0.5 whitespace-pre align-top"> </td></tr>
-                      <tr class="bg-destructive/6 dark:bg-destructive/10"><td class="select-none text-muted-foreground text-right pr-2 pl-4 py-0.5 w-10 align-top border-r border-border">14</td><td class="select-none text-muted-foreground text-right pr-2 pl-2 py-0.5 w-10 align-top border-r border-border"></td><td class="select-none px-2 py-0.5 w-4 align-top text-destructive">-</td><td class="pl-2 pr-4 py-0.5 whitespace-pre align-top">	r.Get("/", h.Home)</td></tr>
-                      <tr class="bg-success/6 dark:bg-success/10"><td class="select-none text-muted-foreground text-right pr-2 pl-4 py-0.5 w-10 align-top border-r border-border"></td><td class="select-none text-muted-foreground text-right pr-2 pl-2 py-0.5 w-10 align-top border-r border-border">14</td><td class="select-none px-2 py-0.5 w-4 align-top text-success">+</td><td class="pl-2 pr-4 py-0.5 whitespace-pre align-top">	r.Get("/", h.PageHome)</td></tr>
-                      <tr class="bg-success/6 dark:bg-success/10"><td class="select-none text-muted-foreground text-right pr-2 pl-4 py-0.5 w-10 align-top border-r border-border"></td><td class="select-none text-muted-foreground text-right pr-2 pl-2 py-0.5 w-10 align-top border-r border-border">15</td><td class="select-none px-2 py-0.5 w-4 align-top text-success">+</td><td class="pl-2 pr-4 py-0.5 whitespace-pre align-top">	r.Get("/healthz", h.Healthz)</td></tr>
+                      <tr class="bg-diff-del"><td class="select-none text-muted-foreground text-right pr-2 pl-4 py-0.5 w-10 align-top border-r border-border">14</td><td class="select-none text-muted-foreground text-right pr-2 pl-2 py-0.5 w-10 align-top border-r border-border"></td><td class="select-none px-2 py-0.5 w-4 align-top text-destructive">-</td><td class="pl-2 pr-4 py-0.5 whitespace-pre align-top">	r.Get("/", h.Home)</td></tr>
+                      <tr class="bg-diff-add"><td class="select-none text-muted-foreground text-right pr-2 pl-4 py-0.5 w-10 align-top border-r border-border"></td><td class="select-none text-muted-foreground text-right pr-2 pl-2 py-0.5 w-10 align-top border-r border-border">14</td><td class="select-none px-2 py-0.5 w-4 align-top text-success">+</td><td class="pl-2 pr-4 py-0.5 whitespace-pre align-top">	r.Get("/", h.PageHome)</td></tr>
+                      <tr class="bg-diff-add"><td class="select-none text-muted-foreground text-right pr-2 pl-4 py-0.5 w-10 align-top border-r border-border"></td><td class="select-none text-muted-foreground text-right pr-2 pl-2 py-0.5 w-10 align-top border-r border-border">15</td><td class="select-none px-2 py-0.5 w-4 align-top text-success">+</td><td class="pl-2 pr-4 py-0.5 whitespace-pre align-top">	r.Get("/healthz", h.Healthz)</td></tr>
                       <tr><td class="select-none text-muted-foreground text-right pr-2 pl-4 py-0.5 w-10 align-top border-r border-border">15</td><td class="select-none text-muted-foreground text-right pr-2 pl-2 py-0.5 w-10 align-top border-r border-border">16</td><td class="select-none px-2 py-0.5 w-4 align-top text-muted-foreground">&nbsp;</td><td class="pl-2 pr-4 py-0.5 whitespace-pre align-top">	r.Get("/explore", h.Explore)</td></tr>
                     </tbody>
                   </table>
@@ -160,7 +191,7 @@ func New(h *handler.Handlers) http.Handler {
       <div class="rounded-md border border-border bg-card p-5 flex flex-col gap-5">
         <div>
           <label for="ef-message" class="block text-[12px] font-medium mb-1.5">Commit message</label>
-          <input id="ef-message" name="message" type="text" value="" placeholder="Update internal/router/router.go" class="w-full h-9 px-3 text-[13px] bg-background border border-input rounded-md placeholder:text-muted-foreground focus:outline-hidden focus:ring-2 focus:ring-ring" />
+          <input id="ef-message" name="message" type="text" value="" placeholder="Update internal/router/router.go" class="w-full h-9 px-3 text-[13px] bg-field border border-input rounded-md placeholder:text-muted-foreground focus:outline-hidden focus:ring-2 focus:ring-ring" />
         </div>
         <fieldset class="flex flex-col gap-3">
           <legend class="block text-[12px] font-medium mb-1.5">Commit to</legend>
@@ -177,15 +208,17 @@ func New(h *handler.Handlers) http.Handler {
           </label>
           <div id="ef-branch-field" data-field class="hidden ml-6">
             <label for="ef-branch" class="block text-[12px] font-medium mb-1.5">New branch name</label>
-            <input id="ef-branch" name="new_branch" type="text" value="alice-patch-1" spellcheck="false" autocomplete="off" class="w-full max-w-sm h-9 px-3 text-[13px] font-mono bg-background border border-input rounded-md focus:outline-hidden focus:ring-2 focus:ring-ring aria-invalid:border-destructive" />
+            <input id="ef-branch" name="new_branch" type="text" value="alice-patch-1" spellcheck="false" autocomplete="off" class="w-full max-w-sm h-9 px-3 text-[13px] font-mono bg-field border border-input rounded-md focus:outline-hidden focus:ring-2 focus:ring-ring aria-invalid:border-destructive" />
             <p id="ef-branch-error" data-field-error class="hidden mt-1.5 text-xs text-destructive"></p>
           </div>
         </fieldset>
       </div>
 
-      <div class="flex items-center justify-end gap-2">
-        <a href="blob.html" class="h-9 px-3 inline-flex items-center text-[13px] border border-border rounded-md hover:bg-accent">Cancel</a>
+      <p class="text-[12px] text-muted-foreground"><span class="text-destructive" aria-hidden="true">*</span> Required</p>
+      <div class="flex flex-wrap items-center gap-2">
         <button type="submit" class="h-9 px-4 inline-flex items-center text-[13px] bg-primary text-primary-foreground rounded-md hover:bg-primary/90 font-medium"id="ef-submit">Commit changes</button>
+        <p class="text-[13px] text-muted-foreground min-w-0 break-words">to <span id="ef-note-new" class="hidden">a new branch from </span><span class="font-mono text-foreground">main</span></p>
+        <a href="blob.html" class="h-9 px-3 inline-flex items-center text-[13px] text-muted-foreground rounded-md hover:bg-accent hover:text-foreground">Cancel</a>
       </div>
     </form>
   </div>
@@ -193,6 +226,7 @@ func New(h *handler.Handlers) http.Handler {
 
 <div id="cz-footer"></div>
 
+<script src="assets/demo-code.js"></script>
 <script src="shell.js"></script>
 <script>
 (function () {
@@ -257,8 +291,8 @@ func New(h *handler.Handlers) http.Handler {
     body.innerHTML = '<tr><td colspan="4" class="bg-primary/10 text-foreground px-4 py-1 select-none">@@ -12,5 +12,6 @@</td></tr>';
     rows.forEach(function (r) {
       var tr = document.createElement('tr');
-      if (r[2] === '-') tr.className = 'bg-destructive/6 dark:bg-destructive/10';
-      if (r[2] === '+') tr.className = 'bg-success/6 dark:bg-success/10';
+      if (r[2] === '-') tr.className = 'bg-diff-del';
+      if (r[2] === '+') tr.className = 'bg-diff-add';
       var tone = r[2] === '-' ? 'text-destructive' : r[2] === '+' ? 'text-success' : 'text-muted-foreground';
       tr.innerHTML = '<td class="' + numCls + ' pr-2 pl-4">' + r[0] + '</td><td class="' + numCls + ' pr-2 pl-2">' + r[1] +
         '</td><td class="select-none px-2 py-0.5 w-4 align-top ' + tone + '">' + (r[2] === ' ' ? '&nbsp;' : r[2]) +
@@ -275,7 +309,7 @@ func New(h *handler.Handlers) http.Handler {
     conflict: { text: conflicted, alert: CHANGED, upstream: true, notice: '1 conflict needs resolving. Edit each block between the \u201c<<<<<<< your changes\u201d and \u201c>>>>>>> main (current)\u201d lines, delete the marker lines, then commit.' },
     markers: { text: conflicted, upstream: true, error: 'Remove the \u201c<<<<<<< your changes\u201d and \u201c>>>>>>> main (current)\u201d lines before committing.' },
     protected: { text: base, locked: true },
-    secret: { text: base + 'AWS_ACCESS_KEY_ID=AKIAIOSFODNN7EXAMPLE\n', alert: 'secret detected: aws_access_key_id in internal/router/router.go:3; if it is not a live secret, a writer can allow it at http://localhost:8080/alice/demo/security/secrets/1' },
+    secret: { text: base + 'AWS_ACCESS_KEY_ID=AKIAIOSFODNN7EXAMPLE\n', secret: true },
     taken: { text: base, branch: 'main', branchError: 'A branch named main already exists. Pick another name.' },
     deleted: { text: mine, alert: 'This file was deleted or moved on main after you opened it, so your changes weren\u2019t committed.', notice: 'internal/router/router.go no longer exists on main, so there is nothing to merge your changes into. Copy your text before you leave.' }
   };
@@ -291,6 +325,7 @@ func New(h *handler.Handlers) http.Handler {
   function target() { return form.querySelector('input[name="target"]:checked').value; }
   function syncTarget() {
     document.getElementById('ef-branch-field').classList.toggle('hidden', target() !== 'branch');
+    document.getElementById('ef-note-new').classList.toggle('hidden', target() !== 'branch');
     document.getElementById('ef-submit').textContent = target() === 'branch' ? 'Propose changes' : 'Commit changes';
   }
   function clearBranchError() {
@@ -324,6 +359,7 @@ func New(h *handler.Handlers) http.Handler {
     applyTarget(st);
     content.value = st.text;
     setBox('ef-alert', st.alert);
+    document.getElementById('ef-secret').classList.toggle('hidden', !st.secret);
     setBox('ef-notice', st.notice);
     document.getElementById('ef-upstream').classList.toggle('hidden', !st.upstream);
     var err = document.getElementById('ef-content-error');
@@ -391,16 +427,22 @@ document.getElementById('editfile-form').addEventListener('submit', function (e)
     if (spec.indexOf('card:') === 0) return card(scope.querySelector(spec.slice(5)));
     return scope.querySelector(spec);
   }
+  // Fields stay in the document, unseen, because the page's own scripts read them.
+  function drop(n) { if (n.querySelector('input, select, textarea')) n.style.display = 'none'; else n.remove(); }
   // '&click' puts a mock into one of its states first; '&hide' drops elements (comma-separated selectors).
   if (q.get('click')) { var c = document.querySelector(q.get('click')); if (c) c.click(); }
   (q.get('hide') || '').split(',').filter(Boolean).forEach(function (sel) {
-    try { document.querySelectorAll(sel).forEach(function (n) { n.remove(); }); } catch (e) { /* a bad selector hides nothing */ }
+    try { document.querySelectorAll(sel).forEach(drop); } catch (e) { /* a bad selector hides nothing */ }
   });
   var el = resolve(frag);
   if (!el) return;
   // A narrower-than-frame component (the sign-in card) sits centered, as it does on its own page.
   el.style.margin = '0 auto';
-  document.body.replaceChildren(el);
+  // The page's own dialogs come along, closed, so a story can go through a confirmation. Inert, they never take focus
+  // from the site around the frame.
+  var dialogs = Array.prototype.filter.call(document.querySelectorAll('dialog'), function (d) { return !el.contains(d); });
+  dialogs.forEach(function (d) { d.inert = true; });
+  document.body.replaceChildren.apply(document.body, [el].concat(dialogs));
   document.body.className = 'antialiased font-sans text-foreground';
   document.body.style.cssText = 'margin:0;padding:1px;background:transparent';
   root.style.background = 'transparent';
@@ -438,6 +480,8 @@ document.getElementById('editfile-form').addEventListener('submit', function (e)
     el.querySelectorAll('*').forEach(function (n) {
       // Content below the '&until' cut is hidden, so its wide log lines mustn't shrink what is shown.
       if (n.getBoundingClientRect().top >= cut) return;
+      // Tab strips scroll sideways in the app too.
+      if (n.closest('nav')) return;
       var d = n.scrollWidth - n.clientWidth;
       if (d > extra && /auto|scroll/.test(getComputedStyle(n).overflowX)) extra = d;
     });
@@ -461,5 +505,6 @@ document.getElementById('editfile-form').addEventListener('submit', function (e)
   setTimeout(post, 600);
 })();
 </script>
+<i id="cz-demo-end" hidden></i>
 </body>
 </html>

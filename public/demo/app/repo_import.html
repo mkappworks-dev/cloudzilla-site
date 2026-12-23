@@ -2,7 +2,8 @@
 <html lang="en" class="dark">
 <head>
 <meta name="robots" content="noindex" />
-<script>if (window.self !== window.top) { var t = null; try { t = localStorage.getItem('cz-site-theme'); } catch (e) {} if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; document.documentElement.className = t; } else { try { var s = localStorage.getItem('cz-theme'); if (s === 'light' || (!s && matchMedia('(prefers-color-scheme: light)').matches)) { document.documentElement.classList.remove('dark'); document.documentElement.classList.add('light'); } } catch (e) {} }</script>
+<link rel="expect" href="#cz-demo-end" blocking="render" />
+<script>(function () { var t = null; try { t = localStorage.getItem('cz-site-theme'); } catch (e) {} if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; document.documentElement.className = t; })();</script>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Import repository — Cloudzilla</title>
@@ -31,9 +32,9 @@
   <div class="min-w-0">
     <form id="import-form" class="border border-border rounded-lg bg-card p-6 space-y-6">
       <div>
-        <label for="import-url" class="block text-[12px] font-medium text-muted-foreground mb-1.5">Source repository URL *</label>
-        <input id="import-url" name="clone_url" type="url" required autofocus placeholder="https://github.com/owner/repo.git" value="" class="w-full bg-background border border-input rounded-md px-2.5 py-2 text-[13px] text-foreground placeholder:text-muted-foreground/70 focus:outline-hidden focus:border-ring font-mono" />
-        <p class="mt-1 text-[12px] text-muted-foreground/70">An HTTP or HTTPS clone URL. SSH URLs aren't supported.</p>
+        <label for="import-url" class="block text-[12px] font-medium text-muted-foreground mb-1.5">Source repository URL<span class="text-destructive ml-0.5" aria-hidden="true">*</span></label>
+        <input id="import-url" name="clone_url" type="url" required autofocus placeholder="https://github.com/owner/repo.git" value="" class="w-full bg-field border border-input rounded-md px-2.5 py-2 text-[13px] text-foreground placeholder:text-muted-foreground focus:outline-hidden focus:border-ring font-mono" />
+        <p class="mt-1 text-[12px] text-muted-foreground">An HTTP or HTTPS clone URL. SSH URLs aren't supported.</p>
       </div>
 
       <div id="mirror-box" class="rounded-md border border-border p-3 flex flex-col gap-3">
@@ -44,17 +45,17 @@
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" class="text-muted-foreground" aria-hidden="true" focusable="false"><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"></path><path d="M3 21v-5h5"></path><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"></path><path d="M21 3v5h-5"></path></svg>
               Keep this repository in sync
             </span>
-            <span class="mt-0.5 block text-[12.5px] text-muted-foreground">Creates a pull mirror: new commits, branches and tags are fetched from the source on a schedule. The copy is read-only here, so pushes, merges and web edits are refused.</span>
+            <span class="mt-0.5 block text-[12.5px] text-muted-foreground">Creates a pull mirror: new commits, branches and tags are fetched from the source at the interval you pick below (1 hour by default). The copy is read-only here, so pushes, merges and web edits are refused.</span>
           </span>
         </label>
         <div id="mirror-interval-row" hidden class="flex items-center gap-2.5 pl-7">
           <label for="import-mirror-interval" class="text-[12px] font-medium text-muted-foreground">Sync every</label>
-          <select id="import-mirror-interval" name="mirror_interval" class="bg-background border border-input rounded-md px-2 py-1.5 text-[13px] text-foreground focus:outline-hidden focus:border-ring">
+          <div class="relative w-fit"><select data-select-menu id="import-mirror-interval" name="mirror_interval" class="appearance-none flex h-9 w-full rounded-md border border-input bg-field pl-3 pr-8 py-1 shadow-xs disabled:cursor-not-allowed text-[13px]">
             <option value="15m">15 minutes</option>
             <option value="1h" selected>1 hour</option>
             <option value="6h">6 hours</option>
             <option value="24h">24 hours</option>
-          </select>
+          </select><svg class="absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none text-muted-foreground" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M7 10l5 5 5-5"></path></svg></div>
         </div>
       </div>
 
@@ -66,20 +67,20 @@
         <div id="import-credentials" hidden class="grid sm:grid-cols-2 gap-3">
           <div>
             <label for="import-username" class="block text-[12px] font-medium text-muted-foreground mb-1.5">Username</label>
-            <input id="import-username" name="auth_username" type="text" autocomplete="off" spellcheck="false" class="w-full bg-background border border-input rounded-md px-2.5 py-2 text-[13px] text-foreground focus:outline-hidden focus:border-ring" />
+            <input id="import-username" name="auth_username" type="text" autocomplete="off" spellcheck="false" class="w-full bg-field border border-input rounded-md px-2.5 py-2 text-[13px] text-foreground focus:outline-hidden focus:border-ring" />
           </div>
           <div>
             <label for="import-token" class="block text-[12px] font-medium text-muted-foreground mb-1.5">Access token</label>
-            <input id="import-token" name="auth_token" type="password" autocomplete="new-password" class="w-full bg-background border border-input rounded-md px-2.5 py-2 text-[13px] text-foreground focus:outline-hidden focus:border-ring" />
+            <input id="import-token" name="auth_token" type="password" autocomplete="new-password" class="w-full bg-field border border-input rounded-md px-2.5 py-2 text-[13px] text-foreground focus:outline-hidden focus:border-ring" />
           </div>
-          <p id="cred-once" class="sm:col-span-2 text-[12px] text-muted-foreground/70">Used once for this import and not stored. A token with read access to the repository is enough.</p>
-          <p id="cred-stored" hidden class="sm:col-span-2 text-[12px] text-muted-foreground/70">Stored encrypted so the mirror can keep syncing, and never shown again. A token with read access to the repository is enough.</p>
+          <p id="cred-once" class="sm:col-span-2 text-[12px] text-muted-foreground">Used once for this import and not stored. A token with read access to the repository is enough.</p>
+          <p id="cred-stored" hidden class="sm:col-span-2 text-[12px] text-muted-foreground">Stored encrypted so the mirror can keep syncing, and never shown again. A token with read access to the repository is enough.</p>
         </div>
       </div>
 
       <div class="grid grid-cols-[1fr_auto_2fr] gap-3 items-end">
         <div>
-          <label for="import-owner-btn" class="block text-[12px] font-medium text-muted-foreground mb-1.5">Owner *</label>
+          <label for="import-owner-btn" class="block text-[12px] font-medium text-muted-foreground mb-1.5">Owner<span class="text-destructive ml-0.5" aria-hidden="true">*</span></label>
           <div class="relative" data-cselect>
           <input type="hidden" id="import-owner" name="owner" value="malith" />
           <button type="button" id="import-owner-btn" aria-expanded="false" aria-haspopup="listbox" class="w-full flex items-center justify-between bg-background border border-border rounded-md px-2.5 py-2 text-[13px] text-foreground hover:border-border-strong focus:outline-hidden focus:border-ring">
@@ -95,41 +96,45 @@
         </div>
         <span class="text-muted-foreground/70 pb-2.5" aria-hidden="true">/</span>
         <div>
-          <label for="import-name" class="block text-[12px] font-medium text-muted-foreground mb-1.5">Repository name *</label>
-          <input id="import-name" name="name" type="text" required pattern="[A-Za-z0-9._\-]+" placeholder="my-repo" value="" class="w-full bg-background border border-input rounded-md px-2.5 py-2 text-[13px] text-foreground placeholder:text-muted-foreground/70 focus:outline-hidden focus:border-ring font-mono" />
+          <label for="import-name" class="block text-[12px] font-medium text-muted-foreground mb-1.5">Repository name<span class="text-destructive ml-0.5" aria-hidden="true">*</span></label>
+          <input id="import-name" name="name" type="text" required pattern="[A-Za-z0-9._\-]+" placeholder="my-repo" value="" class="w-full bg-field border border-input rounded-md px-2.5 py-2 text-[13px] text-foreground placeholder:text-muted-foreground focus:outline-hidden focus:border-ring font-mono" />
         </div>
       </div>
 
       <div>
         <label for="import-description" class="block text-[12px] font-medium text-muted-foreground mb-1.5">
-          Description <span class="text-muted-foreground/70 font-normal">(optional)</span>
+          Description <span class="text-muted-foreground font-normal">(optional)</span>
         </label>
-        <textarea id="import-description" name="description" rows="2" placeholder="A short description of your project" class="w-full bg-background border border-input rounded-md px-2.5 py-2 text-[13px] text-foreground placeholder:text-muted-foreground/70 focus:outline-hidden focus:border-ring"></textarea>
+        <textarea id="import-description" name="description" rows="2" placeholder="A short description of your project" class="w-full bg-field border border-input rounded-md px-2.5 py-2 text-[13px] text-foreground placeholder:text-muted-foreground focus:outline-hidden focus:border-ring"></textarea>
       </div>
 
+      <div class="flex flex-col gap-2">
       <fieldset>
         <legend class="text-[12px] font-medium text-muted-foreground mb-2">Visibility</legend>
         <label class="border border-border rounded-md p-3 flex items-start gap-3 cursor-pointer hover:bg-accent mb-2">
-          <input type="radio" name="visibility" value="public" checked class="mt-0.5 accent-ring" />
+          <input type="radio" name="visibility" value="public" class="mt-0.5 accent-ring" />
           <div>
             <p class="text-[13.5px] font-medium inline-flex items-center gap-2"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" class="text-muted-foreground" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg> Public</p>
-            <p class="mt-0.5 text-[12.5px] text-muted-foreground/70">Anyone on the internet can see this repository. You choose who can commit.</p>
+            <p class="mt-0.5 text-[12.5px] text-muted-foreground">Anyone on the internet can see this repository. You choose who can commit.</p>
           </div>
         </label>
         <label class="border border-border rounded-md p-3 flex items-start gap-3 cursor-pointer hover:bg-accent">
-          <input type="radio" name="visibility" value="private" class="mt-0.5 accent-ring" />
+          <input type="radio" name="visibility" value="private" checked class="mt-0.5 accent-ring" />
           <div>
             <p class="text-[13.5px] font-medium inline-flex items-center gap-2"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" class="text-muted-foreground" aria-hidden="true" focusable="false"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0110 0v4"></path></svg> Private</p>
-            <p class="mt-0.5 text-[12.5px] text-muted-foreground/70">You choose who can see and commit to this repository.</p>
+            <p class="mt-0.5 text-[12.5px] text-muted-foreground">You choose who can see and commit to this repository.</p>
           </div>
         </label>
       </fieldset>
+      <p class="text-[12px] text-muted-foreground">The source's visibility isn't carried over, so the copy starts private whoever owns it. Choose Public to share it.</p>
+      </div>
 
       <div id="import-form-error" role="alert" class="hidden text-sm text-destructive bg-destructive/10 border border-destructive/40 rounded-md px-3 py-2"></div>
 
-      <div class="flex items-center justify-end gap-2 pt-2 border-t border-border">
-        <a href="home.html" class="inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors disabled:opacity-50 disabled:pointer-events-none border border-input bg-transparent hover:bg-accent hover:text-accent-foreground h-9 px-4 text-sm">Cancel</a>
-        <button type="submit" id="import-submit" class="inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors disabled:opacity-50 disabled:pointer-events-none bg-primary text-primary-foreground hover:bg-primary/90 h-9 px-4 text-sm">Begin import</button>
+      <p class="text-[12px] text-muted-foreground"><span class="text-destructive" aria-hidden="true">*</span> Required</p>
+      <div class="flex items-center gap-3 pt-2 border-t border-border">
+        <button type="submit" id="import-submit" class="inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors disabled:pointer-events-none disabled:border-transparent disabled:bg-muted disabled:text-muted-foreground bg-primary text-primary-foreground hover:bg-primary/90 h-9 px-4 text-sm">Begin import</button>
+        <a href="home.html" class="inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors disabled:pointer-events-none disabled:border-transparent disabled:bg-muted disabled:text-muted-foreground hover:bg-accent hover:text-accent-foreground h-9 px-4 text-sm">Cancel</a>
       </div>
     </form>
   </div>
@@ -137,17 +142,16 @@
   <aside class="space-y-6" aria-label="About importing">
     <section aria-labelledby="ri-what">
       <h2 id="ri-what" class="text-[12px] font-medium text-muted-foreground mb-2">What gets imported</h2>
-      <p class="text-[13px] text-muted-foreground/70 leading-relaxed">Every branch and tag, with full history. The new repository's default branch matches the source's.</p>
+      <p class="text-[13px] text-muted-foreground leading-relaxed">Every branch and tag, with full history. The new repository's default branch matches the source's.</p>
     </section>
     <section aria-labelledby="ri-sync" class="border-t border-border pt-5">
       <h2 id="ri-sync" class="text-[12px] font-medium text-muted-foreground mb-2">Keeping it in sync</h2>
-      <p class="text-[13px] text-muted-foreground/70 leading-relaxed">A mirror follows force pushes and deleted branches too. Issues and wikis stay local. You can stop mirroring later from the repository's settings.</p>
+      <p class="text-[13px] text-muted-foreground leading-relaxed">A mirror follows force pushes and deleted branches too. Issues and wikis stay local. You can stop mirroring later from the repository's settings.</p>
     </section>
     <section aria-labelledby="ri-not" class="border-t border-border pt-5">
       <h2 id="ri-not" class="text-[12px] font-medium text-muted-foreground mb-2">Not imported</h2>
-      <ul class="space-y-2 text-[13px] text-muted-foreground/70 leading-relaxed">
+      <ul class="space-y-2 text-[13px] text-muted-foreground leading-relaxed">
         <li>Issues, pull requests, wikis, and releases.</li>
-        <li>Git LFS files: only their pointer files come across.</li>
         <li>Later changes to the source, unless you keep it in sync.</li>
       </ul>
     </section>
@@ -167,11 +171,12 @@
     <span id="st-label">Waiting for other imports to finish…</span>
   </p>
   <p id="st-progress" class="mt-2 text-[12.5px] text-muted-foreground font-mono break-all" hidden></p>
-  <p class="mt-4 text-[12.5px] text-muted-foreground/70">You can leave this page: the import keeps running. Large repositories can take several minutes.</p>
+  <p class="mt-4 text-[12.5px] text-muted-foreground">You can leave this page: the import keeps running. Large repositories can take several minutes.</p>
 </div>
 
 <div id="import-done" hidden class="border border-border rounded-lg bg-card p-6" role="status">
   <p class="text-[13.5px] font-medium">Import complete.</p>
+  <p data-lfs-warning hidden class="mt-1 text-[13px] text-destructive">Git LFS: 1 of 12 objects couldn't be fetched from the source.</p>
   <a id="st-done-link" href="repo.html" class="mt-2 inline-block text-[13px] text-primary hover:underline">Go to malith/cloudzilla →</a>
 </div>
 
@@ -179,7 +184,7 @@
   <p class="text-[13.5px] font-medium text-destructive">The import failed</p>
   <p id="st-error" class="mt-1 text-[13px] text-foreground"></p>
   <div class="mt-4">
-    <a href="repo_import.html" class="inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors disabled:opacity-50 disabled:pointer-events-none border border-input bg-transparent hover:bg-accent hover:text-accent-foreground h-8 px-3 text-xs">Try again</a>
+    <a href="repo_import.html" class="inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors disabled:pointer-events-none disabled:border-transparent disabled:bg-muted disabled:text-muted-foreground border border-input bg-transparent hover:bg-accent hover:text-accent-foreground h-8 px-3 text-xs">Try again</a>
   </div>
 </div>
 </div>
@@ -189,6 +194,7 @@
 <script src="shell.js"></script>
 <script>
 (function () {
+  var statusTimer;
   document.querySelectorAll('[data-cselect]').forEach(function (box) {
     var input = box.querySelector('input[type=hidden]');
     var btn = box.querySelector('button');
@@ -266,7 +272,7 @@
       ['Importing…', 'Resolving deltas: 100% (1904/1904), done.']
     ];
     var i = 0;
-    var timer = setInterval(function () {
+    var timer = statusTimer = setInterval(function () {
       if (i < steps.length) {
         $('st-label').textContent = steps[i][0];
         $('st-progress').textContent = steps[i][1];
@@ -291,6 +297,14 @@
 
   if (q.get('id')) showStatus('malith', 'cloudzilla', 'https://github.com/mkappworks/cloudzilla.git');
   syncMirror();
+
+  // ?id=1&state=warning is an import whose LFS fetch failed: it stays on this page.
+  if (q.get('state') === 'warning') {
+    clearInterval(statusTimer);
+    $('import-status').hidden = true;
+    $('import-done').hidden = false;
+    document.querySelector('[data-lfs-warning]').hidden = false;
+  }
 })();
 </script>
 <script>
@@ -325,16 +339,22 @@
     if (spec.indexOf('card:') === 0) return card(scope.querySelector(spec.slice(5)));
     return scope.querySelector(spec);
   }
+  // Fields stay in the document, unseen, because the page's own scripts read them.
+  function drop(n) { if (n.querySelector('input, select, textarea')) n.style.display = 'none'; else n.remove(); }
   // '&click' puts a mock into one of its states first; '&hide' drops elements (comma-separated selectors).
   if (q.get('click')) { var c = document.querySelector(q.get('click')); if (c) c.click(); }
   (q.get('hide') || '').split(',').filter(Boolean).forEach(function (sel) {
-    try { document.querySelectorAll(sel).forEach(function (n) { n.remove(); }); } catch (e) { /* a bad selector hides nothing */ }
+    try { document.querySelectorAll(sel).forEach(drop); } catch (e) { /* a bad selector hides nothing */ }
   });
   var el = resolve(frag);
   if (!el) return;
   // A narrower-than-frame component (the sign-in card) sits centered, as it does on its own page.
   el.style.margin = '0 auto';
-  document.body.replaceChildren(el);
+  // The page's own dialogs come along, closed, so a story can go through a confirmation. Inert, they never take focus
+  // from the site around the frame.
+  var dialogs = Array.prototype.filter.call(document.querySelectorAll('dialog'), function (d) { return !el.contains(d); });
+  dialogs.forEach(function (d) { d.inert = true; });
+  document.body.replaceChildren.apply(document.body, [el].concat(dialogs));
   document.body.className = 'antialiased font-sans text-foreground';
   document.body.style.cssText = 'margin:0;padding:1px;background:transparent';
   root.style.background = 'transparent';
@@ -372,6 +392,8 @@
     el.querySelectorAll('*').forEach(function (n) {
       // Content below the '&until' cut is hidden, so its wide log lines mustn't shrink what is shown.
       if (n.getBoundingClientRect().top >= cut) return;
+      // Tab strips scroll sideways in the app too.
+      if (n.closest('nav')) return;
       var d = n.scrollWidth - n.clientWidth;
       if (d > extra && /auto|scroll/.test(getComputedStyle(n).overflowX)) extra = d;
     });
@@ -395,5 +417,6 @@
   setTimeout(post, 600);
 })();
 </script>
+<i id="cz-demo-end" hidden></i>
 </body>
 </html>

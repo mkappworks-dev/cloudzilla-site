@@ -2,7 +2,8 @@
 <html lang="en" class="dark">
 <head>
 <meta name="robots" content="noindex" />
-<script>if (window.self !== window.top) { var t = null; try { t = localStorage.getItem('cz-site-theme'); } catch (e) {} if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; document.documentElement.className = t; } else { try { var s = localStorage.getItem('cz-theme'); if (s === 'light' || (!s && matchMedia('(prefers-color-scheme: light)').matches)) { document.documentElement.classList.remove('dark'); document.documentElement.classList.add('light'); } } catch (e) {} }</script>
+<link rel="expect" href="#cz-demo-end" blocking="render" />
+<script>(function () { var t = null; try { t = localStorage.getItem('cz-site-theme'); } catch (e) {} if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; document.documentElement.className = t; })();</script>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Admin settings — Cloudzilla</title>
@@ -22,70 +23,107 @@
 
 <main id="main-content" tabindex="-1" class="max-w-[1400px] mx-auto px-6 pt-6 pb-20 flex-1 w-full">
 <div class="space-y-6">
-<nav aria-label="Admin sections" class="flex items-center gap-1 pb-px shadow-[inset_0_-1px_0_var(--color-border)] text-sm whitespace-nowrap overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+<div id="recovery-gap" hidden role="alert" class="relative w-full rounded-md border p-4 [&>svg]:absolute [&>svg]:left-4 [&>svg]:top-4 [&>svg+div]:pl-7 [&>svg~*]:pl-7 border-warning/40 bg-warning/10 text-warning">
+  <div class="text-sm [&_p]:leading-relaxed opacity-90">This instance can't send email and has no recovery contact, so a user who forgets their password can't reach anyone. <a href="#recovery-contact" class="font-medium underline underline-offset-2">Set a recovery contact</a></div>
+</div>
+<nav data-scroll-strip aria-label="Admin sections" class="flex items-center gap-1 pb-px shadow-[inset_0_-1px_0_var(--color-border)] text-sm whitespace-nowrap overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
   <a href="admin_settings.html" aria-current="page" class="px-3 py-2.5 border-b -mb-px border-foreground text-foreground font-medium inline-flex items-center gap-1.5">Settings</a>
   <a href="admin_users.html" class="px-3 py-2.5 border-b -mb-px border-transparent text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5">Users</a>
   <a href="audit_log.html" class="px-3 py-2.5 border-b -mb-px border-transparent text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5">Audit log</a>
   <a href="sso_settings.html" class="px-3 py-2.5 border-b -mb-px border-transparent text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5">Single sign-on</a>
+<a href="admin_access_policies.html" class="px-3 py-2.5 border-b -mb-px border-transparent text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5">Access policies</a>
+  <a href="admin_mirrors.html" class="px-3 py-2.5 border-b -mb-px border-transparent text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5">Mirrors</a>
+  <a href="admin_mode.html" class="px-3 py-2.5 border-b -mb-px border-transparent text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5">Admin mode <span class="text-xs font-normal text-muted-foreground">off</span></a>
 </nav>
 <div class="flex justify-between items-center">
   <h1 class="text-2xl font-semibold tracking-tight">Admin settings</h1>
 </div>
 
-<div class="rounded-lg border border-border bg-card text-card-foreground">
+
+<div class="grid grid-cols-12 lg:grid-cols-[224px_minmax(0,1fr)] gap-y-8 lg:gap-x-8">
+  <aside class="col-span-12 lg:col-span-1 sticky top-0 z-20 bg-background pt-2 lg:pt-0 lg:static lg:z-auto lg:bg-transparent" aria-label="Settings sections">
+    <nav aria-label="Settings sections" class="lg:hidden pb-2">
+      <details data-settings-picker class="group relative">
+        <summary class="list-none [&::-webkit-details-marker]:hidden flex items-center gap-2 h-9 px-3 rounded-md border border-border bg-card text-[13px] cursor-pointer hover:bg-accent">
+          <span class="text-muted-foreground">Section</span>
+          <span data-settings-current class="min-w-0 truncate font-medium text-foreground">Instance settings</span>
+          <svg class="ml-auto shrink-0 text-muted-foreground transition-transform group-open:rotate-180" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" aria-hidden="true" focusable="false"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </summary>
+        <div class="absolute inset-x-0 top-full mt-1 z-30 max-h-[70vh] overflow-y-auto rounded-md border border-border bg-popover text-popover-foreground shadow-lg p-1 flex flex-col gap-0.5 text-[13px]">
+          <a href="#instance-settings" data-label="Instance settings" aria-current="page" class="shrink-0 flex items-center gap-2 px-2.5 py-1.5 rounded-md font-medium bg-accent text-foreground">Instance settings</a>
+          <a href="#invitations" data-label="Invitations" class="shrink-0 flex items-center gap-2 px-2.5 py-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent">Invitations</a>
+          <a href="#terms" data-label="Terms of service" class="shrink-0 flex items-center gap-2 px-2.5 py-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent">Terms of service</a>
+          <a href="#recovery-contact" data-label="Recovery contact" class="shrink-0 flex items-center gap-2 px-2.5 py-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent">Recovery contact</a>
+          <a href="#commit-signing" data-label="Commit signing" class="shrink-0 flex items-center gap-2 px-2.5 py-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent">Commit signing</a>
+          <a href="#email-verification" data-label="Email verification" class="shrink-0 flex items-center gap-2 px-2.5 py-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent">Email verification</a>
+        </div>
+      </details>
+    </nav>
+    <nav aria-label="Settings sections" class="max-lg:hidden sticky top-4 flex flex-col gap-0.5 text-[13px] whitespace-nowrap">
+      <a href="#instance-settings" data-label="Instance settings" aria-current="page" class="shrink-0 flex items-center gap-2 px-2.5 py-1.5 rounded-md font-medium bg-accent text-foreground">Instance settings</a>
+      <a href="#invitations" data-label="Invitations" class="shrink-0 flex items-center gap-2 px-2.5 py-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent">Invitations</a>
+      <a href="#terms" data-label="Terms of service" class="shrink-0 flex items-center gap-2 px-2.5 py-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent">Terms of service</a>
+      <a href="#recovery-contact" data-label="Recovery contact" class="shrink-0 flex items-center gap-2 px-2.5 py-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent">Recovery contact</a>
+      <a href="#commit-signing" data-label="Commit signing" class="shrink-0 flex items-center gap-2 px-2.5 py-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent">Commit signing</a>
+      <a href="#email-verification" data-label="Email verification" class="shrink-0 flex items-center gap-2 px-2.5 py-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent">Email verification</a>
+    </nav>
+  </aside>
+  <div class="col-span-12 lg:col-span-1 space-y-10">
+<div id="instance-settings" class="scroll-mt-6 rounded-lg border border-border bg-card text-card-foreground">
   <div class="flex flex-col space-y-1.5 p-5 border-b border-border">
     <h2 class="text-[13px] font-semibold leading-none tracking-tight">Instance settings</h2>
-    <p class="text-[12px] text-muted-foreground">Toggle site-wide feature flags.</p>
+    <p class="text-[12px] text-muted-foreground">Site-wide feature flags. Changes apply immediately; there is no Save button.</p>
   </div>
   <div class="p-5">
     <div id="admin-settings-list" class="space-y-3">
         <form onsubmit="return false" class="flex items-center justify-between py-3 border-b border-border last:border-0">
           <label class="flex flex-1 items-center justify-between gap-4 cursor-pointer">
-            <span class="text-sm font-medium text-foreground">Allow sign-ups</span>
-            <span class="relative inline-flex items-center"><input type="checkbox" role="switch" id="setting-allow_registration" data-setting="allow_registration" checked class="peer sr-only" /><span aria-hidden="true" class="relative w-9 h-5 bg-input dark:bg-border-strong rounded-full transition-colors peer-checked:bg-switch dark:peer-checked:bg-switch peer-focus-visible:outline-solid peer-focus-visible:outline-2 peer-focus-visible:outline-ring peer-focus-visible:outline-offset-2 peer-disabled:opacity-50 peer-disabled:cursor-not-allowed after:absolute after:content-[''] after:top-0.5 after:left-0.5 after:bg-white after:shadow-sm after:rounded-full after:h-4 after:w-4 after:transition-transform peer-checked:after:translate-x-4"></span></span>
+            <span class="min-w-0"><span class="block text-sm font-medium text-foreground">Allow sign-ups</span><span class="mt-0.5 block text-xs font-normal text-muted-foreground">When off, only people with an invitation can create an account.</span></span>
+            <span class="relative inline-flex h-5 w-9 shrink-0 items-center"><input type="checkbox" role="switch" id="setting-allow_registration" data-setting="allow_registration" checked class="peer sr-only" /><span aria-hidden="true" class="absolute inset-0 rounded-full border border-border bg-muted transition-colors peer-checked:bg-success peer-checked:border-success peer-focus-visible:outline-solid peer-focus-visible:outline-2 peer-focus-visible:outline-ring peer-focus-visible:outline-offset-2 peer-disabled:opacity-50 peer-disabled:cursor-not-allowed"></span><span aria-hidden="true" class="absolute left-0.5 h-3.5 w-3.5 rounded-full bg-muted-foreground transition-transform peer-checked:bg-background peer-checked:translate-x-4 peer-disabled:opacity-50"></span></span>
           </label>
         </form>
         <form onsubmit="return false" class="flex items-center justify-between py-3 border-b border-border last:border-0">
           <label class="flex flex-1 items-center justify-between gap-4 cursor-pointer">
-            <span class="text-sm font-medium text-foreground">Allow sign-in</span>
-            <span class="relative inline-flex items-center"><input type="checkbox" role="switch" id="setting-allow_login" data-setting="allow_login" checked class="peer sr-only" /><span aria-hidden="true" class="relative w-9 h-5 bg-input dark:bg-border-strong rounded-full transition-colors peer-checked:bg-switch dark:peer-checked:bg-switch peer-focus-visible:outline-solid peer-focus-visible:outline-2 peer-focus-visible:outline-ring peer-focus-visible:outline-offset-2 peer-disabled:opacity-50 peer-disabled:cursor-not-allowed after:absolute after:content-[''] after:top-0.5 after:left-0.5 after:bg-white after:shadow-sm after:rounded-full after:h-4 after:w-4 after:transition-transform peer-checked:after:translate-x-4"></span></span>
+            <span class="min-w-0"><span class="block text-sm font-medium text-foreground">Allow sign-in</span><span class="mt-0.5 block text-xs font-normal text-muted-foreground">When off, only superadmins and accounts created from an invitation can still sign in. You can’t lock yourself out.</span></span>
+            <span class="relative inline-flex h-5 w-9 shrink-0 items-center"><input type="checkbox" role="switch" id="setting-allow_login" data-setting="allow_login" checked class="peer sr-only" /><span aria-hidden="true" class="absolute inset-0 rounded-full border border-border bg-muted transition-colors peer-checked:bg-success peer-checked:border-success peer-focus-visible:outline-solid peer-focus-visible:outline-2 peer-focus-visible:outline-ring peer-focus-visible:outline-offset-2 peer-disabled:opacity-50 peer-disabled:cursor-not-allowed"></span><span aria-hidden="true" class="absolute left-0.5 h-3.5 w-3.5 rounded-full bg-muted-foreground transition-transform peer-checked:bg-background peer-checked:translate-x-4 peer-disabled:opacity-50"></span></span>
           </label>
         </form>
     </div>
   </div>
 </div>
 
-<div class="rounded-lg border border-border bg-card text-card-foreground">
+<div id="invitations" class="scroll-mt-6 rounded-lg border border-border bg-card text-card-foreground">
   <div class="flex flex-col space-y-1.5 p-5 border-b border-border">
     <h2 class="text-[13px] font-semibold leading-none tracking-tight">Invitations</h2>
-    <p class="text-[12px] text-muted-foreground">Invite users to join this instance by email.</p>
+    <p class="text-[12px] text-muted-foreground">Each invitation is a sign-up link for one email address. Cloudzilla does not email it: copy the link from the list and send it yourself.</p>
   </div>
   <div class="p-5">
     <form id="invite-form" class="flex items-end gap-3 mb-6">
       <div class="flex-1 space-y-1.5">
         <label for="invite-email" class="block text-xs font-medium text-muted-foreground">Invitee email</label>
-        <input id="invite-email" type="email" name="email" placeholder="user@example.com" required class="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50 flex-1" />
+        <input id="invite-email" type="email" name="email" placeholder="user@example.com" required class="flex h-9 w-full rounded-md border border-input bg-field px-3 py-1 text-sm shadow-xs transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground disabled:cursor-not-allowed flex-1" />
       </div>
-      <button type="submit" class="inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors disabled:opacity-50 disabled:pointer-events-none h-9 px-4 text-sm bg-primary text-primary-foreground hover:bg-primary/90">Send invite</button>
+      <button type="submit" class="inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors disabled:pointer-events-none disabled:border-transparent disabled:bg-muted disabled:text-muted-foreground h-9 px-4 text-sm bg-primary text-primary-foreground hover:bg-primary/90">Create invitation link</button>
     </form>
     <div id="admin-invitations-list" class="space-y-2">
       <div class="rounded-md border border-border p-4 flex justify-between items-start">
         <div class="space-y-1">
           <p class="text-sm font-medium text-foreground">hana@example.test</p>
           <p class="text-xs text-muted-foreground font-mono break-all">/invite/k3Vt9mQx7LpB2wRd</p>
-          <div class="flex gap-3 text-xs text-muted-foreground">
-            <span>Expires: <time datetime="2026-11-13T00:00:00Z">2026-11-13</time></span>
+          <div class="flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground">
+            <span>Expires: <time datetime="2026-11-13T00:00:00Z">Nov 13, 2026</time></span>
+            <span>Joins <a href="org_profile.html" class="text-foreground hover:underline">acme-corp</a> as Owner</span>
             <span class="text-warning">Pending</span>
           </div>
         </div>
-        <button type="button" data-delete-invite data-email="hana@example.test" class="inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors disabled:opacity-50 disabled:pointer-events-none bg-destructive-fill text-destructive-fill-foreground hover:bg-destructive-fill/90 h-8 px-3 text-[13px] ml-4 shrink-0">Delete</button>
+        <button type="button" data-delete-invite data-email="hana@example.test" class="inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors disabled:pointer-events-none disabled:border-transparent disabled:bg-muted disabled:text-muted-foreground border border-destructive/40 text-destructive bg-transparent hover:bg-destructive/10 hover:border-destructive h-8 px-3 text-[13px] ml-4 shrink-0">Delete</button>
       </div>
       <div class="rounded-md border border-border p-4 flex justify-between items-start">
         <div class="space-y-1">
           <p class="text-sm font-medium text-foreground">contractor@example.test</p>
           <p class="text-xs text-muted-foreground font-mono break-all">/invite/Zr8nYc4HgF1sJe6u</p>
-          <div class="flex gap-3 text-xs text-muted-foreground">
-            <span>Expires: <time datetime="2026-11-02T00:00:00Z">2026-11-02</time></span>
+          <div class="flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground">
+            <span>Expires: <time datetime="2026-11-02T00:00:00Z">Nov 2, 2026</time></span>
             <span class="text-success">Accepted</span>
           </div>
         </div>
@@ -94,7 +132,7 @@
   </div>
 </div>
 
-<div class="rounded-lg border border-border bg-card text-card-foreground">
+<div id="terms" class="scroll-mt-6 rounded-lg border border-border bg-card text-card-foreground">
   <div class="flex flex-col space-y-1.5 p-5 border-b border-border">
     <h2 class="text-[13px] font-semibold leading-none tracking-tight">Terms of service</h2>
     <p class="text-[12px] text-muted-foreground">Markdown shown at <a href="terms.html" class="underline underline-offset-2">/terms</a> and linked from the footer and the new-organization form. Clear it to restore the default text.</p>
@@ -102,14 +140,30 @@
   <div class="p-5">
     <form class="space-y-3" onsubmit="return false">
       <label for="terms-content" class="block text-xs font-medium text-muted-foreground">Terms (Markdown)</label>
-      <textarea id="terms-content" name="terms" rows="16" maxlength="50000" class="flex w-full rounded-md border border-input bg-transparent px-3 py-2 font-mono text-sm shadow-xs"># Terms of Service
+      <textarea id="terms-content" name="terms" rows="16" maxlength="50000" class="flex w-full rounded-md border border-input bg-field px-3 py-2 font-mono text-sm shadow-xs"># Terms of Service
 
 These terms apply to everyone who uses this Cloudzilla instance. The instance administrator can change them at any time.
 
 ## Your account
 
 You are responsible for activity under your account and for keeping your credentials secret.</textarea>
-      <button type="submit" class="inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors disabled:opacity-50 disabled:pointer-events-none h-9 px-4 text-sm bg-primary text-primary-foreground hover:bg-primary/90">Save terms</button>
+      <button type="submit" class="inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors disabled:pointer-events-none disabled:border-transparent disabled:bg-muted disabled:text-muted-foreground h-9 px-4 text-sm bg-primary text-primary-foreground hover:bg-primary/90">Save terms</button>
+    </form>
+  </div>
+</div>
+
+<div id="recovery-contact" class="scroll-mt-6 rounded-lg border border-border bg-card text-card-foreground">
+  <div class="flex flex-col space-y-1.5 p-5 border-b border-border">
+    <h2 class="text-[13px] font-semibold leading-none tracking-tight">Account recovery contact</h2>
+    <p class="text-[12px] text-muted-foreground">Without email, the password recovery page can only name administrators, whom a signed-out user can't message. An email address or URL here is shown there with a button. Leave it empty to keep listing administrators.</p>
+  </div>
+  <div class="p-5">
+    <form class="flex flex-col gap-3" onsubmit="return false">
+      <div>
+        <label for="recovery-contact-input" class="block text-xs font-medium text-muted-foreground mb-1.5">Email address or URL</label>
+        <input id="recovery-contact-input" name="contact" type="text" maxlength="254" value="it-help@example.com" placeholder="it-help@example.com or https://help.example.com" class="flex h-9 w-full max-w-md rounded-md border border-input bg-field px-3 py-1 text-sm shadow-xs placeholder:text-muted-foreground" />
+      </div>
+      <div><button type="submit" class="inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors h-9 px-4 text-sm bg-primary text-primary-foreground hover:bg-primary/90">Save contact</button></div>
     </form>
   </div>
 </div>
@@ -122,10 +176,10 @@ You are responsible for activity under your account and for keeping your credent
   <div class="p-5 space-y-4">
     <div data-mock-only class="flex flex-wrap items-center gap-2 text-[12px] text-muted-foreground">
       <span>Mock state:</span>
-      <button type="button" data-sk-state="key" class="h-7 px-2.5 border border-border rounded-md hover:bg-accent">Active key</button>
-      <button type="button" data-sk-state="none" class="h-7 px-2.5 border border-border rounded-md hover:bg-accent">No key yet</button>
-      <button type="button" data-sk-state="nosecret" class="h-7 px-2.5 border border-border rounded-md hover:bg-accent">No secret key</button>
-      <button type="button" data-sk-state="unreadable" class="h-7 px-2.5 border border-border rounded-md hover:bg-accent">Key unreadable</button>
+      <button type="button" data-sk-state="key" class="h-7 px-2.5 border border-input rounded-md hover:bg-accent">Active key</button>
+      <button type="button" data-sk-state="none" class="h-7 px-2.5 border border-input rounded-md hover:bg-accent">No key yet</button>
+      <button type="button" data-sk-state="nosecret" class="h-7 px-2.5 border border-input rounded-md hover:bg-accent">No secret key</button>
+      <button type="button" data-sk-state="unreadable" class="h-7 px-2.5 border border-input rounded-md hover:bg-accent">Key unreadable</button>
     </div>
     <div id="admin-signing-key" class="space-y-4">
       <div id="sk-nosecret" role="status" hidden class="border border-warning/40 bg-warning/10 rounded-md p-4 text-[13px] space-y-1">
@@ -143,26 +197,26 @@ You are responsible for activity under your account and for keeping your credent
         </div>
         <div class="space-y-1">
           <dt class="text-xs font-medium text-muted-foreground">Created</dt>
-          <dd><time datetime="2026-11-13T09:12:00Z">2026-11-13</time></dd>
+          <dd><time datetime="2026-11-13T09:12:00Z">Nov 13, 2026</time></dd>
         </div>
         <div class="space-y-1.5">
           <dt class="text-xs font-medium text-muted-foreground">Public key</dt>
           <dd class="flex flex-wrap items-start gap-2">
             <code id="sk-public" class="min-w-0 flex-1 bg-muted border border-border rounded-sm px-3 py-2 text-[12.5px] font-mono break-all select-all text-foreground">ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIK3vQ2xk9mP0dLr7sTn4YhE8uWcJb1aZfGq5oXiRtN6M</code>
-            <button type="button" id="sk-copy" class="inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors disabled:opacity-50 disabled:pointer-events-none border border-input bg-transparent hover:bg-accent hover:text-accent-foreground h-9 px-4 text-sm">Copy</button>
+            <button type="button" id="sk-copy" class="inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors disabled:pointer-events-none disabled:border-transparent disabled:bg-muted disabled:text-muted-foreground border border-input bg-transparent hover:bg-accent hover:text-accent-foreground h-9 px-4 text-sm">Copy</button>
           </dd>
           <dd class="text-xs text-muted-foreground">To check a server-made commit with git, add this line to your <code class="font-mono">allowed_signers</code> file, prefixed with <code class="font-mono">noreply@your-host</code> and a space.</dd>
         </div>
       </dl>
       <p id="sk-none" hidden class="text-sm text-muted-foreground">No signing key yet. One is generated the first time the server makes a commit, or now.</p>
       <form id="sk-rotate-form" onsubmit="return false">
-        <button type="submit" id="sk-rotate" class="inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors disabled:opacity-50 disabled:pointer-events-none border border-input bg-transparent hover:bg-accent hover:text-accent-foreground h-9 px-4 text-sm">Rotate key</button>
+        <button type="submit" id="sk-rotate" class="inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors disabled:pointer-events-none disabled:border-transparent disabled:bg-muted disabled:text-muted-foreground border border-input bg-transparent hover:bg-accent hover:text-accent-foreground h-9 px-4 text-sm">Rotate key</button>
       </form>
     </div>
   </div>
 </div>
 
-<div class="rounded-lg border border-border bg-card text-card-foreground">
+<div id="email-verification" class="scroll-mt-6 rounded-lg border border-border bg-card text-card-foreground">
   <div class="flex flex-col space-y-1.5 p-5 border-b border-border">
     <h2 class="text-[13px] font-semibold leading-none tracking-tight">Email verification</h2>
     <p class="text-[12px] text-muted-foreground">Mark a user's email address verified by hand, for instances that can't send the verification link. A verified address lets the Google account with that address sign in to the user's account, so only vouch for addresses you know are theirs.</p>
@@ -171,23 +225,25 @@ You are responsible for activity under your account and for keeping your credent
     <form id="verify-form" class="flex flex-col sm:flex-row sm:items-end gap-3">
       <div class="flex-1 space-y-1.5">
         <label for="verify-username" class="block text-xs font-medium text-muted-foreground">Username</label>
-        <input id="verify-username" type="text" name="username" placeholder="username" required autocomplete="off" class="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50 flex-1" />
+        <input id="verify-username" type="text" name="username" placeholder="username" required autocomplete="off" class="flex h-9 w-full rounded-md border border-input bg-field px-3 py-1 text-sm shadow-xs transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground disabled:cursor-not-allowed flex-1" />
       </div>
       <div class="flex-1 space-y-1.5">
         <label for="verify-email" class="block text-xs font-medium text-muted-foreground">Email</label>
-        <input id="verify-email" type="email" name="email" placeholder="user@example.com" required autocomplete="off" class="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50 flex-1" />
+        <input id="verify-email" type="email" name="email" placeholder="user@example.com" required autocomplete="off" class="flex h-9 w-full rounded-md border border-input bg-field px-3 py-1 text-sm shadow-xs transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground disabled:cursor-not-allowed flex-1" />
       </div>
-      <button type="submit" class="inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors disabled:opacity-50 disabled:pointer-events-none h-9 px-4 text-sm bg-primary text-primary-foreground hover:bg-primary/90">Mark verified</button>
+      <button type="submit" class="inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors disabled:pointer-events-none disabled:border-transparent disabled:bg-muted disabled:text-muted-foreground h-9 px-4 text-sm bg-primary text-primary-foreground hover:bg-primary/90">Mark verified</button>
     </form>
+  </div>
+</div>
   </div>
 </div>
 </div>
 </main>
 
-<dialog id="cz-confirm-dialog" aria-labelledby="cz-confirm-title" class="rounded-lg border border-border bg-popover text-popover-foreground p-0 w-[420px] max-w-[calc(100vw-2rem)] mt-[28vh] mb-auto backdrop:bg-black/60 backdrop:backdrop-blur-xs">
+<dialog id="cz-confirm-dialog" aria-labelledby="cz-confirm-title" class="rounded-lg border border-border bg-popover text-popover-foreground p-0 w-[420px] max-w-[calc(100vw-2rem)] mt-[28vh] mb-auto backdrop:bg-scrim backdrop:backdrop-blur-xs">
   <div class="p-5">
     <h2 id="cz-confirm-title" class="text-base font-semibold tracking-tight mb-1"></h2>
-    <p id="cz-confirm-msg" class="text-[13px] text-muted-foreground leading-relaxed mb-5"></p>
+    <p id="cz-confirm-msg" class="text-[13px] text-muted-foreground leading-relaxed mb-5 whitespace-pre-line wrap-anywhere"></p>
     <div class="flex justify-end gap-2">
       <button type="button" id="cz-confirm-cancel" class="inline-flex items-center justify-center rounded-md text-sm font-medium border border-input bg-transparent hover:bg-accent hover:text-accent-foreground h-9 px-4">Cancel</button>
       <button type="button" id="cz-confirm-ok" class="inline-flex items-center justify-center rounded-md text-sm font-medium h-9 px-4 bg-primary text-primary-foreground hover:bg-primary/90">Confirm</button>
@@ -265,18 +321,18 @@ You are responsible for activity under your account and for keeping your credent
     link.textContent = '/invite/Qw5eT2yUiO9pAs3d';
     var meta = document.createElement('div');
     meta.className = 'flex gap-3 text-xs text-muted-foreground';
-    meta.innerHTML = '<span>Expires: <time datetime="2026-11-13T00:00:00Z">2026-11-13</time></span> <span class="text-warning">Pending</span>';
+    meta.innerHTML = '<span>Expires: <time datetime="2026-11-13T00:00:00Z">Nov 13, 2026</time></span> <span class="text-warning">Pending</span>';
     info.append(name, link, meta);
     var del = document.createElement('button');
     del.type = 'button';
     del.setAttribute('data-delete-invite', '');
     del.dataset.email = email;
-    del.className = 'inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors disabled:opacity-50 disabled:pointer-events-none bg-destructive-fill text-destructive-fill-foreground hover:bg-destructive-fill/90 h-8 px-3 text-[13px] ml-4 shrink-0';
+    del.className = 'inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors disabled:pointer-events-none disabled:border-transparent disabled:bg-muted disabled:text-muted-foreground border border-destructive/40 text-destructive bg-transparent hover:bg-destructive/10 hover:border-destructive h-8 px-3 text-[13px] ml-4 shrink-0';
     del.textContent = 'Delete';
     row.append(info, del);
     list.prepend(row);
     input.value = '';
-    czToast('Invitation sent');
+    czToast('Invitation link created');
   });
 
   document.getElementById('verify-form').addEventListener('submit', function (e) {
@@ -291,7 +347,7 @@ You are responsible for activity under your account and for keeping your credent
     var gen = 0;
     var OUTLINE = ' border border-input bg-transparent hover:bg-accent hover:text-accent-foreground';
     var PRIMARY = ' bg-primary text-primary-foreground hover:bg-primary/90';
-    var BASE = 'inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors disabled:opacity-50 disabled:pointer-events-none h-9 px-4 text-sm';
+    var BASE = 'inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors disabled:pointer-events-none disabled:border-transparent disabled:bg-muted disabled:text-muted-foreground h-9 px-4 text-sm';
     var $ = function (id) { return document.getElementById(id); };
     function show(state) {
       $('sk-key').hidden = state === 'none';
@@ -317,7 +373,8 @@ You are responsible for activity under your account and for keeping your credent
     });
     $('sk-copy').addEventListener('click', function () {
       var b = this;
-      navigator.clipboard.writeText($('sk-public').textContent).then(function () {
+      czCopy($('sk-public').textContent, $('sk-public')).then(function (ok) {
+        if (!ok) return;
         b.textContent = 'Copied';
         setTimeout(function () { b.textContent = 'Copy'; }, 2000);
       });
@@ -325,7 +382,15 @@ You are responsible for activity under your account and for keeping your credent
     show('key');
   })();
 </script>
+<script>
+// Mock only: ?state=nocontact draws an instance with email off and no recovery contact.
+if (new URLSearchParams(location.search).get('state') === 'nocontact') {
+  document.getElementById('recovery-gap').hidden = false;
+  document.getElementById('recovery-contact-input').value = '';
+}
+</script>
 <script src="shell.js"></script>
+<script src="assets/settings-sections.js" defer></script>
 <script>
 (function () {
   if (window.self === window.top) return;
@@ -358,16 +423,22 @@ You are responsible for activity under your account and for keeping your credent
     if (spec.indexOf('card:') === 0) return card(scope.querySelector(spec.slice(5)));
     return scope.querySelector(spec);
   }
+  // Fields stay in the document, unseen, because the page's own scripts read them.
+  function drop(n) { if (n.querySelector('input, select, textarea')) n.style.display = 'none'; else n.remove(); }
   // '&click' puts a mock into one of its states first; '&hide' drops elements (comma-separated selectors).
   if (q.get('click')) { var c = document.querySelector(q.get('click')); if (c) c.click(); }
   (q.get('hide') || '').split(',').filter(Boolean).forEach(function (sel) {
-    try { document.querySelectorAll(sel).forEach(function (n) { n.remove(); }); } catch (e) { /* a bad selector hides nothing */ }
+    try { document.querySelectorAll(sel).forEach(drop); } catch (e) { /* a bad selector hides nothing */ }
   });
   var el = resolve(frag);
   if (!el) return;
   // A narrower-than-frame component (the sign-in card) sits centered, as it does on its own page.
   el.style.margin = '0 auto';
-  document.body.replaceChildren(el);
+  // The page's own dialogs come along, closed, so a story can go through a confirmation. Inert, they never take focus
+  // from the site around the frame.
+  var dialogs = Array.prototype.filter.call(document.querySelectorAll('dialog'), function (d) { return !el.contains(d); });
+  dialogs.forEach(function (d) { d.inert = true; });
+  document.body.replaceChildren.apply(document.body, [el].concat(dialogs));
   document.body.className = 'antialiased font-sans text-foreground';
   document.body.style.cssText = 'margin:0;padding:1px;background:transparent';
   root.style.background = 'transparent';
@@ -405,6 +476,8 @@ You are responsible for activity under your account and for keeping your credent
     el.querySelectorAll('*').forEach(function (n) {
       // Content below the '&until' cut is hidden, so its wide log lines mustn't shrink what is shown.
       if (n.getBoundingClientRect().top >= cut) return;
+      // Tab strips scroll sideways in the app too.
+      if (n.closest('nav')) return;
       var d = n.scrollWidth - n.clientWidth;
       if (d > extra && /auto|scroll/.test(getComputedStyle(n).overflowX)) extra = d;
     });
@@ -428,5 +501,6 @@ You are responsible for activity under your account and for keeping your credent
   setTimeout(post, 600);
 })();
 </script>
+<i id="cz-demo-end" hidden></i>
 </body>
 </html>

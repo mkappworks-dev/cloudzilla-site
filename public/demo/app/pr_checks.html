@@ -2,7 +2,8 @@
 <html lang="en" class="dark">
 <head>
 <meta name="robots" content="noindex" />
-<script>if (window.self !== window.top) { var t = null; try { t = localStorage.getItem('cz-site-theme'); } catch (e) {} if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; document.documentElement.className = t; } else { try { var s = localStorage.getItem('cz-theme'); if (s === 'light' || (!s && matchMedia('(prefers-color-scheme: light)').matches)) { document.documentElement.classList.remove('dark'); document.documentElement.classList.add('light'); } } catch (e) {} }</script>
+<link rel="expect" href="#cz-demo-end" blocking="render" />
+<script>(function () { var t = null; try { t = localStorage.getItem('cz-site-theme'); } catch (e) {} if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; document.documentElement.className = t; })();</script>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Checks · fix: retry webhook deliveries with backoff · PR #349 · mkappworks/cloudzilla — Cloudzilla</title>
@@ -22,18 +23,18 @@
 
 <main id="main-content" tabindex="-1" class="max-w-[1400px] mx-auto px-6 pt-6 pb-20 flex-1 w-full">
   <div class="flex flex-wrap items-center gap-2 rounded-md border border-dashed border-border px-3 py-2 text-[12px] text-muted-foreground mb-6" aria-label="Mock state">
-    <span class="font-mono text-[10px] uppercase tracking-wider">Mock state</span>
-    <button type="button" data-mock-state="failing" class="h-7 px-2.5 rounded-md border border-border hover:bg-accent aria-pressed:bg-accent aria-pressed:text-foreground">Run failed</button>
-    <button type="button" data-mock-state="running" class="h-7 px-2.5 rounded-md border border-border hover:bg-accent aria-pressed:bg-accent aria-pressed:text-foreground">Run running</button>
-    <button type="button" data-mock-state="waiting" class="h-7 px-2.5 rounded-md border border-border hover:bg-accent aria-pressed:bg-accent aria-pressed:text-foreground">Fork run waiting</button>
-    <span class="font-mono text-[10px] uppercase tracking-wider ml-2">Viewing as</span>
-    <button type="button" data-mock-role="reader" class="h-7 px-2.5 rounded-md border border-border hover:bg-accent aria-pressed:bg-accent aria-pressed:text-foreground">Reader</button>
-    <button type="button" data-mock-role="writer" class="h-7 px-2.5 rounded-md border border-border hover:bg-accent aria-pressed:bg-accent aria-pressed:text-foreground">Writer</button>
+    <span class="font-mono text-xs uppercase tracking-wider">Mock state</span>
+    <button type="button" data-mock-state="failing" class="h-7 px-2.5 rounded-md border border-input hover:bg-accent aria-pressed:bg-accent aria-pressed:text-foreground">Run failed</button>
+    <button type="button" data-mock-state="running" class="h-7 px-2.5 rounded-md border border-input hover:bg-accent aria-pressed:bg-accent aria-pressed:text-foreground">Run running</button>
+    <button type="button" data-mock-state="waiting" class="h-7 px-2.5 rounded-md border border-input hover:bg-accent aria-pressed:bg-accent aria-pressed:text-foreground">Fork run waiting</button>
+    <span class="font-mono text-xs uppercase tracking-wider ml-2">Viewing as</span>
+    <button type="button" data-mock-role="reader" class="h-7 px-2.5 rounded-md border border-input hover:bg-accent aria-pressed:bg-accent aria-pressed:text-foreground">Reader</button>
+    <button type="button" data-mock-role="writer" class="h-7 px-2.5 rounded-md border border-input hover:bg-accent aria-pressed:bg-accent aria-pressed:text-foreground">Writer</button>
     <span class="ml-auto"><a href="actions.html" class="underline hover:text-foreground">← Actions</a> · <a href="actions_run.html" class="underline hover:text-foreground">actions_run.html</a> · <a href="actions_status_icons.html" class="underline hover:text-foreground">actions_status_icons.html</a></span>
   </div>
   <div>
     <section class="mb-3 border-b border-border pb-3" aria-labelledby="pull-title">
-      <p class="font-mono text-[11px] text-muted-foreground uppercase tracking-wider mb-2">
+      <p class="font-mono text-xs text-muted-foreground uppercase tracking-wider mb-2">
         <a href="#" class="hover:underline">cloudzilla</a>
         <span aria-hidden="true">·</span>
         <a href="#" class="hover:underline">Pull requests</a>
@@ -47,67 +48,83 @@
         </h1>
       </div>
       <div class="flex flex-wrap items-center gap-3">
-        <span class="inline-flex items-center gap-1.5 h-[22px] px-2 rounded-full border text-[11px] font-medium bg-success/15 text-success border-success/30">Open</span>
+        <span class="inline-flex items-center gap-1.5 h-[22px] px-2 rounded-full border text-xs font-medium bg-success/15 text-success border-success/30">Open</span>
+        <a data-when="failing" href="actions_run.html?state=failed" class="sm:order-last inline-flex shrink-0 items-center gap-1.5 rounded-sm text-[13px] text-muted-foreground hover:text-foreground hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring" title="Failed — latest run"><span aria-hidden="true" data-status="failure" data-size="15"></span>CI failed</a>
+        <a data-when="running waiting" href="actions_run.html?state=running" class="sm:order-last inline-flex shrink-0 items-center gap-1.5 rounded-sm text-[13px] text-muted-foreground hover:text-foreground hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring" title="Running — latest run"><span aria-hidden="true" data-status="running" data-size="15"></span>CI running</a>
         <p class="text-[13px] text-muted-foreground">
           <a href="#" class="text-primary hover:underline">@daisy</a>
           wants to merge
           <strong class="text-foreground font-medium">2 commits</strong>
           into
-          <span class="font-mono px-1.5 py-0.5 bg-muted border border-border rounded-sm text-[12px]">main</span>
+          <span class="font-mono px-1.5 py-0.5 bg-muted border border-border rounded-sm text-[12px]">daisy/scopes-table</span>
           from
           <span class="font-mono px-1.5 py-0.5 bg-muted border border-border rounded-sm text-[12px]">daisy/webhook-retry</span>
         </p>
+      </div>
+      <nav aria-label="Stack" class="mt-3 flex flex-wrap items-center gap-1.5 text-[12px]"><span class="mr-1 inline-flex items-center gap-1.5 text-muted-foreground"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" class="shrink-0" aria-hidden="true" focusable="false"><path d="M12 2l10 5-10 5L2 7z"></path><path d="M2 12l10 5 10-5"></path><path d="M2 17l10 5 10-5"></path></svg> Stack</span> <span class="font-mono px-1.5 py-0.5 bg-muted border border-border rounded-sm">main</span> <span class="inline-flex min-w-0 max-w-full items-center gap-1.5"><span class="text-muted-foreground" aria-hidden="true">←</span> <a href="#" class="inline-flex min-w-0 items-center gap-1 h-[22px] px-2 rounded-full border border-success/30 bg-success/10 text-success hover:bg-success/15"><span class="font-mono">#340</span> <span class="truncate max-w-[16rem]">Scopes table and model</span> </a></span><span class="inline-flex min-w-0 max-w-full items-center gap-1.5"><span class="text-muted-foreground" aria-hidden="true">←</span> <span aria-current="page" class="inline-flex items-center gap-1 h-[22px] px-2 rounded-full border border-foreground/40 bg-accent text-foreground font-medium"><span class="font-mono">#349</span> This pull request</span></span><span class="inline-flex min-w-0 max-w-full items-center gap-1.5"><span class="text-muted-foreground" aria-hidden="true">←</span> <a href="#" class="inline-flex min-w-0 items-center gap-1 h-[22px] px-2 rounded-full border border-transparent bg-muted text-muted-foreground hover:text-foreground"><span class="font-mono">#350</span> <span class="truncate max-w-[16rem]">Scope badges in token list</span> <span class="shrink-0">· draft</span></a></span></nav>
+      <div class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[12.5px]" role="group" aria-label="Merge blockers">
+        <span class="font-mono text-xs text-muted-foreground uppercase tracking-wider">Blocked</span>
+        <a href="pr.html#merge=conflicts" class="inline-flex items-center gap-1.5 hover:underline text-destructive"><svg class="shrink-0" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M15 9l-6 6M9 9l6 6"></path></svg>Conflicts with main</a>
+        <a href="pr.html#merge=changes" class="inline-flex items-center gap-1.5 hover:underline text-destructive"><svg class="shrink-0" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M12 9v4M12 17h.01"></path><path d="M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"></path></svg>ada-silva requested changes</a>
+        <a href="pr.html#merge=needs" class="inline-flex items-center gap-1.5 hover:underline text-warning"><svg class="shrink-0" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>1 of 2 approvals</a>
+        <a href="pr_checks.html" class="inline-flex items-center gap-1.5 hover:underline text-destructive"><svg class="shrink-0" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M15 9l-6 6M9 9l6 6"></path></svg>1 failing check</a>
       </div>
     </section>
     <nav class="border-b border-border mb-6 py-1.5 flex flex-wrap items-center gap-1 text-sm" aria-label="Pull request views">
       <a href="#" class="px-3 py-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent inline-flex items-center gap-2 whitespace-nowrap">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"></path></svg>
         Conversation
-        <span class="font-mono text-[11px] text-muted-foreground">4</span>
+        <span class="font-mono text-xs text-muted-foreground">4</span>
       </a>
       <a href="#" class="px-3 py-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent inline-flex items-center gap-2 whitespace-nowrap">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false"><circle cx="12" cy="6" r="3"></circle><circle cx="12" cy="18" r="3"></circle><path d="M12 9v6"></path></svg>
         Commits
-        <span class="font-mono text-[11px] text-muted-foreground">2</span>
+        <span class="font-mono text-xs text-muted-foreground">2</span>
       </a>
       <a href="pr_checks.html" class="px-3 py-1.5 rounded-md bg-accent text-foreground font-medium inline-flex items-center gap-2 whitespace-nowrap" aria-current="page">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false"><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="6" r="3"></circle><circle cx="18" cy="18" r="3"></circle><path d="M9 12h6M15 6L9 10M15 18l-6-4"></path></svg>
         Checks
-        <span data-when="failing" class="font-mono text-[11px] text-muted-foreground">4/6</span>
-        <span data-when="running" class="font-mono text-[11px] text-muted-foreground">3/6</span>
-        <span data-when="waiting" class="font-mono text-[11px] text-muted-foreground">1/6</span>
+        <span data-when="failing" class="font-mono text-xs text-muted-foreground">4/6</span>
+        <span data-when="running" class="font-mono text-xs text-muted-foreground">3/6</span>
+        <span data-when="waiting" class="font-mono text-xs text-muted-foreground">1/6</span>
       </a>
       <a href="#" class="px-3 py-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent inline-flex items-center gap-2 whitespace-nowrap">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
         Files changed
-        <span class="font-mono text-[11px] text-muted-foreground">3</span>
-        <span class="font-mono text-[10px] font-medium text-success">+64</span>
-        <span class="font-mono text-[10px] font-medium text-destructive">−12</span>
+        <span class="font-mono text-xs text-muted-foreground">3</span>
+        <span class="font-mono text-xs font-medium text-success">+64</span>
+        <span class="font-mono text-xs font-medium text-destructive">−12</span>
       </a>
     </nav>
 
     <section class="mb-6" data-when="failing">
-      <div class="flex items-center gap-2 border rounded-md px-4 py-3 border-destructive/40 bg-destructive/10">
-        <span data-status="failure" data-size="16"></span>
-        <p class="text-[13px] font-medium">Some checks were not successful</p>
-        <p class="text-[12.5px] text-muted-foreground">· 1 failing, 4 successful</p>
-        <p class="ml-auto text-[12.5px] text-muted-foreground font-mono">on commit 0cfa3e4</p>
+      <div class="flex items-start sm:items-center gap-2 border rounded-md px-4 py-3 border-destructive/40 bg-destructive/10">
+        <span class="flex shrink-0 max-sm:mt-0.5"><span data-status="failure" data-size="16"></span></span>
+        <div class="flex min-w-0 flex-1 flex-col gap-0.5 sm:flex-row sm:items-center sm:gap-2">
+          <p class="text-[13px] font-medium">Some checks were not successful</p>
+          <p class="text-[12.5px] text-muted-foreground"><span aria-hidden="true" class="max-sm:hidden">· </span>1 failing, 4 successful</p>
+          <p class="sm:ml-auto text-[12.5px] text-muted-foreground font-mono">on commit 0cfa3e4</p>
+        </div>
       </div>
     </section>
     <section class="mb-6" data-when="running">
-      <div class="flex items-center gap-2 border rounded-md px-4 py-3 border-warning/40 bg-warning/10">
-        <span data-status="running" data-size="16"></span>
-        <p class="text-[13px] font-medium">Checks are still running</p>
-        <p class="text-[12.5px] text-muted-foreground">· 3 successful checks</p>
-        <p class="ml-auto text-[12.5px] text-muted-foreground font-mono">on commit 0cfa3e4</p>
+      <div class="flex items-start sm:items-center gap-2 border rounded-md px-4 py-3 border-warning/40 bg-warning/10">
+        <span class="flex shrink-0 max-sm:mt-0.5"><span data-status="running" data-size="16"></span></span>
+        <div class="flex min-w-0 flex-1 flex-col gap-0.5 sm:flex-row sm:items-center sm:gap-2">
+          <p class="text-[13px] font-medium">Checks are still running</p>
+          <p class="text-[12.5px] text-muted-foreground"><span aria-hidden="true" class="max-sm:hidden">· </span>3 successful checks</p>
+          <p class="sm:ml-auto text-[12.5px] text-muted-foreground font-mono">on commit 0cfa3e4</p>
+        </div>
       </div>
     </section>
     <section class="mb-6" data-when="waiting">
-      <div class="flex items-center gap-2 border rounded-md px-4 py-3 border-warning/40 bg-warning/10">
-        <span data-status="waiting" data-size="16"></span>
-        <p class="text-[13px] font-medium">Approval required</p>
-        <p class="text-[12.5px] text-muted-foreground">· 1 run is waiting for a writer to approve it</p>
-        <p class="ml-auto text-[12.5px] text-muted-foreground font-mono">on commit 0cfa3e4</p>
+      <div class="flex items-start sm:items-center gap-2 border rounded-md px-4 py-3 border-warning/40 bg-warning/10">
+        <span class="flex shrink-0 max-sm:mt-0.5"><span data-status="waiting" data-size="16"></span></span>
+        <div class="flex min-w-0 flex-1 flex-col gap-0.5 sm:flex-row sm:items-center sm:gap-2">
+          <p class="text-[13px] font-medium">Approval required</p>
+          <p class="text-[12.5px] text-muted-foreground"><span aria-hidden="true" class="max-sm:hidden">· </span>1 run is waiting for a writer to approve it</p>
+          <p class="sm:ml-auto text-[12.5px] text-muted-foreground font-mono">on commit 0cfa3e4</p>
+        </div>
       </div>
     </section>
 
@@ -143,13 +160,13 @@
 <script>
   (function () {
     var CARDS = {
-      failing: { status: 'failure', num: 145, href: 'actions_run.html?state=failed', meta: '3 of 5 jobs passed · 3m 02s · 3 hours ago', jobs: [
+      failing: { status: 'failure', num: 145, href: 'actions_run.html?state=failed', meta: '3 passed, 1 failed, 1 skipped · 3m 02s · 3 hours ago', jobs: [
         ['failure', 'ci/test', 'Failed after 2m 41s: TestDispatchRetry, TestDispatchBackoff'],
         ['skipped', 'ci/build', 'Skipped: needs ci/test'],
         ['success', 'ci/lint', 'Succeeded in 18s'],
         ['success', 'ci/vet', 'Succeeded in 12s'],
         ['success', 'ci/migrations', 'Succeeded in 1m 10s']] },
-      running: { status: 'running', num: 148, href: 'actions_run.html?state=running', meta: '2 of 5 jobs passed · running for 1m 12s', jobs: [
+      running: { status: 'running', num: 148, href: 'actions_run.html?state=running', meta: '2 passed, 2 running, 1 waiting · running for 1m 12s', jobs: [
         ['running', 'ci/test', 'Running for 54s'],
         ['running', 'ci/migrations', 'Running for 40s'],
         ['queued', 'ci/build', 'Waiting for ci/test and ci/migrations'],
@@ -178,7 +195,7 @@
         '<a href="' + c.href + '" class="' + LINK + '">View run →</a></div>' + approval +
         '<ol class="divide-y divide-border" aria-label="Jobs in ' + title + '">' + c.jobs.map(function (j) {
           return '<li class="px-4 py-3 flex items-center gap-3 hover:bg-muted/40"><span data-status="' + j[0] + '"></span>' +
-            '<div class="min-w-0 flex-1"><p class="text-[13.5px] font-medium font-mono">' + j[1] + '</p>' +
+            '<div class="min-w-0 flex-1"><p class="text-[13.5px] font-medium font-mono flex flex-wrap items-baseline gap-2">' + j[1] + window.czStatusWord(j[0]) + '</p>' +
             '<p class="text-[12px] text-muted-foreground mt-0.5">' + j[2] + '</p></div>' +
             '<a href="' + c.href + '" class="' + LINK + '">Details</a></li>';
         }).join('') + '</ol></section>';
@@ -241,16 +258,22 @@
     if (spec.indexOf('card:') === 0) return card(scope.querySelector(spec.slice(5)));
     return scope.querySelector(spec);
   }
+  // Fields stay in the document, unseen, because the page's own scripts read them.
+  function drop(n) { if (n.querySelector('input, select, textarea')) n.style.display = 'none'; else n.remove(); }
   // '&click' puts a mock into one of its states first; '&hide' drops elements (comma-separated selectors).
   if (q.get('click')) { var c = document.querySelector(q.get('click')); if (c) c.click(); }
   (q.get('hide') || '').split(',').filter(Boolean).forEach(function (sel) {
-    try { document.querySelectorAll(sel).forEach(function (n) { n.remove(); }); } catch (e) { /* a bad selector hides nothing */ }
+    try { document.querySelectorAll(sel).forEach(drop); } catch (e) { /* a bad selector hides nothing */ }
   });
   var el = resolve(frag);
   if (!el) return;
   // A narrower-than-frame component (the sign-in card) sits centered, as it does on its own page.
   el.style.margin = '0 auto';
-  document.body.replaceChildren(el);
+  // The page's own dialogs come along, closed, so a story can go through a confirmation. Inert, they never take focus
+  // from the site around the frame.
+  var dialogs = Array.prototype.filter.call(document.querySelectorAll('dialog'), function (d) { return !el.contains(d); });
+  dialogs.forEach(function (d) { d.inert = true; });
+  document.body.replaceChildren.apply(document.body, [el].concat(dialogs));
   document.body.className = 'antialiased font-sans text-foreground';
   document.body.style.cssText = 'margin:0;padding:1px;background:transparent';
   root.style.background = 'transparent';
@@ -288,6 +311,8 @@
     el.querySelectorAll('*').forEach(function (n) {
       // Content below the '&until' cut is hidden, so its wide log lines mustn't shrink what is shown.
       if (n.getBoundingClientRect().top >= cut) return;
+      // Tab strips scroll sideways in the app too.
+      if (n.closest('nav')) return;
       var d = n.scrollWidth - n.clientWidth;
       if (d > extra && /auto|scroll/.test(getComputedStyle(n).overflowX)) extra = d;
     });
@@ -311,5 +336,6 @@
   setTimeout(post, 600);
 })();
 </script>
+<i id="cz-demo-end" hidden></i>
 </body>
 </html>

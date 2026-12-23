@@ -2,7 +2,8 @@
 <html lang="en" class="dark">
 <head>
 <meta name="robots" content="noindex" />
-<script>if (window.self !== window.top) { var t = null; try { t = localStorage.getItem('cz-site-theme'); } catch (e) {} if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; document.documentElement.className = t; } else { try { var s = localStorage.getItem('cz-theme'); if (s === 'light' || (!s && matchMedia('(prefers-color-scheme: light)').matches)) { document.documentElement.classList.remove('dark'); document.documentElement.classList.add('light'); } } catch (e) {} }</script>
+<link rel="expect" href="#cz-demo-end" blocking="render" />
+<script>(function () { var t = null; try { t = localStorage.getItem('cz-site-theme'); } catch (e) {} if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; document.documentElement.className = t; })();</script>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>New file · mkappworks/cloudzilla — Cloudzilla</title>
@@ -10,6 +11,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Geist:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  /* Static approximation of tools/codemirror/entry.js; the real editor replaces the textarea in the app. */
+  .cz-editor{--cz-kw:#cf222e;--cz-str:#0a3069;--cz-com:#57606a;--cz-fn:#6639ba}
+  .dark .cz-editor{--cz-kw:#ff7b72;--cz-str:#a5d6ff;--cz-com:#8b949e;--cz-fn:#d2a8ff}
+  .cz-editor .k{color:var(--cz-kw)}.cz-editor .s{color:var(--cz-str)}.cz-editor .c{color:var(--cz-com);font-style:italic}.cz-editor .f{color:var(--cz-fn)}
+</style>
 </head>
 <body class="min-h-screen flex flex-col antialiased font-sans">
 <div id="cz-demo-bar" style="position:relative;z-index:100;display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;padding:7px 16px;font:500 12px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;background:#16171a;color:#fafaf9">
@@ -21,52 +28,90 @@
 <div id="cz-header" data-repo-tab="code"></div>
 
 <main id="main-content" tabindex="-1" class="max-w-[1400px] mx-auto px-6 pt-6 pb-20 flex-1 w-full">
-  <div class="space-y-6 max-w-3xl">
+  <div class="space-y-6">
     <section aria-labelledby="newfile-title">
-      <p class="font-mono text-[11px] text-muted-foreground uppercase tracking-wider mb-2">
+      <p class="font-mono text-xs text-muted-foreground uppercase tracking-wider mb-2">
         <a href="repo.html" class="hover:underline">cloudzilla</a>
         <span aria-hidden="true">·</span>
         New file
       </p>
       <h1 id="newfile-title" class="text-2xl font-semibold tracking-tight">Add a file</h1>
       <p class="text-[13px] text-muted-foreground mt-1">
-        Committing to
+        Based on
         <span class="font-mono text-foreground">main</span>
       </p>
     </section>
 
     <div id="nf-error" role="alert" hidden class="text-sm text-destructive bg-destructive/10 border border-destructive/40 rounded-md px-3 py-2">
       <p id="nf-error-text"></p>
-      <p id="nf-error-upload" hidden class="mt-1">Choose <span class="font-mono"></span> again to upload it.</p>
     </div>
 
     <form id="newfile-form" class="space-y-5">
-      <div class="rounded-md border border-border bg-card p-5 space-y-4">
-        <div>
-          <label for="nf-path" class="block text-[12px] font-medium mb-1.5">File path</label>
-          <input id="nf-path" name="path" type="text" value="" placeholder="path/to/file.md" required class="w-full h-9 px-3 text-[13px] font-mono bg-background border border-input rounded-md placeholder:text-muted-foreground focus:outline-hidden focus:ring-2 focus:ring-ring" />
-          <p class="text-[11px] text-muted-foreground mt-1">Directories in the path are created automatically.</p>
+      <div class="rounded-md border border-border bg-card">
+        <div class="flex items-center border-b border-border px-3">
+          <div role="tablist" aria-label="New file" class="flex">
+            <button type="button" role="tab" id="nf-tab-create" aria-controls="nf-pane-create" aria-selected="true" tabindex="0" data-nf-tab="create" class="px-3 py-2 text-[13px] border-b-2 -mb-px border-foreground text-foreground font-medium">Create new file</button>
+            <button type="button" role="tab" id="nf-tab-preview" aria-controls="nf-pane-preview" aria-selected="false" tabindex="-1" data-nf-tab="preview" class="px-3 py-2 text-[13px] border-b-2 -mb-px border-transparent text-muted-foreground hover:text-foreground">Preview changes</button>
+          </div>
         </div>
-        <div>
+        <div class="p-5 border-b border-border">
+          <label for="nf-path" class="block text-[12px] font-medium mb-1.5">File path <span class="text-destructive ml-0.5" aria-hidden="true">*</span></label>
+          <input id="nf-path" name="path" type="text" value="" placeholder="path/to/file.md" required class="w-full h-9 px-3 text-[13px] font-mono bg-field border border-input rounded-md placeholder:text-muted-foreground focus:outline-hidden focus:ring-2 focus:ring-ring" />
+          <p class="text-xs text-muted-foreground mt-1">Directories in the path are created automatically.</p>
+        </div>
+        <div id="nf-pane-create" role="tabpanel" aria-labelledby="nf-tab-create" class="p-5">
           <label for="nf-content" class="block text-[12px] font-medium mb-1.5">Contents</label>
-          <textarea id="nf-content" name="content" rows="16" placeholder="Type the file contents here…" class="w-full px-3 py-2 text-[13px] font-mono bg-background border border-input rounded-md placeholder:text-muted-foreground focus:outline-hidden focus:ring-2 focus:ring-ring resize-y"></textarea>
+          <div class="cz-editor rounded-md border border-input bg-field text-[13px] font-mono leading-6 py-2 overflow-auto max-h-[70vh] min-h-96 focus-within:ring-2 focus-within:ring-ring" role="textbox" aria-multiline="true" aria-label="File contents" tabindex="0">
+          <div class="flex"><span class="w-10 shrink-0 select-none pr-2 text-right text-muted-foreground bg-muted border-r border-border">1</span><span class="pl-3 whitespace-pre"></span></div>
+          </div>
+          <textarea id="nf-content" hidden name="content" rows="16" placeholder="Type the file contents here…" class="w-full px-3 py-2 text-[13px] font-mono bg-field border border-input rounded-md placeholder:text-muted-foreground focus:outline-hidden focus:ring-2 focus:ring-ring resize-y"></textarea>
+        </div>
+        <div id="nf-pane-preview" role="tabpanel" aria-labelledby="nf-tab-preview" class="hidden p-5">
+          <div id="nf-preview" aria-live="polite">
+            <div id="nf-preview-empty" class="px-4 py-8 text-center">
+              <p class="text-sm font-medium">No changes to commit.</p>
+              <p class="text-[13px] text-muted-foreground mt-1">The file is empty: type some contents to preview them.</p>
+            </div>
+            <article id="nf-preview-card" class="hidden rounded-md border border-border bg-card overflow-hidden">
+              <div class="bg-muted/40 border-b border-border px-4 py-2 flex items-center justify-between">
+                <code id="nf-preview-header" class="text-sm font-mono text-foreground"></code>
+                <div class="text-xs text-muted-foreground ml-4 shrink-0"><span id="nf-preview-count" class="text-success"></span></div>
+              </div>
+              <div class="hl overflow-x-auto">
+                <table class="w-full text-xs font-mono border-collapse"><tbody id="nf-preview-rows"></tbody></table>
+              </div>
+            </article>
+          </div>
         </div>
       </div>
 
-      <div id="upload" class="rounded-md border border-border bg-card p-5">
-        <label for="nf-file" class="block text-[12px] font-medium mb-1.5">…or upload a file</label>
-        <input id="nf-file" name="file" type="file" class="block w-full text-[13px] text-muted-foreground file:mr-3 file:h-8 file:px-3 file:text-[13px] file:border file:border-input file:rounded-md file:bg-muted file:text-foreground file:hover:bg-accent" />
-        <p class="text-[11px] text-muted-foreground mt-1">An uploaded file replaces the typed contents. End the path with / to keep the uploaded file's name.</p>
+      <div class="rounded-md border border-border bg-card p-5 flex flex-col gap-5">
+        <div>
+          <label for="nf-message" class="block text-[12px] font-medium mb-1.5">Commit message</label>
+          <input id="nf-message" name="message" type="text" placeholder="Add new file" class="w-full h-9 px-3 text-[13px] bg-field border border-input rounded-md placeholder:text-muted-foreground focus:outline-hidden focus:ring-2 focus:ring-ring" />
+        </div>
+        <fieldset class="flex flex-col gap-3">
+          <legend class="block text-[12px] font-medium mb-1.5">Commit to</legend>
+          <label class="flex items-start gap-2.5 text-[13px]">
+            <input type="radio" name="target" value="direct" checked class="mt-0.5" />
+            <span>Commit directly to the <span class="font-mono">main</span> branch</span>
+          </label>
+          <label class="flex items-start gap-2.5 text-[13px]">
+            <input type="radio" name="target" value="branch" class="mt-0.5" />
+            <span>Create a <strong class="font-medium">new branch</strong> for this commit and open a pull request</span>
+          </label>
+          <div id="nf-branch-field" data-field class="hidden ml-6">
+            <label for="nf-branch" class="block text-[12px] font-medium mb-1.5">New branch name</label>
+            <input id="nf-branch" name="new_branch" type="text" value="alice-patch-1" spellcheck="false" autocomplete="off" class="w-full max-w-sm h-9 px-3 text-[13px] font-mono bg-field border border-input rounded-md focus:outline-hidden focus:ring-2 focus:ring-ring" />
+          </div>
+        </fieldset>
       </div>
 
-      <div class="rounded-md border border-border bg-card p-5">
-        <label for="nf-message" class="block text-[12px] font-medium mb-1.5">Commit message</label>
-        <input id="nf-message" name="message" type="text" placeholder="Add new file" class="w-full h-9 px-3 text-[13px] bg-background border border-input rounded-md placeholder:text-muted-foreground focus:outline-hidden focus:ring-2 focus:ring-ring" />
-      </div>
-
-      <div class="flex items-center justify-end gap-2">
-        <a href="repo.html" class="h-9 px-3 inline-flex items-center text-[13px] border border-border rounded-md hover:bg-accent">Cancel</a>
-        <button type="submit" class="h-9 px-4 inline-flex items-center text-[13px] bg-primary text-primary-foreground rounded-md hover:bg-primary/90 font-medium">Commit file</button>
+      <p class="text-[12px] text-muted-foreground"><span class="text-destructive" aria-hidden="true">*</span> Required</p>
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="submit" class="h-9 px-4 inline-flex items-center text-[13px] bg-primary text-primary-foreground rounded-md hover:bg-primary/90 font-medium" id="nf-submit">Commit new file</button>
+        <p class="text-[13px] text-muted-foreground min-w-0 break-words">to <span id="nf-note-new" class="hidden">a new branch from </span><span class="font-mono text-foreground">main</span></p>
+        <a href="repo.html" class="h-9 px-3 inline-flex items-center text-[13px] text-muted-foreground rounded-md hover:bg-accent hover:text-foreground">Cancel</a>
       </div>
     </form>
   </div>
@@ -77,25 +122,23 @@
 <script src="shell.js"></script>
 <script>
 // The real handler re-renders the form with the typed path, contents and message; the mock keeps them in place.
-function showError(msg, upload) {
+function showError(msg) {
   document.getElementById('nf-error-text').textContent = msg;
-  var again = document.getElementById('nf-error-upload');
-  again.hidden = !upload;
-  again.querySelector('span').textContent = upload;
   document.getElementById('nf-error').hidden = false;
 }
 document.getElementById('newfile-form').addEventListener('submit', async function (e) {
   e.preventDefault();
   if ((await new Response(new FormData(e.currentTarget)).blob()).size > 26 * 1024 * 1024) {
-    return showError('Files are limited to 25 MB. Reduce the form size and try again.', '');
+    return showError('Files are limited to 25 MB. Reduce the form size and try again.');
   }
   var path = document.getElementById('nf-path').value.trim();
-  var file = document.getElementById('nf-file').files[0];
-  var upload = file ? file.name : '';
-  if (file && (path === '' || path.endsWith('/'))) path += file.name;
-  if (path === '') return showError('a file path is required', upload);
-  if (path.endsWith('/')) return showError('the path ends in /: add a file name or upload a file', upload);
-  if (/^\/?\.git(\/|$)/.test(path)) return showError('invalid file path: ".git" is reserved for Git\'s own data', upload);
+  if (path === '') return showError('a file path is required');
+  if (path.endsWith('/')) return showError('the path ends in /: add a file name');
+  if (/^\/?\.git(\/|$)/.test(path)) return showError('invalid file path: ".git" is reserved for Git\'s own data');
+  if (document.querySelector('input[name="target"]:checked').value === 'branch') {
+    location.href = 'pull_new.html';
+    return;
+  }
   window.czToast('File committed to main.');
   setTimeout(function () { location.href = 'blob.html'; }, 700);
 });
@@ -103,9 +146,68 @@ if (location.hash === '#error') {
   document.getElementById('nf-path').value = '.git/hooks/post-checkout';
   document.getElementById('nf-content').value = '#!/bin/sh\necho checked out\n';
   document.getElementById('nf-message').value = 'Add a checkout hook';
-  showError('invalid file path: ".git" is reserved for Git\'s own data', '');
+  showError('invalid file path: ".git" is reserved for Git\'s own data');
 }
-if (location.hash === '#upload') document.getElementById('upload').scrollIntoView();
+document.querySelectorAll('input[name="target"]').forEach(function (r) {
+  r.addEventListener('change', function () {
+    var branch = document.querySelector('input[name="target"]:checked').value === 'branch';
+    document.getElementById('nf-branch-field').classList.toggle('hidden', !branch);
+    document.getElementById('nf-note-new').classList.toggle('hidden', !branch);
+    document.getElementById('nf-submit').textContent = branch ? 'Propose new file' : 'Commit new file';
+  });
+});
+</script>
+<script>
+(function () {
+  var tabs = Array.from(document.querySelectorAll('[data-nf-tab]'));
+  var content = document.getElementById('nf-content');
+  var rowCls = 'bg-diff-add';
+  var numCls = 'select-none text-muted-foreground text-right pr-2 py-0.5 w-10 align-top border-r border-border';
+  function show(name) {
+    tabs.forEach(function (t) {
+      var on = t.dataset.nfTab === name;
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.tabIndex = on ? 0 : -1;
+      ['border-foreground', 'text-foreground', 'font-medium'].forEach(function (c) { t.classList.toggle(c, on); });
+      ['border-transparent', 'text-muted-foreground'].forEach(function (c) { t.classList.toggle(c, !on); });
+      document.getElementById('nf-pane-' + t.dataset.nfTab).classList.toggle('hidden', !on);
+    });
+    if (name !== 'preview') return;
+    var path = document.getElementById('nf-path').value.trim();
+    var lines = content.value === '' ? [] : content.value.replace(/\n$/, '').split('\n');
+    document.getElementById('nf-preview-empty').classList.toggle('hidden', lines.length > 0);
+    document.getElementById('nf-preview-card').classList.toggle('hidden', lines.length === 0);
+    document.getElementById('nf-preview-header').textContent = path || 'path/to/file';
+    document.getElementById('nf-preview-count').textContent = '+' + lines.length;
+    var rows = document.getElementById('nf-preview-rows');
+    rows.textContent = '';
+    var hunk = rows.insertRow();
+    hunk.innerHTML = '<td colspan="4" class="bg-primary/10 text-foreground px-4 py-1 select-none">@@ -0,0 +1,' + lines.length + ' @@</td>';
+    lines.forEach(function (line, i) {
+      var tr = rows.insertRow();
+      tr.className = rowCls;
+      tr.innerHTML = '<td class="' + numCls + ' pl-4"></td><td class="' + numCls + ' pl-2">' + (i + 1) + '</td><td class="select-none px-2 py-0.5 w-4 align-top text-success">+</td><td class="pl-2 pr-4 py-0.5 whitespace-pre align-top"></td>';
+      tr.cells[3].textContent = line;
+    });
+  }
+  tabs.forEach(function (t, i) {
+    t.addEventListener('click', function () { show(t.dataset.nfTab); });
+    t.addEventListener('keydown', function (e) {
+      var next = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+      if (next === undefined) return;
+      e.preventDefault();
+      var to = tabs[(next + tabs.length) % tabs.length];
+      to.focus();
+      to.click();
+    });
+  });
+  // Mock-only: #preview fills a sample file and opens the Preview changes tab.
+  if (location.hash === '#preview') {
+    document.getElementById('nf-path').value = 'docs/deploy.md';
+    content.value = '# Deploying\n\nRun make deploy from main.\n';
+    show('preview');
+  }
+})();
 </script>
 <script>
 (function () {
@@ -139,16 +241,22 @@ if (location.hash === '#upload') document.getElementById('upload').scrollIntoVie
     if (spec.indexOf('card:') === 0) return card(scope.querySelector(spec.slice(5)));
     return scope.querySelector(spec);
   }
+  // Fields stay in the document, unseen, because the page's own scripts read them.
+  function drop(n) { if (n.querySelector('input, select, textarea')) n.style.display = 'none'; else n.remove(); }
   // '&click' puts a mock into one of its states first; '&hide' drops elements (comma-separated selectors).
   if (q.get('click')) { var c = document.querySelector(q.get('click')); if (c) c.click(); }
   (q.get('hide') || '').split(',').filter(Boolean).forEach(function (sel) {
-    try { document.querySelectorAll(sel).forEach(function (n) { n.remove(); }); } catch (e) { /* a bad selector hides nothing */ }
+    try { document.querySelectorAll(sel).forEach(drop); } catch (e) { /* a bad selector hides nothing */ }
   });
   var el = resolve(frag);
   if (!el) return;
   // A narrower-than-frame component (the sign-in card) sits centered, as it does on its own page.
   el.style.margin = '0 auto';
-  document.body.replaceChildren(el);
+  // The page's own dialogs come along, closed, so a story can go through a confirmation. Inert, they never take focus
+  // from the site around the frame.
+  var dialogs = Array.prototype.filter.call(document.querySelectorAll('dialog'), function (d) { return !el.contains(d); });
+  dialogs.forEach(function (d) { d.inert = true; });
+  document.body.replaceChildren.apply(document.body, [el].concat(dialogs));
   document.body.className = 'antialiased font-sans text-foreground';
   document.body.style.cssText = 'margin:0;padding:1px;background:transparent';
   root.style.background = 'transparent';
@@ -186,6 +294,8 @@ if (location.hash === '#upload') document.getElementById('upload').scrollIntoVie
     el.querySelectorAll('*').forEach(function (n) {
       // Content below the '&until' cut is hidden, so its wide log lines mustn't shrink what is shown.
       if (n.getBoundingClientRect().top >= cut) return;
+      // Tab strips scroll sideways in the app too.
+      if (n.closest('nav')) return;
       var d = n.scrollWidth - n.clientWidth;
       if (d > extra && /auto|scroll/.test(getComputedStyle(n).overflowX)) extra = d;
     });
@@ -209,5 +319,6 @@ if (location.hash === '#upload') document.getElementById('upload').scrollIntoVie
   setTimeout(post, 600);
 })();
 </script>
+<i id="cz-demo-end" hidden></i>
 </body>
 </html>

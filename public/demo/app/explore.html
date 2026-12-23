@@ -2,7 +2,8 @@
 <html lang="en" class="dark">
 <head>
 <meta name="robots" content="noindex" />
-<script>if (window.self !== window.top) { var t = null; try { t = localStorage.getItem('cz-site-theme'); } catch (e) {} if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; document.documentElement.className = t; } else { try { var s = localStorage.getItem('cz-theme'); if (s === 'light' || (!s && matchMedia('(prefers-color-scheme: light)').matches)) { document.documentElement.classList.remove('dark'); document.documentElement.classList.add('light'); } } catch (e) {} }</script>
+<link rel="expect" href="#cz-demo-end" blocking="render" />
+<script>(function () { var t = null; try { t = localStorage.getItem('cz-site-theme'); } catch (e) {} if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; document.documentElement.className = t; })();</script>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Explore — Cloudzilla</title>
@@ -18,7 +19,7 @@
 <a href="/" style="color:inherit;text-decoration:underline">cloudzilla.dev</a></div>
 <a href="#main-content" class="skip-link">Skip to main content</a>
 
-<div id="cz-header"></div>
+<div id="cz-header" data-explore-tab="repositories"></div>
 <script src="shell.js"></script>
 
 <main id="main-content" tabindex="-1" class="max-w-[1400px] mx-auto px-6 pt-6 pb-20 flex-1 w-full">
@@ -34,20 +35,20 @@
       <input type="hidden" name="period" value="weekly" />
       <div class="flex-1 min-w-[16rem] space-y-1.5">
         <label for="explore-q" class="block text-xs font-medium text-muted-foreground">Search repositories</label>
-        <input id="explore-q" type="search" name="q" placeholder="Name, owner or description" class="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50" />
+        <input id="explore-q" type="search" name="q" placeholder="Name, owner or description" class="flex h-9 w-full rounded-md border border-input bg-field px-3 py-1 text-sm shadow-xs transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground disabled:cursor-not-allowed" />
       </div>
       <div class="space-y-1.5">
         <label for="explore-language" class="block text-xs font-medium text-muted-foreground">Language</label>
-        <select id="explore-language" name="language" class="h-9 rounded-md border border-input bg-transparent px-3 text-sm shadow-xs">
+        <div class="relative w-fit"><select data-select-menu id="explore-language" name="language" class="appearance-none flex h-9 w-full rounded-md border border-input bg-field pl-3 pr-8 py-1 text-sm shadow-xs disabled:cursor-not-allowed">
           <option value="">Any language</option>
           <option value="Go">Go</option>
           <option value="Rust">Rust</option>
           <option value="TypeScript">TypeScript</option>
-        </select>
+        </select><svg class="absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none text-muted-foreground" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M7 10l5 5 5-5"></path></svg></div>
       </div>
-      <button type="submit" class="inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors disabled:opacity-50 disabled:pointer-events-none bg-primary text-primary-foreground hover:bg-primary/90 h-9 px-4 text-sm">Search</button>
+      <button type="submit" class="inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors disabled:pointer-events-none disabled:border-transparent disabled:bg-muted disabled:text-muted-foreground bg-primary text-primary-foreground hover:bg-primary/90 h-9 px-4 text-sm">Search</button>
     </form>
-    <nav aria-label="Explore views" class="flex items-center gap-1 pb-px shadow-[inset_0_-1px_0_var(--color-border)] text-sm whitespace-nowrap overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+    <nav data-scroll-strip aria-label="Explore views" class="flex items-center gap-1 pb-px shadow-[inset_0_-1px_0_var(--color-border)] text-sm whitespace-nowrap overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
       <a href="explore.html" aria-current="page" class="px-3 py-2.5 border-b -mb-px border-foreground text-foreground font-medium inline-flex items-center gap-1.5">Trending</a>
       <a href="explore.html?tab=newest" class="px-3 py-2.5 border-b -mb-px border-transparent text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5">Newest</a>
       <a href="explore.html?tab=forked" class="px-3 py-2.5 border-b -mb-px border-transparent text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5">Most forked</a>
@@ -62,7 +63,7 @@
           <span class="absolute left-0 top-2 bottom-2 w-0.5 bg-foreground opacity-0 group-hover:opacity-100 transition-opacity duration-[120ms] rounded-xs" aria-hidden="true"></span>
           <a href="repo.html" class="text-[14px] font-medium hover:underline">mkappworks/cloudzilla</a>
           <p class="mt-1 text-[13px] text-muted-foreground">Self-hosted git forge written in Go with a server-rendered UI.</p>
-          <div class="mt-2 flex items-center gap-4 text-[11px] text-muted-foreground font-mono">
+          <div class="mt-2 flex items-center gap-4 text-xs text-muted-foreground font-mono">
             <span class="inline-flex items-center gap-1" aria-label="1284 stars"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg> 1284</span>
             <span aria-label="96 forks">96 forks</span>
             <span>Created <time datetime="2026-06-02T09:12:00Z">Jun 2, 2026</time></span>
@@ -72,7 +73,7 @@
           <span class="absolute left-0 top-2 bottom-2 w-0.5 bg-foreground opacity-0 group-hover:opacity-100 transition-opacity duration-[120ms] rounded-xs" aria-hidden="true"></span>
           <a href="repo.html" class="text-[14px] font-medium hover:underline">acme-corp/forge-cli</a>
           <p class="mt-1 text-[13px] text-muted-foreground">Command-line client for the Acme build platform.</p>
-          <div class="mt-2 flex items-center gap-4 text-[11px] text-muted-foreground font-mono">
+          <div class="mt-2 flex items-center gap-4 text-xs text-muted-foreground font-mono">
             <span class="inline-flex items-center gap-1" aria-label="412 stars"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg> 412</span>
             <span aria-label="31 forks">31 forks</span>
             <span>Created <time datetime="2026-08-14T14:40:00Z">Aug 14, 2026</time></span>
@@ -82,7 +83,7 @@
           <span class="absolute left-0 top-2 bottom-2 w-0.5 bg-foreground opacity-0 group-hover:opacity-100 transition-opacity duration-[120ms] rounded-xs" aria-hidden="true"></span>
           <a href="repo.html" class="text-[14px] font-medium hover:underline">stitch-labs/go-service-starter</a>
           <p class="mt-1 text-[13px] text-muted-foreground">Opinionated starter for small Go HTTP services.</p>
-          <div class="mt-2 flex items-center gap-4 text-[11px] text-muted-foreground font-mono">
+          <div class="mt-2 flex items-center gap-4 text-xs text-muted-foreground font-mono">
             <span class="inline-flex items-center gap-1" aria-label="238 stars"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg> 238</span>
             <span aria-label="52 forks">52 forks</span>
             <span>Created <time datetime="2026-09-09T08:05:00Z">Sep 9, 2026</time></span>
@@ -92,20 +93,18 @@
           <span class="absolute left-0 top-2 bottom-2 w-0.5 bg-foreground opacity-0 group-hover:opacity-100 transition-opacity duration-[120ms] rounded-xs" aria-hidden="true"></span>
           <a href="repo.html" class="text-[14px] font-medium hover:underline">daisy/tinyforge</a>
           <p class="mt-1 text-[13px] text-muted-foreground">A weekend-sized git server, one binary.</p>
-          <div class="mt-2 flex items-center gap-4 text-[11px] text-muted-foreground font-mono">
+          <div class="mt-2 flex items-center gap-4 text-xs text-muted-foreground font-mono">
             <span class="inline-flex items-center gap-1" aria-label="96 stars"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg> 96</span>
             <span aria-label="8 forks">8 forks</span>
             <span>Created <time datetime="2026-10-01T19:22:00Z">Oct 1, 2026</time></span>
           </div>
         </li>
     </ul>
-    <div class="flex justify-between items-center text-sm">
-      <span class="text-muted-foreground">Page 2 of 3</span>
-      <div class="flex gap-2">
-        <a href="explore.html" class="px-3 py-1 bg-muted text-foreground rounded-sm hover:bg-muted transition-colors">&larr; Previous</a>
-        <a href="explore.html" class="px-3 py-1 bg-muted text-foreground rounded-sm hover:bg-muted transition-colors">Next &rarr;</a>
-      </div>
-    </div>
+    <nav class="mt-6 flex items-center justify-center gap-4 text-[12px]" aria-label="Pagination">
+      <a href="explore.html" class="h-8 px-3 border border-input rounded-md text-muted-foreground inline-flex items-center gap-1.5 hover:bg-muted">← Previous</a>
+      <span class="font-mono text-muted-foreground">Page 2 of 3</span>
+      <a href="explore.html" class="h-8 px-3 border border-input rounded-md text-muted-foreground inline-flex items-center gap-1.5 hover:bg-muted">Next →</a>
+    </nav>
   </div>
 </main>
 
@@ -142,16 +141,22 @@
     if (spec.indexOf('card:') === 0) return card(scope.querySelector(spec.slice(5)));
     return scope.querySelector(spec);
   }
+  // Fields stay in the document, unseen, because the page's own scripts read them.
+  function drop(n) { if (n.querySelector('input, select, textarea')) n.style.display = 'none'; else n.remove(); }
   // '&click' puts a mock into one of its states first; '&hide' drops elements (comma-separated selectors).
   if (q.get('click')) { var c = document.querySelector(q.get('click')); if (c) c.click(); }
   (q.get('hide') || '').split(',').filter(Boolean).forEach(function (sel) {
-    try { document.querySelectorAll(sel).forEach(function (n) { n.remove(); }); } catch (e) { /* a bad selector hides nothing */ }
+    try { document.querySelectorAll(sel).forEach(drop); } catch (e) { /* a bad selector hides nothing */ }
   });
   var el = resolve(frag);
   if (!el) return;
   // A narrower-than-frame component (the sign-in card) sits centered, as it does on its own page.
   el.style.margin = '0 auto';
-  document.body.replaceChildren(el);
+  // The page's own dialogs come along, closed, so a story can go through a confirmation. Inert, they never take focus
+  // from the site around the frame.
+  var dialogs = Array.prototype.filter.call(document.querySelectorAll('dialog'), function (d) { return !el.contains(d); });
+  dialogs.forEach(function (d) { d.inert = true; });
+  document.body.replaceChildren.apply(document.body, [el].concat(dialogs));
   document.body.className = 'antialiased font-sans text-foreground';
   document.body.style.cssText = 'margin:0;padding:1px;background:transparent';
   root.style.background = 'transparent';
@@ -189,6 +194,8 @@
     el.querySelectorAll('*').forEach(function (n) {
       // Content below the '&until' cut is hidden, so its wide log lines mustn't shrink what is shown.
       if (n.getBoundingClientRect().top >= cut) return;
+      // Tab strips scroll sideways in the app too.
+      if (n.closest('nav')) return;
       var d = n.scrollWidth - n.clientWidth;
       if (d > extra && /auto|scroll/.test(getComputedStyle(n).overflowX)) extra = d;
     });
@@ -212,5 +219,6 @@
   setTimeout(post, 600);
 })();
 </script>
+<i id="cz-demo-end" hidden></i>
 </body>
 </html>

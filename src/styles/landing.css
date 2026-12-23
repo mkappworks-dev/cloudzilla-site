@@ -195,7 +195,23 @@
 @media (min-width: 641px) { .cz .hero-sub { white-space: nowrap; } }
 .cz .hero-cta { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 30px; }
 .cz .hero-shot { margin-top: clamp(32px, 4vw, 52px); padding: 0 clamp(12px, 2vw, 24px) clamp(24px, 3vw, 36px); }
-.cz .hero-shot .caption { padding: 0 calc(var(--cz-pad) - clamp(12px, 2vw, 24px)); }
+.cz .tour-caption { display: none; min-height: 1.35em; margin: 0; font-size: clamp(1rem, 1.6vw, 1.2rem); line-height: 1.35; font-weight: 600; letter-spacing: -.012em; color: hsl(var(--cz-fg)); opacity: 0; transition: opacity .25s ease; }
+.cz .tour-caption.is-shown { opacity: 1; }
+/* On phones the labels don't fit seven across, so they go to screen readers only and the caption names the part. */
+.cz .tour-parts { display: none; grid-template-columns: repeat(7, 1fr); gap: 6px; min-height: 40px; margin-top: 10px; }
+.cz .tour-parts button { position: relative; height: 40px; padding: 10px 0 0; border: 0; background: none; font: inherit; font-size: 13px; text-align: left; color: hsl(var(--cz-muted-foreground)); cursor: pointer; }
+.cz .tour-parts button::before, .cz .tour-parts i { content: ''; position: absolute; left: 0; right: 0; top: 4px; height: 3px; border-radius: 2px; background: hsl(var(--cz-border) / .16); }
+.cz .tour-parts i { background: hsl(var(--cz-fg)); transform: scaleX(0); transform-origin: 0 50%; }
+.cz .tour-parts button:hover, .cz .tour-parts button[aria-current] { color: hsl(var(--cz-fg)); }
+.cz .tour-parts button:hover::before { background: hsl(var(--cz-fg) / .4); }
+@media (max-width: 760px) {
+  .cz .tour-parts button::before, .cz .tour-parts i { top: 18px; }
+  .cz .tour-parts span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+.cz .tour-foot { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 32px; margin-top: 12px; }
+.cz .when-touring { display: none; }
+@media (prefers-reduced-motion: no-preference) { .cz .when-touring { display: inline; } .cz .when-still { display: none; } .cz .tour-caption { display: block; } .cz .tour-parts { display: grid; } }
+.cz .hero-shot .caption { margin: 0; }
 
 /* The live demo window and embedded components render real mock pages in same-origin iframes. */
 .cz .window {
@@ -209,7 +225,7 @@
 .cz .window-open:hover { color: hsl(var(--cz-fg)); }
 .cz .window-open svg { width: 14px; height: 14px; }
 .cz .window.is-touring iframe { pointer-events: none; }
-.cz .window-pointer { position: absolute; left: 0; top: 0; z-index: 2; pointer-events: none; opacity: 0; transition: transform .45s cubic-bezier(.22, .61, .36, 1), opacity .25s ease; will-change: transform; }
+.cz .window-pointer { position: absolute; left: 0; top: 0; z-index: 2; pointer-events: none; opacity: 0; transition: opacity .25s ease; will-change: transform; }
 .cz .window-pause {
   position: absolute; right: 12px; bottom: 12px; z-index: 3; display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 11px 0 9px;
   border: 1px solid hsl(var(--cz-border) / .14); border-radius: 999px; background: hsl(var(--cz-card)); color: hsl(var(--cz-muted-foreground));
@@ -220,12 +236,15 @@
 .cz .window-pause svg { width: 12px; height: 12px; }
 .cz .window-pause .when-paused, .cz .window-pause[aria-pressed="true"] .when-playing { display: none; }
 .cz .window-pause[aria-pressed="true"] .when-paused { display: block; }
-.cz .window iframe { display: block; width: 100%; height: clamp(520px, 72vh, 760px); border: 0; background: hsl(var(--cz-card)); }
+.cz .window iframe { --h: clamp(520px, 72vh, 760px); display: block; width: 100%; height: var(--h); border: 0; background: hsl(var(--cz-card)); }
+/* The negative margin takes back the height that scaling leaves behind in the layout. */
+.cz .window.is-scaled iframe { width: 1400px; max-width: none; height: calc(var(--h) / var(--app-scale)); margin-bottom: calc(var(--h) - var(--h) / var(--app-scale)); transform: scale(var(--app-scale)); transform-origin: 0 0; }
 
-.cz .live { display: block; border-radius: 10px; transition: box-shadow .2s, transform .2s var(--cz-ease); }
+.cz .live { display: block; position: relative; border-radius: 10px; transition: box-shadow .2s, transform .2s var(--cz-ease); }
 .cz a.live:hover { box-shadow: 0 18px 40px -24px hsl(var(--cz-shadow) / .35); transform: translateY(-2px); }
-.cz .live iframe { display: block; width: 100%; border: 0; pointer-events: none; background: transparent; }
+.cz .live iframe { display: block; width: 100%; border: 0; border-radius: 10px; pointer-events: none; background: transparent; }
 .cz .live .live-narrow { display: none; }
+.cz .live-pointer { position: absolute; left: 0; top: 0; pointer-events: none; opacity: 0; transition: opacity .25s ease; will-change: transform; }
 @media (max-width: 640px) {
   .cz .live.has-narrow .live-wide { display: none; }
   .cz .live.has-narrow .live-narrow { display: block; }
@@ -302,7 +321,7 @@
 .cz .product { display: flex; flex-direction: column; height: 100%; padding: 28px; transition: background .15s; }
 .cz .product:hover { background: hsl(var(--cz-card-raised)); }
 .cz .product h3 { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; font-size: 1.2rem; line-height: 1.2; letter-spacing: -.018em; font-weight: 650; }
-.cz .product p { margin: 10px 0 0; font-size: 14.5px; line-height: 1.55; color: hsl(var(--cz-muted-foreground)); }
+.cz .product p { margin: 10px 0 0; text-wrap: pretty; font-size: 14.5px; line-height: 1.55; color: hsl(var(--cz-muted-foreground)); }
 
 .cz .cta-band { padding: clamp(20px, 3vw, 32px); }
 .cz .cta-panel {

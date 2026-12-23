@@ -2,7 +2,8 @@
 <html lang="en" class="dark">
 <head>
 <meta name="robots" content="noindex" />
-<script>if (window.self !== window.top) { var t = null; try { t = localStorage.getItem('cz-site-theme'); } catch (e) {} if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; document.documentElement.className = t; } else { try { var s = localStorage.getItem('cz-theme'); if (s === 'light' || (!s && matchMedia('(prefers-color-scheme: light)').matches)) { document.documentElement.classList.remove('dark'); document.documentElement.classList.add('light'); } } catch (e) {} }</script>
+<link rel="expect" href="#cz-demo-end" blocking="render" />
+<script>(function () { var t = null; try { t = localStorage.getItem('cz-site-theme'); } catch (e) {} if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; document.documentElement.className = t; })();</script>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Releases · mkappworks/cloudzilla — Cloudzilla</title>
@@ -33,72 +34,160 @@
       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true" focusable="false">
         <path d="M12 5v14M5 12h14"></path>
       </svg>
-      Draft release
+      New release
     </a>
   </section>
 
-  <section class="space-y-4" aria-labelledby="rel-list">
+  <div class="grid grid-cols-1 lg:grid-cols-[200px_1fr] gap-8">
+    <nav aria-label="Release versions" class="lg:sticky lg:top-20 lg:self-start lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto">
+      <details class="group lg:hidden rounded-md border border-border bg-card px-3 py-2 text-[13px]" id="versions-small"><summary class="flex items-center justify-between gap-2 cursor-pointer font-medium list-none [&::-webkit-details-marker]:hidden">Versions (8)<svg class="shrink-0 text-muted-foreground transition-transform group-open:rotate-180 motion-reduce:transition-none" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"></path></svg></summary><ul class="mt-2 space-y-0.5 text-[13px]"><li><a href="#rel-v0-3-0" class="block px-2 py-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/50"><span class="font-mono text-foreground break-all">v0.3.0</span> <span class="text-[10px]">Draft</span><span class="block text-[11px]">Not published</span></a></li><li><a href="#rel-v0-2-0" class="block px-2 py-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/50"><span class="font-mono text-foreground break-all">v0.2.0</span> <span class="text-[10px] text-success">Latest</span><span class="block text-[11px]">May 12, 2026 · 1,300 ↓</span></a></li><li><a href="#rel-v0-1-5" class="block px-2 py-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/50"><span class="font-mono text-foreground break-all">v0.1.5</span> <span class="text-[10px] text-warning">Pre</span><span class="block text-[11px]">Apr 8, 2026 · 1 ↓</span></a></li><li><a href="#rel-v0-1-4" class="block px-2 py-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/50"><span class="font-mono text-foreground break-all">v0.1.4</span><span class="block text-[11px]">Mar 19, 2026 · 812 ↓</span></a></li><li><a href="#rel-v0-1-3" class="block px-2 py-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/50"><span class="font-mono text-foreground break-all">v0.1.3</span><span class="block text-[11px]">Feb 27, 2026 · 640 ↓</span></a></li><li><a href="#rel-v0-1-2" class="block px-2 py-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/50"><span class="font-mono text-foreground break-all">v0.1.2</span><span class="block text-[11px]">Feb 2, 2026</span></a></li><li><a href="#rel-v0-1-1" class="block px-2 py-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/50"><span class="font-mono text-foreground break-all">v0.1.1</span><span class="block text-[11px]">Jan 14, 2026 · 205 ↓</span></a></li><li><a href="#rel-v0-1-0" class="block px-2 py-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/50"><span class="font-mono text-foreground break-all">v0.1.0</span><span class="block text-[11px]">Dec 20, 2025 · 3,120 ↓</span></a></li></ul></details>
+      <div class="hidden lg:block">
+        <p class="font-mono text-xs text-muted-foreground uppercase tracking-wider mb-2">Versions</p>
+        <ul class="space-y-0.5 text-[13px]"><li><a href="#rel-v0-3-0" class="block px-2 py-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/50"><span class="font-mono text-foreground break-all">v0.3.0</span> <span class="text-[10px]">Draft</span><span class="block text-[11px]">Not published</span></a></li><li><a href="#rel-v0-2-0" class="block px-2 py-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/50"><span class="font-mono text-foreground break-all">v0.2.0</span> <span class="text-[10px] text-success">Latest</span><span class="block text-[11px]">May 12, 2026 · 1,300 ↓</span></a></li><li><a href="#rel-v0-1-5" class="block px-2 py-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/50"><span class="font-mono text-foreground break-all">v0.1.5</span> <span class="text-[10px] text-warning">Pre</span><span class="block text-[11px]">Apr 8, 2026 · 1 ↓</span></a></li><li><a href="#rel-v0-1-4" class="block px-2 py-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/50"><span class="font-mono text-foreground break-all">v0.1.4</span><span class="block text-[11px]">Mar 19, 2026 · 812 ↓</span></a></li><li><a href="#rel-v0-1-3" class="block px-2 py-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/50"><span class="font-mono text-foreground break-all">v0.1.3</span><span class="block text-[11px]">Feb 27, 2026 · 640 ↓</span></a></li><li><a href="#rel-v0-1-2" class="block px-2 py-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/50"><span class="font-mono text-foreground break-all">v0.1.2</span><span class="block text-[11px]">Feb 2, 2026</span></a></li><li><a href="#rel-v0-1-1" class="block px-2 py-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/50"><span class="font-mono text-foreground break-all">v0.1.1</span><span class="block text-[11px]">Jan 14, 2026 · 205 ↓</span></a></li><li><a href="#rel-v0-1-0" class="block px-2 py-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/50"><span class="font-mono text-foreground break-all">v0.1.0</span><span class="block text-[11px]">Dec 20, 2025 · 3,120 ↓</span></a></li></ul>
+      </div>
+    </nav>
+    <section class="space-y-4 min-w-0" aria-labelledby="rel-list">
     <h2 id="rel-list" class="sr-only">Releases</h2>
-
-    <article class="rounded-md border border-border bg-card overflow-hidden relative hover:bg-muted/20 cursor-pointer transition-[padding-left] duration-150 hover:pl-1.5 before:content-[''] before:absolute before:left-0 before:top-2 before:bottom-2 before:w-[2px] before:bg-foreground before:rounded-xs before:opacity-0 hover:before:opacity-100 before:transition-opacity">
+    <article id="rel-v0-3-0" class="rounded-md border border-border bg-card overflow-hidden relative hover:bg-muted/20 cursor-pointer transition-[padding-left] duration-150 hover:pl-1.5 before:content-[''] before:absolute before:left-0 before:top-2 before:bottom-2 before:w-[2px] before:bg-foreground before:rounded-xs before:opacity-0 hover:before:opacity-100 before:transition-opacity scroll-mt-20">
       <div class="grid sm:grid-cols-[180px_1fr] gap-0">
-        <aside class="border-b sm:border-b-0 sm:border-r border-border p-5 bg-card">
-          <p class="font-mono text-[11px] text-muted-foreground uppercase tracking-wider">Published</p>
-          <p class="mt-1 text-[13px] text-muted-foreground">
-            <time datetime="2026-05-12T09:30:00Z">May 12, 2026</time>
-          </p>
-        </aside>
-        <div class="p-5">
-          <div class="flex flex-wrap items-center gap-2">
-            <a href="release_detail.html" class="text-lg font-semibold tracking-tight hover:underline after:absolute after:inset-0">Phase 15.3 — Dependency graph</a>
-            <code class="font-mono px-2 py-0.5 bg-muted text-foreground border border-border rounded-sm text-[12px]">v0.2.0</code>
-            <span class="inline-flex items-center gap-1.5 h-[22px] px-2 rounded-full border text-[11px] font-medium bg-success/15 text-success border-success/30">Latest</span>
-          </div>
-          <div class="mt-2 space-y-1 text-[13px] text-muted-foreground leading-relaxed max-h-[6.5rem] overflow-hidden"><p class="truncate">What's changed</p><p class="truncate">Adds the dependency graph for go/npm manifests, plus the auto-publish workflow for release-please.</p><p class="truncate">Dependency graph</p><p class="truncate">Parses go.mod, package.json and package-lock.json on every push to the default branch and lists direct and transitive dependencies per manifest.</p><p class="truncate">Release automation</p></div>
-        </div>
-      </div>
-    </article>
-
-    <article class="rounded-md border border-border bg-card overflow-hidden relative hover:bg-muted/20 cursor-pointer transition-[padding-left] duration-150 hover:pl-1.5 before:content-[''] before:absolute before:left-0 before:top-2 before:bottom-2 before:w-[2px] before:bg-foreground before:rounded-xs before:opacity-0 hover:before:opacity-100 before:transition-opacity">
-      <div class="grid sm:grid-cols-[180px_1fr] gap-0">
-        <aside class="border-b sm:border-b-0 sm:border-r border-border p-5 bg-card">
-          <p class="font-mono text-[11px] text-muted-foreground uppercase tracking-wider">Published</p>
-          <p class="mt-1 text-[13px] text-muted-foreground">
-            <time datetime="2026-04-08T14:00:00Z">Apr 8, 2026</time>
-          </p>
-        </aside>
-        <div class="p-5">
-          <div class="flex flex-wrap items-center gap-2">
-            <a href="release_detail.html" class="text-lg font-semibold tracking-tight hover:underline after:absolute after:inset-0">v0.1.5 — Wiki rework</a>
-            <code class="font-mono px-2 py-0.5 bg-muted text-foreground border border-border rounded-sm text-[12px]">v0.1.5</code>
-            <span class="inline-flex items-center gap-1.5 h-[22px] px-2 rounded-full border text-[11px] font-medium bg-warning/15 text-warning border-warning/30">Pre-release</span>
-          </div>
-          <div class="mt-2 space-y-1 text-[13px] text-muted-foreground leading-relaxed max-h-[6.5rem] overflow-hidden"><p class="truncate">Wiki markdown rendering parity with the issue body renderer; @-mentions in wiki content.</p></div>
-        </div>
-      </div>
-    </article>
-
-    <article class="rounded-md border border-border bg-card overflow-hidden relative hover:bg-muted/20 cursor-pointer transition-[padding-left] duration-150 hover:pl-1.5 before:content-[''] before:absolute before:left-0 before:top-2 before:bottom-2 before:w-[2px] before:bg-foreground before:rounded-xs before:opacity-0 hover:before:opacity-100 before:transition-opacity">
-      <div class="grid sm:grid-cols-[180px_1fr] gap-0">
-        <aside class="border-b sm:border-b-0 sm:border-r border-border p-5 bg-card">
-          <p class="font-mono text-[11px] text-muted-foreground uppercase tracking-wider">Status</p>
-          <p class="mt-1 text-[13px] text-muted-foreground">Not yet published</p>
-        </aside>
-        <div class="p-5">
+        <aside class="border-b sm:border-b-0 sm:border-r border-border p-5 bg-card"><p class="font-mono text-xs text-muted-foreground uppercase tracking-wider">Status</p><p class="mt-1 text-[13px] text-muted-foreground">Not yet published</p></aside>
+        <div class="p-5 min-w-0">
           <div class="flex flex-wrap items-center gap-2">
             <a href="release_detail.html" class="text-lg font-semibold tracking-tight hover:underline after:absolute after:inset-0">v0.3.0 — Phase 16 perf</a>
             <code class="font-mono px-2 py-0.5 bg-muted text-foreground border border-border rounded-sm text-[12px]">v0.3.0</code>
-            <span class="inline-flex items-center gap-1.5 h-[22px] px-2 rounded-full border text-[11px] font-medium bg-muted text-muted-foreground border-transparent">Draft</span>
+            <span class="inline-flex items-center gap-1.5 h-[22px] px-2 rounded-full border text-xs font-medium bg-muted text-muted-foreground border-transparent">Draft</span>
           </div>
-          <div class="mt-2 space-y-1 text-[13px] text-muted-foreground leading-relaxed max-h-[6.5rem] overflow-hidden"><p class="truncate">Rough notes for the next release; targeting end of June.</p></div>
+          <p class="mt-1.5 flex flex-wrap items-center gap-x-2 text-[12px] text-muted-foreground"><span>malith</span><span aria-hidden="true">·</span><span>Source code only</span></p>
+          <div class="relative z-10 mt-3 flex flex-wrap items-center gap-2"><a href="release_detail.html#draft" class="inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors border border-input bg-transparent hover:bg-accent hover:text-accent-foreground h-8 px-3 text-[13px]">Edit</a><button type="button" onclick="czPublish()" class="inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors bg-primary text-primary-foreground hover:bg-primary/90 h-8 px-3 text-[13px]">Publish</button></div>
+          <div class="mt-3 prose prose-sm dark:prose-invert max-w-none [&_a]:relative [&_a]:z-10 [&_:is(h1,h2,h3)]:text-base"><p>Rough notes for the next release; targeting end of June.</p></div><ul class="mt-3 flex flex-col gap-1 text-[12px] text-muted-foreground" aria-label="Files"><li class="flex flex-wrap items-center gap-x-2"><a href="tree.html" class="relative z-10 font-mono text-foreground min-w-0 truncate hover:underline">Source code (zip)</a><span>generated from v0.3.0</span></li></ul>
         </div>
       </div>
     </article>
-  </section>
+    <article id="rel-v0-2-0" class="rounded-md border border-border bg-card overflow-hidden relative hover:bg-muted/20 cursor-pointer transition-[padding-left] duration-150 hover:pl-1.5 before:content-[''] before:absolute before:left-0 before:top-2 before:bottom-2 before:w-[2px] before:bg-foreground before:rounded-xs before:opacity-0 hover:before:opacity-100 before:transition-opacity scroll-mt-20">
+      <div class="grid sm:grid-cols-[180px_1fr] gap-0">
+        <aside class="border-b sm:border-b-0 sm:border-r border-border p-5 bg-card"><p class="font-mono text-xs text-muted-foreground uppercase tracking-wider">Published</p><p class="mt-1 text-[13px] text-muted-foreground"><time datetime="2026-05-12T09:30:00Z">May 12, 2026</time></p></aside>
+        <div class="p-5 min-w-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <a href="release_detail.html" class="text-lg font-semibold tracking-tight hover:underline after:absolute after:inset-0">Phase 15.3 — Dependency graph</a>
+            <code class="font-mono px-2 py-0.5 bg-muted text-foreground border border-border rounded-sm text-[12px]">v0.2.0</code>
+            <span class="inline-flex items-center gap-1.5 h-[22px] px-2 rounded-full border text-xs font-medium bg-success/15 text-success border-success/30">Latest</span>
+          </div>
+          <p class="mt-1.5 flex flex-wrap items-center gap-x-2 text-[12px] text-muted-foreground"><span>malith</span><span aria-hidden="true">·</span><span>2 attached files</span><span aria-hidden="true">·</span><span>1,300 downloads</span></p>
+          <div class="mt-3 prose prose-sm dark:prose-invert max-w-none [&_a]:relative [&_a]:z-10 [&_:is(h1,h2,h3)]:text-base"><p>Adds the dependency graph for go/npm manifests, plus the auto-publish workflow for release-please.</p><h3>Dependency graph</h3><ul><li>Parses <code>go.mod</code> and <code>package.json</code> on every push.</li><li>Lists direct and transitive dependencies per manifest.</li></ul></div><ul class="mt-3 flex flex-col gap-1 text-[12px] text-muted-foreground" aria-label="Files"><li class="flex flex-wrap items-center gap-x-2"><a href="#" onclick="return false" class="relative z-10 font-mono text-foreground min-w-0 truncate hover:underline">cloudzilla-0.2.0-linux-amd64.tar.gz</a><span>18.4 MB</span><span aria-hidden="true">·</span><span>1,204 downloads</span></li><li class="flex flex-wrap items-center gap-x-2"><a href="#" onclick="return false" class="relative z-10 font-mono text-foreground min-w-0 truncate hover:underline">SHA256SUMS</a><span>412 B</span><span aria-hidden="true">·</span><span>96 downloads</span></li><li class="flex flex-wrap items-center gap-x-2"><a href="tree.html" class="relative z-10 font-mono text-foreground min-w-0 truncate hover:underline">Source code (zip)</a><span>generated from v0.2.0</span></li></ul>
+        </div>
+      </div>
+    </article>
+    <article id="rel-v0-1-5" class="rounded-md border border-border bg-card overflow-hidden relative hover:bg-muted/20 cursor-pointer transition-[padding-left] duration-150 hover:pl-1.5 before:content-[''] before:absolute before:left-0 before:top-2 before:bottom-2 before:w-[2px] before:bg-foreground before:rounded-xs before:opacity-0 hover:before:opacity-100 before:transition-opacity scroll-mt-20">
+      <div class="grid sm:grid-cols-[180px_1fr] gap-0">
+        <aside class="border-b sm:border-b-0 sm:border-r border-border p-5 bg-card"><p class="font-mono text-xs text-muted-foreground uppercase tracking-wider">Published</p><p class="mt-1 text-[13px] text-muted-foreground"><time datetime="2026-04-08T09:30:00Z">Apr 8, 2026</time></p></aside>
+        <div class="p-5 min-w-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <a href="release_detail.html" class="text-lg font-semibold tracking-tight hover:underline after:absolute after:inset-0">v0.1.5 — Wiki rework</a>
+            <code class="font-mono px-2 py-0.5 bg-muted text-foreground border border-border rounded-sm text-[12px]">v0.1.5</code>
+            <span class="inline-flex items-center gap-1.5 h-[22px] px-2 rounded-full border text-xs font-medium bg-warning/15 text-warning border-warning/30">Pre-release</span>
+          </div>
+          <p class="mt-1.5 flex flex-wrap items-center gap-x-2 text-[12px] text-muted-foreground"><span>malith</span><span aria-hidden="true">·</span><span>1 attached file</span><span aria-hidden="true">·</span><span>1 download</span></p>
+          <div class="mt-3 prose prose-sm dark:prose-invert max-w-none [&_a]:relative [&_a]:z-10 [&_:is(h1,h2,h3)]:text-base"><ul><li>Wiki Markdown renders like issue bodies.</li><li><code>@</code>-mentions in wiki content.</li></ul></div><ul class="mt-3 flex flex-col gap-1 text-[12px] text-muted-foreground" aria-label="Files"><li class="flex flex-wrap items-center gap-x-2"><a href="#" onclick="return false" class="relative z-10 font-mono text-foreground min-w-0 truncate hover:underline">cloudzilla-0.1.5-linux-amd64.tar.gz</a><span>17.9 MB</span><span aria-hidden="true">·</span><span>1 download</span></li><li class="flex flex-wrap items-center gap-x-2"><a href="tree.html" class="relative z-10 font-mono text-foreground min-w-0 truncate hover:underline">Source code (zip)</a><span>generated from v0.1.5</span></li></ul>
+        </div>
+      </div>
+    </article>
+    <article id="rel-v0-1-4" class="rounded-md border border-border bg-card overflow-hidden relative hover:bg-muted/20 cursor-pointer transition-[padding-left] duration-150 hover:pl-1.5 before:content-[''] before:absolute before:left-0 before:top-2 before:bottom-2 before:w-[2px] before:bg-foreground before:rounded-xs before:opacity-0 hover:before:opacity-100 before:transition-opacity scroll-mt-20">
+      <div class="grid sm:grid-cols-[180px_1fr] gap-0">
+        <aside class="border-b sm:border-b-0 sm:border-r border-border p-5 bg-card"><p class="font-mono text-xs text-muted-foreground uppercase tracking-wider">Published</p><p class="mt-1 text-[13px] text-muted-foreground"><time datetime="2026-03-19T09:30:00Z">Mar 19, 2026</time></p></aside>
+        <div class="p-5 min-w-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <a href="release_detail.html" class="text-lg font-semibold tracking-tight hover:underline after:absolute after:inset-0">v0.1.4</a>
+            
+            
+          </div>
+          <p class="mt-1.5 flex flex-wrap items-center gap-x-2 text-[12px] text-muted-foreground"><span>malith</span><span aria-hidden="true">·</span><span>2 attached files</span><span aria-hidden="true">·</span><span>812 downloads</span></p>
+          <details class="relative z-10 mt-2 group"><summary class="inline-flex cursor-pointer select-none items-center gap-1 rounded-sm text-[12.5px] font-medium text-primary hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring list-none [&::-webkit-details-marker]:hidden"><span aria-hidden="true" class="inline-block transition-transform motion-reduce:transition-none group-open:rotate-90">▸</span>Show notes and files</summary><div class="mt-3 prose prose-sm dark:prose-invert max-w-none [&_a]:relative [&_a]:z-10 [&_:is(h1,h2,h3)]:text-base"><ul><li>Fix the stale mirror badge after a failed sync.</li><li>Faster tree listing on repositories with merges.</li></ul></div><ul class="mt-3 flex flex-col gap-1 text-[12px] text-muted-foreground" aria-label="Files"><li class="flex flex-wrap items-center gap-x-2"><a href="#" onclick="return false" class="relative z-10 font-mono text-foreground min-w-0 truncate hover:underline">cloudzilla-0.1.4-linux-amd64.tar.gz</a><span>17.6 MB</span><span aria-hidden="true">·</span><span>790 downloads</span></li><li class="flex flex-wrap items-center gap-x-2"><a href="#" onclick="return false" class="relative z-10 font-mono text-foreground min-w-0 truncate hover:underline">SHA256SUMS</a><span>398 B</span><span aria-hidden="true">·</span><span>22 downloads</span></li><li class="flex flex-wrap items-center gap-x-2"><a href="tree.html" class="relative z-10 font-mono text-foreground min-w-0 truncate hover:underline">Source code (zip)</a><span>generated from v0.1.4</span></li></ul></details>
+        </div>
+      </div>
+    </article>
+    <article id="rel-v0-1-3" class="rounded-md border border-border bg-card overflow-hidden relative hover:bg-muted/20 cursor-pointer transition-[padding-left] duration-150 hover:pl-1.5 before:content-[''] before:absolute before:left-0 before:top-2 before:bottom-2 before:w-[2px] before:bg-foreground before:rounded-xs before:opacity-0 hover:before:opacity-100 before:transition-opacity scroll-mt-20">
+      <div class="grid sm:grid-cols-[180px_1fr] gap-0">
+        <aside class="border-b sm:border-b-0 sm:border-r border-border p-5 bg-card"><p class="font-mono text-xs text-muted-foreground uppercase tracking-wider">Published</p><p class="mt-1 text-[13px] text-muted-foreground"><time datetime="2026-02-27T09:30:00Z">Feb 27, 2026</time></p></aside>
+        <div class="p-5 min-w-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <a href="release_detail.html" class="text-lg font-semibold tracking-tight hover:underline after:absolute after:inset-0">v0.1.3 — LFS quotas</a>
+            <code class="font-mono px-2 py-0.5 bg-muted text-foreground border border-border rounded-sm text-[12px]">v0.1.3</code>
+            
+          </div>
+          <p class="mt-1.5 flex flex-wrap items-center gap-x-2 text-[12px] text-muted-foreground"><span>malith</span><span aria-hidden="true">·</span><span>1 attached file</span><span aria-hidden="true">·</span><span>640 downloads</span></p>
+          <details class="relative z-10 mt-2 group"><summary class="inline-flex cursor-pointer select-none items-center gap-1 rounded-sm text-[12.5px] font-medium text-primary hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring list-none [&::-webkit-details-marker]:hidden"><span aria-hidden="true" class="inline-block transition-transform motion-reduce:transition-none group-open:rotate-90">▸</span>Show notes and files</summary><div class="mt-3 prose prose-sm dark:prose-invert max-w-none [&_a]:relative [&_a]:z-10 [&_:is(h1,h2,h3)]:text-base"><p>Per-owner LFS quotas and the sweep job.</p></div><ul class="mt-3 flex flex-col gap-1 text-[12px] text-muted-foreground" aria-label="Files"><li class="flex flex-wrap items-center gap-x-2"><a href="#" onclick="return false" class="relative z-10 font-mono text-foreground min-w-0 truncate hover:underline">cloudzilla-0.1.3-linux-amd64.tar.gz</a><span>17.1 MB</span><span aria-hidden="true">·</span><span>640 downloads</span></li><li class="flex flex-wrap items-center gap-x-2"><a href="tree.html" class="relative z-10 font-mono text-foreground min-w-0 truncate hover:underline">Source code (zip)</a><span>generated from v0.1.3</span></li></ul></details>
+        </div>
+      </div>
+    </article>
+    <article id="rel-v0-1-2" class="rounded-md border border-border bg-card overflow-hidden relative hover:bg-muted/20 cursor-pointer transition-[padding-left] duration-150 hover:pl-1.5 before:content-[''] before:absolute before:left-0 before:top-2 before:bottom-2 before:w-[2px] before:bg-foreground before:rounded-xs before:opacity-0 hover:before:opacity-100 before:transition-opacity scroll-mt-20">
+      <div class="grid sm:grid-cols-[180px_1fr] gap-0">
+        <aside class="border-b sm:border-b-0 sm:border-r border-border p-5 bg-card"><p class="font-mono text-xs text-muted-foreground uppercase tracking-wider">Published</p><p class="mt-1 text-[13px] text-muted-foreground"><time datetime="2026-02-02T09:30:00Z">Feb 2, 2026</time></p></aside>
+        <div class="p-5 min-w-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <a href="release_detail.html" class="text-lg font-semibold tracking-tight hover:underline after:absolute after:inset-0">v0.1.2</a>
+            
+            
+          </div>
+          <p class="mt-1.5 flex flex-wrap items-center gap-x-2 text-[12px] text-muted-foreground"><span>malith</span><span aria-hidden="true">·</span><span>Source code only</span></p>
+          <details class="relative z-10 mt-2 group"><summary class="inline-flex cursor-pointer select-none items-center gap-1 rounded-sm text-[12.5px] font-medium text-primary hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring list-none [&::-webkit-details-marker]:hidden"><span aria-hidden="true" class="inline-block transition-transform motion-reduce:transition-none group-open:rotate-90">▸</span>Show notes and files</summary><div class="mt-3 prose prose-sm dark:prose-invert max-w-none [&_a]:relative [&_a]:z-10 [&_:is(h1,h2,h3)]:text-base"><p>Security fixes.</p></div><ul class="mt-3 flex flex-col gap-1 text-[12px] text-muted-foreground" aria-label="Files"><li class="flex flex-wrap items-center gap-x-2"><a href="tree.html" class="relative z-10 font-mono text-foreground min-w-0 truncate hover:underline">Source code (zip)</a><span>generated from v0.1.2</span></li></ul></details>
+        </div>
+      </div>
+    </article>
+    <article id="rel-v0-1-1" class="rounded-md border border-border bg-card overflow-hidden relative hover:bg-muted/20 cursor-pointer transition-[padding-left] duration-150 hover:pl-1.5 before:content-[''] before:absolute before:left-0 before:top-2 before:bottom-2 before:w-[2px] before:bg-foreground before:rounded-xs before:opacity-0 hover:before:opacity-100 before:transition-opacity scroll-mt-20">
+      <div class="grid sm:grid-cols-[180px_1fr] gap-0">
+        <aside class="border-b sm:border-b-0 sm:border-r border-border p-5 bg-card"><p class="font-mono text-xs text-muted-foreground uppercase tracking-wider">Published</p><p class="mt-1 text-[13px] text-muted-foreground"><time datetime="2026-01-14T09:30:00Z">Jan 14, 2026</time></p></aside>
+        <div class="p-5 min-w-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <a href="release_detail.html" class="text-lg font-semibold tracking-tight hover:underline after:absolute after:inset-0">v0.1.1</a>
+            
+            
+          </div>
+          <p class="mt-1.5 flex flex-wrap items-center gap-x-2 text-[12px] text-muted-foreground"><span>malith</span><span aria-hidden="true">·</span><span>1 attached file</span><span aria-hidden="true">·</span><span>205 downloads</span></p>
+          <details class="relative z-10 mt-2 group"><summary class="inline-flex cursor-pointer select-none items-center gap-1 rounded-sm text-[12.5px] font-medium text-primary hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring list-none [&::-webkit-details-marker]:hidden"><span aria-hidden="true" class="inline-block transition-transform motion-reduce:transition-none group-open:rotate-90">▸</span>Show notes and files</summary><div class="mt-3 prose prose-sm dark:prose-invert max-w-none [&_a]:relative [&_a]:z-10 [&_:is(h1,h2,h3)]:text-base"><ul><li>Fix SSH key fingerprint display.</li></ul></div><ul class="mt-3 flex flex-col gap-1 text-[12px] text-muted-foreground" aria-label="Files"><li class="flex flex-wrap items-center gap-x-2"><a href="#" onclick="return false" class="relative z-10 font-mono text-foreground min-w-0 truncate hover:underline">cloudzilla-0.1.1-linux-amd64.tar.gz</a><span>16.8 MB</span><span aria-hidden="true">·</span><span>205 downloads</span></li><li class="flex flex-wrap items-center gap-x-2"><a href="tree.html" class="relative z-10 font-mono text-foreground min-w-0 truncate hover:underline">Source code (zip)</a><span>generated from v0.1.1</span></li></ul></details>
+        </div>
+      </div>
+    </article>
+    <article id="rel-v0-1-0" class="rounded-md border border-border bg-card overflow-hidden relative hover:bg-muted/20 cursor-pointer transition-[padding-left] duration-150 hover:pl-1.5 before:content-[''] before:absolute before:left-0 before:top-2 before:bottom-2 before:w-[2px] before:bg-foreground before:rounded-xs before:opacity-0 hover:before:opacity-100 before:transition-opacity scroll-mt-20">
+      <div class="grid sm:grid-cols-[180px_1fr] gap-0">
+        <aside class="border-b sm:border-b-0 sm:border-r border-border p-5 bg-card"><p class="font-mono text-xs text-muted-foreground uppercase tracking-wider">Published</p><p class="mt-1 text-[13px] text-muted-foreground"><time datetime="2025-12-20T09:30:00Z">Dec 20, 2025</time></p></aside>
+        <div class="p-5 min-w-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <a href="release_detail.html" class="text-lg font-semibold tracking-tight hover:underline after:absolute after:inset-0">v0.1.0 — First release</a>
+            <code class="font-mono px-2 py-0.5 bg-muted text-foreground border border-border rounded-sm text-[12px]">v0.1.0</code>
+            
+          </div>
+          <p class="mt-1.5 flex flex-wrap items-center gap-x-2 text-[12px] text-muted-foreground"><span>malith</span><span aria-hidden="true">·</span><span>2 attached files</span><span aria-hidden="true">·</span><span>3,120 downloads</span></p>
+          <details class="relative z-10 mt-2 group"><summary class="inline-flex cursor-pointer select-none items-center gap-1 rounded-sm text-[12.5px] font-medium text-primary hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring list-none [&::-webkit-details-marker]:hidden"><span aria-hidden="true" class="inline-block transition-transform motion-reduce:transition-none group-open:rotate-90">▸</span>Show notes and files</summary><div class="mt-3 prose prose-sm dark:prose-invert max-w-none [&_a]:relative [&_a]:z-10 [&_:is(h1,h2,h3)]:text-base"><p>The first tagged release: repositories, issues, pull requests and the wiki.</p></div><ul class="mt-3 flex flex-col gap-1 text-[12px] text-muted-foreground" aria-label="Files"><li class="flex flex-wrap items-center gap-x-2"><a href="#" onclick="return false" class="relative z-10 font-mono text-foreground min-w-0 truncate hover:underline">cloudzilla-0.1.0-linux-amd64.tar.gz</a><span>16.2 MB</span><span aria-hidden="true">·</span><span>3,050 downloads</span></li><li class="flex flex-wrap items-center gap-x-2"><a href="#" onclick="return false" class="relative z-10 font-mono text-foreground min-w-0 truncate hover:underline">cloudzilla-0.1.0-darwin-arm64.tar.gz</a><span>15.9 MB</span><span aria-hidden="true">·</span><span>70 downloads</span></li><li class="flex flex-wrap items-center gap-x-2"><a href="tree.html" class="relative z-10 font-mono text-foreground min-w-0 truncate hover:underline">Source code (zip)</a><span>generated from v0.1.0</span></li></ul></details>
+        </div>
+      </div>
+    </article>
+    </section>
+  </div>
 
 </div>
 </main>
 <div id="cz-footer"></div>
+<dialog id="cz-confirm-dialog" aria-labelledby="cz-confirm-title" class="rounded-lg border border-border bg-popover text-popover-foreground p-0 w-[420px] max-w-[calc(100vw-2rem)] mt-[28vh] mb-auto backdrop:bg-scrim backdrop:backdrop-blur-xs">
+  <div class="p-5">
+    <h2 id="cz-confirm-title" class="text-base font-semibold tracking-tight mb-1"></h2>
+    <p id="cz-confirm-msg" class="text-[13px] text-muted-foreground leading-relaxed mb-5 whitespace-pre-line wrap-anywhere"></p>
+    <div class="flex justify-end gap-2">
+      <button type="button" id="cz-confirm-cancel" class="inline-flex items-center justify-center rounded-md text-sm font-medium border border-input bg-transparent hover:bg-accent hover:text-accent-foreground h-9 px-4">Cancel</button>
+      <button type="button" id="cz-confirm-ok" class="inline-flex items-center justify-center rounded-md text-sm font-medium h-9 px-4 bg-primary text-primary-foreground hover:bg-primary/90">Delete</button>
+    </div>
+  </div>
+</dialog>
+<script>
+function czPublish() {
+  var dlg = document.getElementById('cz-confirm-dialog');
+  document.getElementById('cz-confirm-title').textContent = 'Publish v0.3.0 — Phase 16 perf?';
+  document.getElementById('cz-confirm-msg').textContent = 'Subscribers are notified, the audit log records the publish, and the release appears in feeds. To roll it back you delete and recreate the release.';
+  document.getElementById('cz-confirm-ok').textContent = 'Publish release';
+  dlg.showModal();
+}
+document.getElementById('cz-confirm-ok').addEventListener('click', function () { document.getElementById('cz-confirm-dialog').close(); window.czToast && window.czToast('Release published'); });
+document.getElementById('cz-confirm-cancel').addEventListener('click', function () { document.getElementById('cz-confirm-dialog').close(); });
+</script>
 <script>
 (function () {
   if (window.self === window.top) return;
@@ -131,16 +220,22 @@
     if (spec.indexOf('card:') === 0) return card(scope.querySelector(spec.slice(5)));
     return scope.querySelector(spec);
   }
+  // Fields stay in the document, unseen, because the page's own scripts read them.
+  function drop(n) { if (n.querySelector('input, select, textarea')) n.style.display = 'none'; else n.remove(); }
   // '&click' puts a mock into one of its states first; '&hide' drops elements (comma-separated selectors).
   if (q.get('click')) { var c = document.querySelector(q.get('click')); if (c) c.click(); }
   (q.get('hide') || '').split(',').filter(Boolean).forEach(function (sel) {
-    try { document.querySelectorAll(sel).forEach(function (n) { n.remove(); }); } catch (e) { /* a bad selector hides nothing */ }
+    try { document.querySelectorAll(sel).forEach(drop); } catch (e) { /* a bad selector hides nothing */ }
   });
   var el = resolve(frag);
   if (!el) return;
   // A narrower-than-frame component (the sign-in card) sits centered, as it does on its own page.
   el.style.margin = '0 auto';
-  document.body.replaceChildren(el);
+  // The page's own dialogs come along, closed, so a story can go through a confirmation. Inert, they never take focus
+  // from the site around the frame.
+  var dialogs = Array.prototype.filter.call(document.querySelectorAll('dialog'), function (d) { return !el.contains(d); });
+  dialogs.forEach(function (d) { d.inert = true; });
+  document.body.replaceChildren.apply(document.body, [el].concat(dialogs));
   document.body.className = 'antialiased font-sans text-foreground';
   document.body.style.cssText = 'margin:0;padding:1px;background:transparent';
   root.style.background = 'transparent';
@@ -178,6 +273,8 @@
     el.querySelectorAll('*').forEach(function (n) {
       // Content below the '&until' cut is hidden, so its wide log lines mustn't shrink what is shown.
       if (n.getBoundingClientRect().top >= cut) return;
+      // Tab strips scroll sideways in the app too.
+      if (n.closest('nav')) return;
       var d = n.scrollWidth - n.clientWidth;
       if (d > extra && /auto|scroll/.test(getComputedStyle(n).overflowX)) extra = d;
     });
@@ -201,5 +298,6 @@
   setTimeout(post, 600);
 })();
 </script>
+<i id="cz-demo-end" hidden></i>
 </body>
 </html>

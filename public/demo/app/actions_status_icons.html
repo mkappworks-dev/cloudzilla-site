@@ -2,7 +2,8 @@
 <html lang="en" class="dark">
 <head>
 <meta name="robots" content="noindex" />
-<script>if (window.self !== window.top) { var t = null; try { t = localStorage.getItem('cz-site-theme'); } catch (e) {} if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; document.documentElement.className = t; } else { try { var s = localStorage.getItem('cz-theme'); if (s === 'light' || (!s && matchMedia('(prefers-color-scheme: light)').matches)) { document.documentElement.classList.remove('dark'); document.documentElement.classList.add('light'); } } catch (e) {} }</script>
+<link rel="expect" href="#cz-demo-end" blocking="render" />
+<script>(function () { var t = null; try { t = localStorage.getItem('cz-site-theme'); } catch (e) {} if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; document.documentElement.className = t; })();</script>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>CI status icons · Cloudzilla</title>
@@ -63,7 +64,7 @@
     function prHeader(s) {
       return '<div class="px-4 py-4"><div class="flex flex-wrap items-start justify-between gap-3 mb-3"><h3 class="text-xl tracking-tight font-medium min-w-0 flex items-center gap-2">' +
         '<span>' + SUBJECT[s] + '</span><span class="text-muted-foreground font-normal">#349</span>' + ci(s, 18) + '</h3></div>' +
-        '<div class="flex flex-wrap items-center gap-3"><span class="inline-flex items-center gap-1.5 h-[22px] px-2 rounded-full border text-[11px] font-medium bg-success/15 text-success border-success/30">Open</span>' +
+        '<div class="flex flex-wrap items-center gap-3"><span class="inline-flex items-center gap-1.5 h-[22px] px-2 rounded-full border text-xs font-medium bg-success/15 text-success border-success/30">Open</span>' +
         '<p class="text-[13px] text-muted-foreground"><a href="#" class="text-primary hover:underline">@daisy</a> wants to merge into <span class="' + BRANCH + '">main</span> from <span class="' + BRANCH + '">daisy/webhook-retry</span></p></div></div>';
     }
     function treeRow(s) {
@@ -102,9 +103,9 @@
     document.getElementById('sheet').innerHTML = PLACES.map(function (p) {
       return '<section aria-label="' + p[0] + '"><h2 class="text-[15px] font-medium mb-3">' + p[0] + '</h2><div class="grid grid-cols-1 gap-4 lg:grid-cols-2">' +
         ['light', 'dark'].map(function (theme) {
-          return '<div><p class="font-mono text-[10px] uppercase tracking-wider text-muted-foreground mb-1.5">' + theme + '</p>' +
+          return '<div><p class="font-mono text-xs uppercase tracking-wider text-muted-foreground mb-1.5">' + theme + '</p>' +
             frame(STATES.map(function (st) {
-              return '<div class="border-b border-border last:border-b-0"><p class="px-4 pt-2 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">' + st[1] + '</p>' + p[1](st[0]) + '</div>';
+              return '<div class="border-b border-border last:border-b-0"><p class="px-4 pt-2 font-mono text-xs uppercase tracking-wider text-muted-foreground">' + st[1] + '</p>' + p[1](st[0]) + '</div>';
             }).join(''), theme) + '</div>';
         }).join('') + '</div></section>';
     }).join('');
@@ -143,16 +144,22 @@
     if (spec.indexOf('card:') === 0) return card(scope.querySelector(spec.slice(5)));
     return scope.querySelector(spec);
   }
+  // Fields stay in the document, unseen, because the page's own scripts read them.
+  function drop(n) { if (n.querySelector('input, select, textarea')) n.style.display = 'none'; else n.remove(); }
   // '&click' puts a mock into one of its states first; '&hide' drops elements (comma-separated selectors).
   if (q.get('click')) { var c = document.querySelector(q.get('click')); if (c) c.click(); }
   (q.get('hide') || '').split(',').filter(Boolean).forEach(function (sel) {
-    try { document.querySelectorAll(sel).forEach(function (n) { n.remove(); }); } catch (e) { /* a bad selector hides nothing */ }
+    try { document.querySelectorAll(sel).forEach(drop); } catch (e) { /* a bad selector hides nothing */ }
   });
   var el = resolve(frag);
   if (!el) return;
   // A narrower-than-frame component (the sign-in card) sits centered, as it does on its own page.
   el.style.margin = '0 auto';
-  document.body.replaceChildren(el);
+  // The page's own dialogs come along, closed, so a story can go through a confirmation. Inert, they never take focus
+  // from the site around the frame.
+  var dialogs = Array.prototype.filter.call(document.querySelectorAll('dialog'), function (d) { return !el.contains(d); });
+  dialogs.forEach(function (d) { d.inert = true; });
+  document.body.replaceChildren.apply(document.body, [el].concat(dialogs));
   document.body.className = 'antialiased font-sans text-foreground';
   document.body.style.cssText = 'margin:0;padding:1px;background:transparent';
   root.style.background = 'transparent';
@@ -190,6 +197,8 @@
     el.querySelectorAll('*').forEach(function (n) {
       // Content below the '&until' cut is hidden, so its wide log lines mustn't shrink what is shown.
       if (n.getBoundingClientRect().top >= cut) return;
+      // Tab strips scroll sideways in the app too.
+      if (n.closest('nav')) return;
       var d = n.scrollWidth - n.clientWidth;
       if (d > extra && /auto|scroll/.test(getComputedStyle(n).overflowX)) extra = d;
     });
@@ -213,5 +222,6 @@
   setTimeout(post, 600);
 })();
 </script>
+<i id="cz-demo-end" hidden></i>
 </body>
 </html>

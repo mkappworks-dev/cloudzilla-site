@@ -2,7 +2,7 @@
 // The hero's live window: real mock pages in the site's theme, toured by a drawn pointer (see interactions.ts).
 // Pausing the tour hands the window back to the visitor to click around. /demo has every screen.
 interface Props { start?: string; }
-const { start = 'home' } = Astro.props;
+const { start = 'repo' } = Astro.props;
 ---
 <div class="window" data-demo-window>
   <iframe id="demo-frame" src={`/demo/app/${start}.html`} title="Live Cloudzilla demo with sample data"></iframe>

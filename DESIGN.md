@@ -59,18 +59,28 @@ semantics. Section contrast comes from `--cz-card-raised` cells, never from a co
 ## Motion
 
 Three authored moments, each with a finished state when JS is off or motion is reduced:
-- the hero demo window rises on load, then a drawn pointer tours Dashboard, repository, a folder and a file from its
-  side panel, a pull request (scrolling from comments to checks), its changed files, an Actions run and a package by
-  clicking the app's own links, looping while on screen; a Pause tour button hands it back;
-- each feature row's live frame replays a short story when scrolled to: the review's merge box steps through Changes
-  requested, Review required and Ready to merge as each comment lands (rewritten in place, so the trimmed frame never
-  changes height); CI jobs fill column by column then Succeeded; a package stops at v0.4.0 (latest), then v0.4.1
-  publishes and becomes latest while the title line, pull command and digest follow it, then its pull counts tick up
-  to their real values; a drawn pointer visits the Users and Audit log admin tabs, then on Single sign-on clicks into
-  each SAML field as the identity provider details type in, clicks Save, then turns the switch on (the only row with a
-  pointer, since it is the only one a person does by hand; its frame is watched, not clicked, so `LiveFrame` renders
-  it with `link={false}`). Stories are set per row with `LiveFrame`'s `play` and the `STORIES` map in
-  `interactions.ts`;
+- the hero demo window rises on load, then a drawn pointer walks one repository in about 50 seconds by clicking the
+  app's own links: a file found by name, another opened from the file tree and its blame, an issue, the pull request
+  that closes it (apply a suggestion, then merge), an Actions run with its live log, a package, releases and a
+  leaked-secret alert. The pointer moves only to what it clicks, in one curve. On desktop the app renders at 1400px
+  and is scaled to fit. Pages crossfade, scrolling is eased, and a caption under the window names each part. It loops
+  while on screen; the row of parts under the window fills as the tour goes and jumps to the start of any of them
+  (there is no scrubber: the pages are live, so there is no playhead to drag); a Pause tour button hands it back;
+- each feature row's live frame plays a short story when scrolled to, and again when it comes back into view. A story
+  uses the page's own states, wording and controls, and its frame never changes height:
+  - review (2.5 s): the page's real Changes requested box stays up while the reply lands and the checks run again, then
+    gives way to its Ready to merge box when the bot approves;
+  - CI (3 s): run #144 replays sped up, each job queued, running and done with the page's icons, its clock counting to
+    its real time, then Running becomes Succeeded;
+  - packages (3 s): the tags stop at v0.4.0, v0.4.1 publishes in its own row, then the latest tag, title line, pull
+    command and digest move to it and its pulls count up. The Publishing row is the one state the app does not have
+    (owner's call);
+  - sign-in (about 10 s): a drawn pointer visits the Users and Audit log tabs, fills in the SAML form, then saves and
+    turns SAML on through the page's own confirmations. The only row with a pointer, since it is the only one a person
+    does by hand; its frame is watched, not clicked (`link={false}`).
+
+  Sign-in and CI render the app 704px wide, scaled to their column, so its header keeps one line; the other two read
+  better at the column's own width. Stories are set per row with `LiveFrame`'s `play` and the `STORIES` map in `interactions.ts`;
 - the closing diagram's network outline fades in and a packet travels into Cloudzilla, waits while its border loads,
   then commits to PostgreSQL with a brief green highlight, each time it scrolls into view.
 

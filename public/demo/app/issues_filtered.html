@@ -2,7 +2,8 @@
 <html lang="en" class="dark">
 <head>
 <meta name="robots" content="noindex" />
-<script>if (window.self !== window.top) { var t = null; try { t = localStorage.getItem('cz-site-theme'); } catch (e) {} if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; document.documentElement.className = t; } else { try { var s = localStorage.getItem('cz-theme'); if (s === 'light' || (!s && matchMedia('(prefers-color-scheme: light)').matches)) { document.documentElement.classList.remove('dark'); document.documentElement.classList.add('light'); } } catch (e) {} }</script>
+<link rel="expect" href="#cz-demo-end" blocking="render" />
+<script>(function () { var t = null; try { t = localStorage.getItem('cz-site-theme'); } catch (e) {} if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; document.documentElement.className = t; })();</script>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Filtered issues · mkappworks/cloudzilla — Cloudzilla</title>
@@ -35,26 +36,26 @@
     <nav class="flex items-center gap-1 border-b border-border text-sm" aria-label="Issue state">
         <a href="issues.html" class="px-3 py-2.5 border-b -mb-px border-foreground text-foreground font-medium inline-flex items-center gap-1.5" aria-current="page">
           Open
-          <span class="ml-0.5 font-mono text-[11px] text-muted-foreground" aria-label="18 open">18</span>
+          <span class="ml-0.5 font-mono text-xs text-muted-foreground" aria-label="2 open">2</span>
         </a>
         <a href="issues_closed.html" class="px-3 py-2.5 border-b -mb-px border-transparent text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5">
           Closed
-          <span class="ml-0.5 font-mono text-[11px] text-muted-foreground" aria-label="142 closed">142</span>
+          <span class="ml-0.5 font-mono text-xs text-muted-foreground" aria-label="5 closed">5</span>
         </a>
     </nav>
     <div class="space-y-2">
-      <div class="flex flex-wrap items-center gap-2">
+      <div class="relative flex flex-wrap items-center gap-2">
         <form method="GET" action="issues_filtered.html" onsubmit="return false" role="search" class="relative min-w-56 flex-1">
           <label for="list-filter-search" class="sr-only">Search or filter issues</label>
           <svg class="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4.3-4.3"></path></svg>
-          <input id="list-filter-search" type="search" name="q" value="" placeholder="Search or filter, e.g. is:open label:bug author:@me" autocomplete="off" class="h-8 w-full pl-8 pr-3 text-[13px] bg-card border border-input rounded-md placeholder:text-muted-foreground focus:outline-hidden focus:ring-2 focus:ring-ring"/>
+          <input id="list-filter-search" type="search" name="q" value="" placeholder="Search, e.g. is:open author:@me" autocomplete="off" class="h-8 w-full pl-8 pr-3 text-[13px] bg-field border border-input rounded-md placeholder:text-muted-foreground focus:outline-hidden focus:ring-2 focus:ring-ring"/>
         </form>
-        <details class="relative">
-          <summary class="inline-flex h-8 cursor-pointer list-none items-center gap-1.5 rounded-md border border-border bg-card px-2.5 text-[13px] text-foreground hover:bg-accent [&::-webkit-details-marker]:hidden">Author <svg class="text-muted-foreground" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M7 10l5 5 5-5"></path></svg></summary>
-          <form method="GET" action="issues_filtered.html" onsubmit="return false" class="absolute right-0 top-full z-50 mt-1.5 w-64 rounded-md border border-border bg-popover text-popover-foreground shadow-md">
-            <fieldset class="m-0 border-0 p-0"><legend class="sr-only">Filter by Author</legend>
-              <div class="border-b border-border p-1.5"><input type="text" aria-label="Filter Author" autocomplete="off" placeholder="Filter Author" class="h-8 w-full rounded border border-input bg-card px-2 text-[13px] placeholder:text-muted-foreground focus:outline-hidden focus:ring-2 focus:ring-ring"></div>
-              <ul class="max-h-64 overflow-y-auto p-1">
+        <details class="sm:relative">
+          <summary class="inline-flex h-8 cursor-pointer list-none items-center gap-1.5 rounded-md border border-input bg-card px-2.5 text-[13px] text-foreground hover:bg-accent [&::-webkit-details-marker]:hidden">Author <svg class="text-muted-foreground" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M7 10l5 5 5-5"></path></svg></summary>
+          <form method="GET" action="issues_filtered.html" onsubmit="return false" class="absolute inset-x-0 top-full z-50 mt-1.5 sm:left-auto sm:w-64 rounded-md border border-border bg-popover text-popover-foreground shadow-md">
+            <fieldset class="m-0 min-w-0 border-0 p-0"><legend class="sr-only">Filter by Author</legend>
+              <div class="border-b border-border p-1.5"><input type="text" aria-label="Filter Author" autocomplete="off" placeholder="Filter Author" class="h-8 w-full rounded border border-input bg-field px-2 text-[13px] placeholder:text-muted-foreground focus:outline-hidden focus:ring-2 focus:ring-ring"></div>
+              <ul class="max-h-64 overflow-y-auto scroll-shadow-b p-1">
                 <li data-name="@me"><label class="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-[13px] text-muted-foreground hover:bg-accent hover:text-foreground has-checked:text-foreground"><input type="radio" name="v" value="author:@me" class="h-4 w-4 shrink-0 border-input"><span class="min-w-0 flex-1"><span class="block truncate">@me</span></span></label></li>
                 <li data-name="alan-kowalski"><label class="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-[13px] text-muted-foreground hover:bg-accent hover:text-foreground has-checked:text-foreground"><input type="radio" name="v" value="author:alan-kowalski" class="h-4 w-4 shrink-0 border-input"><span class="min-w-0 flex-1"><span class="block truncate">alan-kowalski</span></span></label></li>
                 <li data-name="amara-silva"><label class="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-[13px] text-muted-foreground hover:bg-accent hover:text-foreground has-checked:text-foreground"><input type="radio" name="v" value="author:amara-silva" class="h-4 w-4 shrink-0 border-input"><span class="min-w-0 flex-1"><span class="block truncate">amara-silva</span></span></label></li>
@@ -64,49 +65,49 @@
                 <li data-name="yumi"><label class="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-[13px] text-muted-foreground hover:bg-accent hover:text-foreground has-checked:text-foreground"><input type="radio" name="v" value="author:yumi" class="h-4 w-4 shrink-0 border-input"><span class="min-w-0 flex-1"><span class="block truncate">yumi</span></span></label></li>
               </ul>
             </fieldset>
-            <div class="flex justify-end border-t border-border p-1.5" hidden><button type="submit" class="h-7 rounded-md border border-border bg-accent px-3 text-[12px] text-accent-foreground hover:bg-accent/80">Apply</button></div>
+            <div class="flex justify-end border-t border-border p-1.5" hidden><button type="submit" class="h-7 rounded-md border border-input bg-accent px-3 text-[12px] text-accent-foreground hover:bg-accent/80">Apply</button></div>
           </form>
         </details>
-        <details class="relative" open>
-          <summary class="inline-flex h-8 cursor-pointer list-none items-center gap-1.5 rounded-md border border-border bg-card px-2.5 text-[13px] text-foreground hover:bg-accent [&::-webkit-details-marker]:hidden">Label <span class="rounded-full bg-muted px-1.5 font-mono text-[11px] text-muted-foreground">1</span><svg class="text-muted-foreground" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M7 10l5 5 5-5"></path></svg></summary>
-          <form method="GET" action="issues_filtered.html" onsubmit="return false" class="absolute right-0 top-full z-50 mt-1.5 w-64 rounded-md border border-border bg-popover text-popover-foreground shadow-md">
-            <fieldset class="m-0 border-0 p-0"><legend class="sr-only">Filter by Label</legend>
+        <details class="sm:relative" open>
+          <summary class="inline-flex h-8 cursor-pointer list-none items-center gap-1.5 rounded-md border border-input bg-card px-2.5 text-[13px] text-foreground hover:bg-accent [&::-webkit-details-marker]:hidden">Label <span class="rounded-full bg-muted px-1.5 font-mono text-xs text-muted-foreground">1</span><svg class="text-muted-foreground" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M7 10l5 5 5-5"></path></svg></summary>
+          <form method="GET" action="issues_filtered.html" onsubmit="return false" class="absolute inset-x-0 top-full z-50 mt-1.5 sm:left-auto sm:w-64 rounded-md border border-border bg-popover text-popover-foreground shadow-md">
+            <fieldset class="m-0 min-w-0 border-0 p-0"><legend class="sr-only">Filter by Label</legend>
               
-              <ul class="max-h-64 overflow-y-auto p-1">
-                <li data-name="bug"><label class="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-[13px] text-muted-foreground hover:bg-accent hover:text-foreground has-checked:text-foreground"><input type="checkbox" name="v" value="label:bug" checked class="h-4 w-4 shrink-0 rounded-sm border-input"><span class="inline-block h-2.5 w-2.5 shrink-0 rounded-full" style="background-color: #d73a4a;" aria-hidden="true"></span><span class="min-w-0 flex-1"><span class="block truncate">bug</span></span></label></li>
-                <li data-name="db"><label class="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-[13px] text-muted-foreground hover:bg-accent hover:text-foreground has-checked:text-foreground"><input type="checkbox" name="v" value="label:db" class="h-4 w-4 shrink-0 rounded-sm border-input"><span class="inline-block h-2.5 w-2.5 shrink-0 rounded-full" style="background-color: #a855f7;" aria-hidden="true"></span><span class="min-w-0 flex-1"><span class="block truncate">db</span></span></label></li>
-                <li data-name="docs"><label class="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-[13px] text-muted-foreground hover:bg-accent hover:text-foreground has-checked:text-foreground"><input type="checkbox" name="v" value="label:docs" class="h-4 w-4 shrink-0 rounded-sm border-input"><span class="inline-block h-2.5 w-2.5 shrink-0 rounded-full" style="background-color: #0075ca;" aria-hidden="true"></span><span class="min-w-0 flex-1"><span class="block truncate">docs</span></span></label></li>
-                <li data-name="enhancement"><label class="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-[13px] text-muted-foreground hover:bg-accent hover:text-foreground has-checked:text-foreground"><input type="checkbox" name="v" value="label:enhancement" class="h-4 w-4 shrink-0 rounded-sm border-input"><span class="inline-block h-2.5 w-2.5 shrink-0 rounded-full" style="background-color: #a2eeef;" aria-hidden="true"></span><span class="min-w-0 flex-1"><span class="block truncate">enhancement</span></span></label></li>
-                <li data-name="performance"><label class="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-[13px] text-muted-foreground hover:bg-accent hover:text-foreground has-checked:text-foreground"><input type="checkbox" name="v" value="label:performance" class="h-4 w-4 shrink-0 rounded-sm border-input"><span class="inline-block h-2.5 w-2.5 shrink-0 rounded-full" style="background-color: #3b82f6;" aria-hidden="true"></span><span class="min-w-0 flex-1"><span class="block truncate">performance</span></span></label></li>
-                <li data-name="ui"><label class="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-[13px] text-muted-foreground hover:bg-accent hover:text-foreground has-checked:text-foreground"><input type="checkbox" name="v" value="label:ui" class="h-4 w-4 shrink-0 rounded-sm border-input"><span class="inline-block h-2.5 w-2.5 shrink-0 rounded-full" style="background-color: #06b6d4;" aria-hidden="true"></span><span class="min-w-0 flex-1"><span class="block truncate">ui</span></span></label></li>
-                <li role="separator" class="my-1 h-px bg-border"></li>
+              <ul class="max-h-64 overflow-y-auto scroll-shadow-b p-1">
+                <li data-name="bug"><label class="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-[13px] text-muted-foreground hover:bg-accent hover:text-foreground has-checked:text-foreground"><input type="checkbox" name="v" value="label:bug" checked class="h-4 w-4 shrink-0 rounded-sm border-input"><span class="inline-block h-2.5 w-2.5 shrink-0 rounded-full ring-1 ring-black/15 dark:ring-white/20" style="background-color: #d73a4a;" aria-hidden="true"></span><span class="min-w-0 flex-1"><span class="block truncate">bug</span></span></label></li>
+                <li data-name="db"><label class="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-[13px] text-muted-foreground hover:bg-accent hover:text-foreground has-checked:text-foreground"><input type="checkbox" name="v" value="label:db" class="h-4 w-4 shrink-0 rounded-sm border-input"><span class="inline-block h-2.5 w-2.5 shrink-0 rounded-full ring-1 ring-black/15 dark:ring-white/20" style="background-color: #a855f7;" aria-hidden="true"></span><span class="min-w-0 flex-1"><span class="block truncate">db</span></span></label></li>
+                <li data-name="docs"><label class="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-[13px] text-muted-foreground hover:bg-accent hover:text-foreground has-checked:text-foreground"><input type="checkbox" name="v" value="label:docs" class="h-4 w-4 shrink-0 rounded-sm border-input"><span class="inline-block h-2.5 w-2.5 shrink-0 rounded-full ring-1 ring-black/15 dark:ring-white/20" style="background-color: #0075ca;" aria-hidden="true"></span><span class="min-w-0 flex-1"><span class="block truncate">docs</span></span></label></li>
+                <li data-name="enhancement"><label class="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-[13px] text-muted-foreground hover:bg-accent hover:text-foreground has-checked:text-foreground"><input type="checkbox" name="v" value="label:enhancement" class="h-4 w-4 shrink-0 rounded-sm border-input"><span class="inline-block h-2.5 w-2.5 shrink-0 rounded-full ring-1 ring-black/15 dark:ring-white/20" style="background-color: #a2eeef;" aria-hidden="true"></span><span class="min-w-0 flex-1"><span class="block truncate">enhancement</span></span></label></li>
+                <li data-name="performance"><label class="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-[13px] text-muted-foreground hover:bg-accent hover:text-foreground has-checked:text-foreground"><input type="checkbox" name="v" value="label:performance" class="h-4 w-4 shrink-0 rounded-sm border-input"><span class="inline-block h-2.5 w-2.5 shrink-0 rounded-full ring-1 ring-black/15 dark:ring-white/20" style="background-color: #3b82f6;" aria-hidden="true"></span><span class="min-w-0 flex-1"><span class="block truncate">performance</span></span></label></li>
+                <li data-name="ui"><label class="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-[13px] text-muted-foreground hover:bg-accent hover:text-foreground has-checked:text-foreground"><input type="checkbox" name="v" value="label:ui" class="h-4 w-4 shrink-0 rounded-sm border-input"><span class="inline-block h-2.5 w-2.5 shrink-0 rounded-full ring-1 ring-black/15 dark:ring-white/20" style="background-color: #06b6d4;" aria-hidden="true"></span><span class="min-w-0 flex-1"><span class="block truncate">ui</span></span></label></li>
+                <li role="presentation" aria-hidden="true" class="my-1 h-px bg-border"></li>
                 <li data-name="No label"><label class="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-[13px] text-muted-foreground hover:bg-accent hover:text-foreground has-checked:text-foreground"><input type="checkbox" name="v" value="no:label" class="h-4 w-4 shrink-0 rounded-sm border-input"><span class="min-w-0 flex-1"><span class="block truncate">No label</span></span></label></li>
               </ul>
             </fieldset>
-            <div class="flex justify-end border-t border-border p-1.5" hidden><button type="submit" class="h-7 rounded-md border border-border bg-accent px-3 text-[12px] text-accent-foreground hover:bg-accent/80">Apply</button></div>
+            <div class="flex justify-end border-t border-border p-1.5" hidden><button type="submit" class="h-7 rounded-md border border-input bg-accent px-3 text-[12px] text-accent-foreground hover:bg-accent/80">Apply</button></div>
           </form>
         </details>
-        <details class="relative">
-          <summary class="inline-flex h-8 cursor-pointer list-none items-center gap-1.5 rounded-md border border-border bg-card px-2.5 text-[13px] text-foreground hover:bg-accent [&::-webkit-details-marker]:hidden">Milestone <svg class="text-muted-foreground" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M7 10l5 5 5-5"></path></svg></summary>
-          <form method="GET" action="issues_filtered.html" onsubmit="return false" class="absolute right-0 top-full z-50 mt-1.5 w-64 rounded-md border border-border bg-popover text-popover-foreground shadow-md">
-            <fieldset class="m-0 border-0 p-0"><legend class="sr-only">Filter by Milestone</legend>
+        <details class="sm:relative">
+          <summary class="inline-flex h-8 cursor-pointer list-none items-center gap-1.5 rounded-md border border-input bg-card px-2.5 text-[13px] text-foreground hover:bg-accent [&::-webkit-details-marker]:hidden">Milestone <svg class="text-muted-foreground" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M7 10l5 5 5-5"></path></svg></summary>
+          <form method="GET" action="issues_filtered.html" onsubmit="return false" class="absolute inset-x-0 top-full z-50 mt-1.5 sm:left-auto sm:w-64 rounded-md border border-border bg-popover text-popover-foreground shadow-md">
+            <fieldset class="m-0 min-w-0 border-0 p-0"><legend class="sr-only">Filter by Milestone</legend>
               
-              <ul class="max-h-64 overflow-y-auto p-1">
+              <ul class="max-h-64 overflow-y-auto scroll-shadow-b p-1">
                 <li data-name="v0.4 — Mirrors &amp; imports"><label class="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-[13px] text-muted-foreground hover:bg-accent hover:text-foreground has-checked:text-foreground"><input type="radio" name="v" value="milestone:v0.4" class="h-4 w-4 shrink-0 border-input"><span class="min-w-0 flex-1"><span class="block truncate">v0.4 — Mirrors &amp; imports</span></span></label></li>
                 <li data-name="v0.3 — UI overhaul"><label class="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-[13px] text-muted-foreground hover:bg-accent hover:text-foreground has-checked:text-foreground"><input type="radio" name="v" value="milestone:v0.3" class="h-4 w-4 shrink-0 border-input"><span class="min-w-0 flex-1"><span class="block truncate">v0.3 — UI overhaul</span></span></label></li>
-                <li role="separator" class="my-1 h-px bg-border"></li>
+                <li role="presentation" aria-hidden="true" class="my-1 h-px bg-border"></li>
                 <li data-name="No milestone"><label class="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-[13px] text-muted-foreground hover:bg-accent hover:text-foreground has-checked:text-foreground"><input type="radio" name="v" value="no:milestone" class="h-4 w-4 shrink-0 border-input"><span class="min-w-0 flex-1"><span class="block truncate">No milestone</span></span></label></li>
               </ul>
             </fieldset>
-            <div class="flex justify-end border-t border-border p-1.5" hidden><button type="submit" class="h-7 rounded-md border border-border bg-accent px-3 text-[12px] text-accent-foreground hover:bg-accent/80">Apply</button></div>
+            <div class="flex justify-end border-t border-border p-1.5" hidden><button type="submit" class="h-7 rounded-md border border-input bg-accent px-3 text-[12px] text-accent-foreground hover:bg-accent/80">Apply</button></div>
           </form>
         </details>
-        <details class="relative">
-          <summary class="inline-flex h-8 cursor-pointer list-none items-center gap-1.5 rounded-md border border-border bg-card px-2.5 text-[13px] text-foreground hover:bg-accent [&::-webkit-details-marker]:hidden">Assignee <svg class="text-muted-foreground" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M7 10l5 5 5-5"></path></svg></summary>
-          <form method="GET" action="issues_filtered.html" onsubmit="return false" class="absolute right-0 top-full z-50 mt-1.5 w-64 rounded-md border border-border bg-popover text-popover-foreground shadow-md">
-            <fieldset class="m-0 border-0 p-0"><legend class="sr-only">Filter by Assignee</legend>
-              <div class="border-b border-border p-1.5"><input type="text" aria-label="Filter Assignee" autocomplete="off" placeholder="Filter Assignee" class="h-8 w-full rounded border border-input bg-card px-2 text-[13px] placeholder:text-muted-foreground focus:outline-hidden focus:ring-2 focus:ring-ring"></div>
-              <ul class="max-h-64 overflow-y-auto p-1">
+        <details class="sm:relative">
+          <summary class="inline-flex h-8 cursor-pointer list-none items-center gap-1.5 rounded-md border border-input bg-card px-2.5 text-[13px] text-foreground hover:bg-accent [&::-webkit-details-marker]:hidden">Assignee <svg class="text-muted-foreground" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M7 10l5 5 5-5"></path></svg></summary>
+          <form method="GET" action="issues_filtered.html" onsubmit="return false" class="absolute inset-x-0 top-full z-50 mt-1.5 sm:left-auto sm:w-64 rounded-md border border-border bg-popover text-popover-foreground shadow-md">
+            <fieldset class="m-0 min-w-0 border-0 p-0"><legend class="sr-only">Filter by Assignee</legend>
+              <div class="border-b border-border p-1.5"><input type="text" aria-label="Filter Assignee" autocomplete="off" placeholder="Filter Assignee" class="h-8 w-full rounded border border-input bg-field px-2 text-[13px] placeholder:text-muted-foreground focus:outline-hidden focus:ring-2 focus:ring-ring"></div>
+              <ul class="max-h-64 overflow-y-auto scroll-shadow-b p-1">
                 <li data-name="@me"><label class="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-[13px] text-muted-foreground hover:bg-accent hover:text-foreground has-checked:text-foreground"><input type="radio" name="v" value="assignee:@me" class="h-4 w-4 shrink-0 border-input"><span class="min-w-0 flex-1"><span class="block truncate">@me</span></span></label></li>
                 <li data-name="alan-kowalski"><label class="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-[13px] text-muted-foreground hover:bg-accent hover:text-foreground has-checked:text-foreground"><input type="radio" name="v" value="assignee:alan-kowalski" class="h-4 w-4 shrink-0 border-input"><span class="min-w-0 flex-1"><span class="block truncate">alan-kowalski</span></span></label></li>
                 <li data-name="amara-silva"><label class="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-[13px] text-muted-foreground hover:bg-accent hover:text-foreground has-checked:text-foreground"><input type="radio" name="v" value="assignee:amara-silva" class="h-4 w-4 shrink-0 border-input"><span class="min-w-0 flex-1"><span class="block truncate">amara-silva</span></span></label></li>
@@ -114,80 +115,77 @@
                 <li data-name="malith"><label class="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-[13px] text-muted-foreground hover:bg-accent hover:text-foreground has-checked:text-foreground"><input type="radio" name="v" value="assignee:malith" class="h-4 w-4 shrink-0 border-input"><span class="min-w-0 flex-1"><span class="block truncate">malith</span></span></label></li>
                 <li data-name="priya"><label class="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-[13px] text-muted-foreground hover:bg-accent hover:text-foreground has-checked:text-foreground"><input type="radio" name="v" value="assignee:priya" class="h-4 w-4 shrink-0 border-input"><span class="min-w-0 flex-1"><span class="block truncate">priya</span></span></label></li>
                 <li data-name="yumi"><label class="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-[13px] text-muted-foreground hover:bg-accent hover:text-foreground has-checked:text-foreground"><input type="radio" name="v" value="assignee:yumi" class="h-4 w-4 shrink-0 border-input"><span class="min-w-0 flex-1"><span class="block truncate">yumi</span></span></label></li>
-                <li role="separator" class="my-1 h-px bg-border"></li>
+                <li role="presentation" aria-hidden="true" class="my-1 h-px bg-border"></li>
                 <li data-name="No assignee"><label class="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-[13px] text-muted-foreground hover:bg-accent hover:text-foreground has-checked:text-foreground"><input type="radio" name="v" value="no:assignee" class="h-4 w-4 shrink-0 border-input"><span class="min-w-0 flex-1"><span class="block truncate">No assignee</span></span></label></li>
               </ul>
             </fieldset>
-            <div class="flex justify-end border-t border-border p-1.5" hidden><button type="submit" class="h-7 rounded-md border border-border bg-accent px-3 text-[12px] text-accent-foreground hover:bg-accent/80">Apply</button></div>
+            <div class="flex justify-end border-t border-border p-1.5" hidden><button type="submit" class="h-7 rounded-md border border-input bg-accent px-3 text-[12px] text-accent-foreground hover:bg-accent/80">Apply</button></div>
           </form>
         </details>
-        <details class="relative">
-          <summary class="inline-flex h-8 cursor-pointer list-none items-center gap-1.5 rounded-md border border-border bg-card px-2.5 text-[13px] text-foreground hover:bg-accent [&::-webkit-details-marker]:hidden">Sort <svg class="text-muted-foreground" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M7 10l5 5 5-5"></path></svg></summary>
-          <form method="GET" action="issues_filtered.html" onsubmit="return false" class="absolute right-0 top-full z-50 mt-1.5 w-64 rounded-md border border-border bg-popover text-popover-foreground shadow-md">
-            <fieldset class="m-0 border-0 p-0"><legend class="sr-only">Filter by Sort</legend>
+        <details class="sm:relative min-w-0">
+          <summary class="inline-flex h-8 cursor-pointer list-none items-center gap-1.5 rounded-md border border-input bg-card px-2.5 text-[13px] text-foreground hover:bg-accent [&::-webkit-details-marker]:hidden"><span class="shrink-0">Sort</span> <span class="min-w-0 truncate text-muted-foreground"><span aria-hidden="true">· </span>Recently updated</span> <svg class="text-muted-foreground" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M7 10l5 5 5-5"></path></svg></summary>
+          <form method="GET" action="issues_filtered.html" onsubmit="return false" class="absolute inset-x-0 top-full z-50 mt-1.5 sm:left-auto sm:w-64 rounded-md border border-border bg-popover text-popover-foreground shadow-md">
+            <fieldset class="m-0 min-w-0 border-0 p-0"><legend class="sr-only">Filter by Sort</legend>
               
-              <ul class="max-h-64 overflow-y-auto p-1">
+              <ul class="max-h-64 overflow-y-auto scroll-shadow-b p-1">
                 <li data-name="Newest"><label class="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-[13px] text-muted-foreground hover:bg-accent hover:text-foreground has-checked:text-foreground"><input type="radio" name="v" value="sort:newest" class="h-4 w-4 shrink-0 border-input"><span class="min-w-0 flex-1"><span class="block truncate">Newest</span></span></label></li>
                 <li data-name="Oldest"><label class="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-[13px] text-muted-foreground hover:bg-accent hover:text-foreground has-checked:text-foreground"><input type="radio" name="v" value="sort:oldest" class="h-4 w-4 shrink-0 border-input"><span class="min-w-0 flex-1"><span class="block truncate">Oldest</span></span></label></li>
                 <li data-name="Recently updated"><label class="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-[13px] text-muted-foreground hover:bg-accent hover:text-foreground has-checked:text-foreground"><input type="radio" name="v" value="sort:updated" checked class="h-4 w-4 shrink-0 border-input"><span class="min-w-0 flex-1"><span class="block truncate">Recently updated</span></span></label></li>
                 <li data-name="Most commented"><label class="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-[13px] text-muted-foreground hover:bg-accent hover:text-foreground has-checked:text-foreground"><input type="radio" name="v" value="sort:comments" class="h-4 w-4 shrink-0 border-input"><span class="min-w-0 flex-1"><span class="block truncate">Most commented</span></span></label></li>
               </ul>
             </fieldset>
-            <div class="flex justify-end border-t border-border p-1.5" hidden><button type="submit" class="h-7 rounded-md border border-border bg-accent px-3 text-[12px] text-accent-foreground hover:bg-accent/80">Apply</button></div>
+            <div class="flex justify-end border-t border-border p-1.5" hidden><button type="submit" class="h-7 rounded-md border border-input bg-accent px-3 text-[12px] text-accent-foreground hover:bg-accent/80">Apply</button></div>
           </form>
         </details>
       </div>
       <div class="flex flex-wrap items-center gap-1.5 text-[12px]">
         <a href="issues_filtered.html" class="inline-flex items-center gap-1 rounded-full border border-border bg-muted px-2 py-0.5 font-mono text-foreground hover:bg-accent" aria-label="Remove filter label:bug">label:bug <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"></path></svg></a>
-        <a href="issues_filtered.html" class="inline-flex items-center gap-1 rounded-full border border-border bg-muted px-2 py-0.5 font-mono text-foreground hover:bg-accent" aria-label="Remove filter sort:updated">sort:updated <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"></path></svg></a>
         <span class="text-muted-foreground">2 results <span aria-hidden="true">·</span> <a href="issues_filtered.html" class="text-primary hover:underline">Clear filters</a></span>
       </div>
     </div>
 
     <section class="rounded-md border border-border bg-card overflow-hidden" aria-labelledby="issue-list">
       <h2 id="issue-list" class="sr-only">open issues</h2>
-      <ol class="divide-y divide-border">
+      <ol data-shortcut-list class="divide-y divide-border">
         <li>
-          <a href="issue_detail.html" class="group relative block px-4 py-3 transition-[padding] hover:bg-accent hover:pl-[18px] before:content-[''] before:absolute before:left-0 before:top-2 before:bottom-2 before:w-0.5 before:rounded-full before:bg-foreground before:opacity-0 before:transition-opacity hover:before:opacity-100">
+          <a href="issue_detail.html" class="group relative block px-4 py-3 transition-[padding] hover:bg-accent hover:pl-[18px] before:content-[''] before:absolute before:left-0 before:top-2 before:bottom-2 before:w-0.5 before:rounded-full before:bg-foreground before:opacity-0 before:transition-opacity hover:before:opacity-100 focus-visible:bg-accent focus-visible:before:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring">
             <div class="flex items-start gap-3 mb-1.5">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="shrink-0 mt-0.5 text-success" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="3"></circle></svg>
               <div class="min-w-0 flex-1 flex items-center gap-2 flex-wrap">
                 <p class="text-[13.5px] font-medium leading-snug group-hover:underline">Mirror sync should back off after repeated auth failures</p>
-                <span class="inline-flex items-center gap-1.5 h-[22px] px-2 rounded-full border text-[11px] font-medium bg-success/15 text-success border-success/30">Open</span>
               </div>
             </div>
-            <div class="flex items-center justify-between gap-3 pl-[27px]">
+            <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 pl-[27px]">
               <div class="flex items-center gap-1.5 text-[12px] text-muted-foreground min-w-0 flex-wrap">
                 <span class="font-mono">#112</span>
                 <span class="opacity-50" aria-hidden="true">·</span>
                 <span class="inline-flex items-center justify-center h-4 w-4 rounded-full border border-border bg-muted text-[8px] font-medium uppercase text-muted-foreground select-none" aria-hidden="true">P</span>
                 <span>priya</span>
                 <span class="opacity-50" aria-hidden="true">·</span>
-                <time>2 weeks ago</time>
-                <span class="opacity-50 mx-0.5" aria-hidden="true">·</span><span class="inline-block max-w-full truncate align-middle rounded-full border px-2 py-px text-[11px] leading-4 font-medium border-(color:--label-border) bg-(color:--label-bg) text-(color:--label-fg) dark:border-(color:--label-dark-border) dark:bg-(color:--label-dark-bg) dark:text-(color:--label-dark-fg)" style="--label-bg:#f15757;--label-fg:#1f2328;--label-border:#d44d4d;--label-dark-bg:#ef44442e;--label-dark-border:#ef444466;--label-dark-fg:#f26969">bug</span>
+                <time datetime="2026-11-30T00:00:00Z" title="Nov 30, 2026 00:00 UTC">opened Nov 30, 2026</time>
+                <span class="opacity-50 mx-0.5" aria-hidden="true">·</span><span class="inline-block max-w-full truncate align-middle rounded-full border px-2 py-px text-xs leading-4 font-medium border-(color:--label-border) bg-(color:--label-bg) text-(color:--label-fg) dark:text-(color:--label-dark-fg)" style="--label-bg:#ef444438;--label-border:#ef44448c;--label-fg:#9b2c2c;--label-dark-fg:#f58585">bug</span>
               </div>
-              <div class="flex items-center gap-3 text-[12px] text-muted-foreground shrink-0"><span class="inline-flex items-center text-[10px] px-1.5 py-0.5 rounded-full border bg-destructive/10 text-destructive border-destructive/30 whitespace-nowrap">P0</span><span class="inline-flex items-center gap-1" title="9 comments"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"></path></svg> 9</span></div>
+              <div class="flex items-center gap-3 text-[12px] text-muted-foreground shrink-0"><span class="inline-flex items-center text-xs px-1.5 py-0.5 rounded-full border bg-destructive/10 text-destructive border-destructive/30 whitespace-nowrap">P0</span><span class="inline-flex items-center gap-1" title="9 comments"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"></path></svg> 9</span></div>
             </div>
           </a>
         </li>
         <li>
-          <a href="issue_detail.html" class="group relative block px-4 py-3 transition-[padding] hover:bg-accent hover:pl-[18px] before:content-[''] before:absolute before:left-0 before:top-2 before:bottom-2 before:w-0.5 before:rounded-full before:bg-foreground before:opacity-0 before:transition-opacity hover:before:opacity-100">
+          <a href="issue_detail.html" class="group relative block px-4 py-3 transition-[padding] hover:bg-accent hover:pl-[18px] before:content-[''] before:absolute before:left-0 before:top-2 before:bottom-2 before:w-0.5 before:rounded-full before:bg-foreground before:opacity-0 before:transition-opacity hover:before:opacity-100 focus-visible:bg-accent focus-visible:before:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring">
             <div class="flex items-start gap-3 mb-1.5">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="shrink-0 mt-0.5 text-success" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="3"></circle></svg>
               <div class="min-w-0 flex-1 flex items-center gap-2 flex-wrap">
                 <p class="text-[13.5px] font-medium leading-snug group-hover:underline">Webhook retry queue stalls past 1k entries</p>
-                <span class="inline-flex items-center gap-1.5 h-[22px] px-2 rounded-full border text-[11px] font-medium bg-success/15 text-success border-success/30">Open</span>
               </div>
             </div>
-            <div class="flex items-center justify-between gap-3 pl-[27px]">
+            <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 pl-[27px]">
               <div class="flex items-center gap-1.5 text-[12px] text-muted-foreground min-w-0 flex-wrap">
                 <span class="font-mono">#74</span>
                 <span class="opacity-50" aria-hidden="true">·</span>
                 <span class="inline-flex items-center justify-center h-4 w-4 rounded-full border border-border bg-muted text-[8px] font-medium uppercase text-muted-foreground select-none" aria-hidden="true">Y</span>
                 <span>yumi</span>
                 <span class="opacity-50" aria-hidden="true">·</span>
-                <time>3 weeks ago</time>
-                <span class="opacity-50 mx-0.5" aria-hidden="true">·</span><span class="inline-block max-w-full truncate align-middle rounded-full border px-2 py-px text-[11px] leading-4 font-medium border-(color:--label-border) bg-(color:--label-bg) text-(color:--label-fg) dark:border-(color:--label-dark-border) dark:bg-(color:--label-dark-bg) dark:text-(color:--label-dark-fg)" style="--label-bg:#f15757;--label-fg:#1f2328;--label-border:#d44d4d;--label-dark-bg:#ef44442e;--label-dark-border:#ef444466;--label-dark-fg:#f26969">bug</span>
+                <time datetime="2026-11-23T00:00:00Z" title="Nov 23, 2026 00:00 UTC">opened Nov 23, 2026</time>
+                <span class="opacity-50 mx-0.5" aria-hidden="true">·</span><span class="inline-block max-w-full truncate align-middle rounded-full border px-2 py-px text-xs leading-4 font-medium border-(color:--label-border) bg-(color:--label-bg) text-(color:--label-fg) dark:text-(color:--label-dark-fg)" style="--label-bg:#ef444438;--label-border:#ef44448c;--label-fg:#9b2c2c;--label-dark-fg:#f58585">bug</span>
               </div>
               <div class="flex items-center gap-3 text-[12px] text-muted-foreground shrink-0"><span class="inline-flex items-center gap-1" title="3 comments"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"></path></svg> 3</span></div>
             </div>
@@ -233,16 +231,22 @@
     if (spec.indexOf('card:') === 0) return card(scope.querySelector(spec.slice(5)));
     return scope.querySelector(spec);
   }
+  // Fields stay in the document, unseen, because the page's own scripts read them.
+  function drop(n) { if (n.querySelector('input, select, textarea')) n.style.display = 'none'; else n.remove(); }
   // '&click' puts a mock into one of its states first; '&hide' drops elements (comma-separated selectors).
   if (q.get('click')) { var c = document.querySelector(q.get('click')); if (c) c.click(); }
   (q.get('hide') || '').split(',').filter(Boolean).forEach(function (sel) {
-    try { document.querySelectorAll(sel).forEach(function (n) { n.remove(); }); } catch (e) { /* a bad selector hides nothing */ }
+    try { document.querySelectorAll(sel).forEach(drop); } catch (e) { /* a bad selector hides nothing */ }
   });
   var el = resolve(frag);
   if (!el) return;
   // A narrower-than-frame component (the sign-in card) sits centered, as it does on its own page.
   el.style.margin = '0 auto';
-  document.body.replaceChildren(el);
+  // The page's own dialogs come along, closed, so a story can go through a confirmation. Inert, they never take focus
+  // from the site around the frame.
+  var dialogs = Array.prototype.filter.call(document.querySelectorAll('dialog'), function (d) { return !el.contains(d); });
+  dialogs.forEach(function (d) { d.inert = true; });
+  document.body.replaceChildren.apply(document.body, [el].concat(dialogs));
   document.body.className = 'antialiased font-sans text-foreground';
   document.body.style.cssText = 'margin:0;padding:1px;background:transparent';
   root.style.background = 'transparent';
@@ -280,6 +284,8 @@
     el.querySelectorAll('*').forEach(function (n) {
       // Content below the '&until' cut is hidden, so its wide log lines mustn't shrink what is shown.
       if (n.getBoundingClientRect().top >= cut) return;
+      // Tab strips scroll sideways in the app too.
+      if (n.closest('nav')) return;
       var d = n.scrollWidth - n.clientWidth;
       if (d > extra && /auto|scroll/.test(getComputedStyle(n).overflowX)) extra = d;
     });
@@ -303,5 +309,6 @@
   setTimeout(post, 600);
 })();
 </script>
+<i id="cz-demo-end" hidden></i>
 </body>
 </html>

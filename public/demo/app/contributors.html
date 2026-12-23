@@ -2,7 +2,8 @@
 <html lang="en" class="dark">
 <head>
 <meta name="robots" content="noindex" />
-<script>if (window.self !== window.top) { var t = null; try { t = localStorage.getItem('cz-site-theme'); } catch (e) {} if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; document.documentElement.className = t; } else { try { var s = localStorage.getItem('cz-theme'); if (s === 'light' || (!s && matchMedia('(prefers-color-scheme: light)').matches)) { document.documentElement.classList.remove('dark'); document.documentElement.classList.add('light'); } } catch (e) {} }</script>
+<link rel="expect" href="#cz-demo-end" blocking="render" />
+<script>(function () { var t = null; try { t = localStorage.getItem('cz-site-theme'); } catch (e) {} if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; document.documentElement.className = t; })();</script>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Contributors · mkappworks/cloudzilla — Cloudzilla</title>
@@ -18,33 +19,47 @@
 <a href="/" style="color:inherit;text-decoration:underline">cloudzilla.dev</a></div>
 <a href="#main-content" class="skip-link">Skip to main content</a>
 
-<div id="cz-header" data-repo-tab="code"></div>
+<div id="cz-header" data-repo-tab="insights"></div>
 
 <main id="main-content" tabindex="-1" class="max-w-[1400px] mx-auto px-6 pt-6 pb-20 flex-1 w-full">
+  <div class="grid grid-cols-12 lg:grid-cols-[224px_minmax(0,1fr)] gap-y-8 lg:gap-x-8">
+    <aside class="col-span-12 lg:col-span-1 sticky top-0 z-20 bg-background pt-2 lg:pt-0 lg:static lg:z-auto lg:bg-transparent" aria-label="Insights">
+      <nav data-scroll-strip class="lg:sticky lg:top-4 flex lg:flex-col gap-1 lg:gap-0.5 text-[13px] overflow-x-auto lg:overflow-visible whitespace-nowrap border-b border-border lg:border-0 pb-2 lg:pb-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <p class="hidden lg:block font-mono text-xs uppercase tracking-wider text-muted-foreground mb-1 px-2.5">Insights</p>
+        <a href="pulse.html" class="shrink-0 px-2.5 py-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent">Pulse</a>
+        <a href="contributors.html" class="shrink-0 px-2.5 py-1.5 rounded-md bg-accent text-foreground font-medium" aria-current="page">Contributors</a>
+        <a href="dependencies.html" class="shrink-0 px-2.5 py-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent">Dependencies</a>
+      </nav>
+    </aside>
+    <div class="col-span-12 lg:col-span-1 min-w-0">
   <div class="space-y-6">
 
     <section aria-labelledby="contrib-title">
       <h1 id="contrib-title" class="text-2xl font-semibold tracking-tight">Contributors</h1>
-      <p class="mt-1 text-[13px] text-muted-foreground max-w-2xl">Aggregated by author across all branches, sorted by total commits.</p>
+      <p class="mt-1 text-[13px] text-muted-foreground max-w-2xl">Aggregated by author across all branches, sorted by total commits. Activity counts commits per week since <time datetime="2026-01-05">Jan 5, 2026</time>.</p>
     </section>
 
     <section class="rounded-md border border-border bg-card overflow-hidden" aria-labelledby="contrib-table">
       <h2 id="contrib-table" class="sr-only">All contributors</h2>
-      <table class="w-full caption-bottom text-sm">
+      <table class="w-full table-fixed caption-bottom text-sm">
         <thead class="[&_tr]:border-b [&_tr]:border-border">
           <tr class="border-b border-border">
-            <th scope="col" class="h-10 px-4 text-left align-middle text-[11px] font-medium text-muted-foreground font-mono uppercase tracking-wider">Contributor</th>
-            <th scope="col" class="h-10 px-4 text-left align-middle text-[11px] font-medium text-muted-foreground font-mono uppercase tracking-wider text-right">Commits</th>
-            <th scope="col" class="h-10 px-4 text-left align-middle text-[11px] font-medium text-muted-foreground font-mono uppercase tracking-wider text-right hidden sm:table-cell">+ / –</th>
-            <th scope="col" class="h-10 px-4 text-left align-middle text-[11px] font-medium text-muted-foreground font-mono uppercase tracking-wider hidden md:table-cell"><span class="sr-only">Activity</span></th>
+            <th scope="col" class="h-10 px-4 text-left align-middle text-xs font-medium text-muted-foreground font-mono uppercase tracking-wider">Contributor</th>
+            <th scope="col" class="h-10 px-4 text-left align-middle text-xs font-medium text-muted-foreground font-mono uppercase tracking-wider text-right w-28">Commits</th>
+            <th scope="col" class="h-10 px-4 text-left align-middle text-xs font-medium text-muted-foreground font-mono uppercase tracking-wider text-right hidden sm:table-cell w-48">Lines +/−</th>
+            <th scope="col" class="h-10 px-4 text-left align-middle text-xs font-medium text-muted-foreground font-mono uppercase tracking-wider hidden md:table-cell w-72">Commits per week<span class="block normal-case tracking-normal font-normal text-xs">oldest → latest, shared 0–34 scale</span></th>
           </tr>
         </thead>
         <tbody class="[&_tr:last-child]:border-0">
           <tr class="border-b border-border transition-colors hover:bg-muted/50">
             <th scope="row" class="p-4 align-middle font-normal text-left">
               <div class="flex items-center gap-2">
-                <span class="inline-grid place-items-center rounded-full bg-muted border border-border font-medium text-muted-foreground h-6 w-6 text-[10px]" role="img" aria-label="malith">M</span>
+                <span class="inline-grid place-items-center rounded-full bg-muted border border-border font-medium text-muted-foreground h-6 w-6 text-xs" role="img" aria-label="malith">M</span>
                 <span class="text-[13px] font-medium">malith</span>
+              </div>
+              <div class="sm:hidden mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[12px] text-muted-foreground">
+                <span><span class="font-sans">Lines</span> <span class="text-success">+18,420</span> <span class="text-destructive">−7,118</span></span>
+                <div class="flex items-center gap-2"><svg width="80" height="24" viewBox="0 0 80 24" role="img" aria-label="malith: 245 commits over 10 weeks, busiest week 34 commits"><title>malith: 245 commits over 10 weeks, busiest week 34 commits</title><line x1="0" y1="24" x2="80" y2="24" stroke="currentColor" stroke-opacity="0.25" stroke-width="1"></line><polyline fill="none" stroke="currentColor" stroke-width="1.5" points="0.0,12.7 8.9,9.9 17.8,5.6 26.7,8.5 35.6,4.9 44.4,4.2 53.3,9.2 62.2,6.4 71.1,0.0 80.0,5.6"></polyline></svg><span class="font-mono text-xs whitespace-nowrap" aria-hidden="true">peak 34 / week</span></div>
               </div>
             </th>
             <td class="p-4 align-middle text-right font-semibold font-mono">245</td>
@@ -52,13 +67,17 @@
               <span class="text-success">+18,420</span>
               <span class="text-destructive">−7,118</span>
             </td>
-            <td class="p-4 align-middle hidden md:table-cell text-muted-foreground"><svg width="80" height="24" viewBox="0 0 80 24" aria-hidden="true"><polyline fill="none" stroke="currentColor" stroke-width="1.5" points="0.0,18.9 8.9,15.4 17.8,10.3 26.7,13.7 35.6,8.6 44.4,3.4 53.3,12.0 62.2,6.9 71.1,0.0 80.0,8.6"></polyline></svg></td>
+            <td class="p-4 align-middle hidden md:table-cell text-muted-foreground"><div class="flex items-center gap-2"><svg width="80" height="24" viewBox="0 0 80 24" role="img" aria-label="malith: 245 commits over 10 weeks, busiest week 34 commits"><title>malith: 245 commits over 10 weeks, busiest week 34 commits</title><line x1="0" y1="24" x2="80" y2="24" stroke="currentColor" stroke-opacity="0.25" stroke-width="1"></line><polyline fill="none" stroke="currentColor" stroke-width="1.5" points="0.0,12.7 8.9,9.9 17.8,5.6 26.7,8.5 35.6,4.9 44.4,4.2 53.3,9.2 62.2,6.4 71.1,0.0 80.0,5.6"></polyline></svg><span class="font-mono text-xs whitespace-nowrap" aria-hidden="true">peak 34 / week</span></div></td>
           </tr>
           <tr class="border-b border-border transition-colors hover:bg-muted/50">
             <th scope="row" class="p-4 align-middle font-normal text-left">
               <div class="flex items-center gap-2">
-                <span class="inline-grid place-items-center rounded-full bg-muted border border-border font-medium text-muted-foreground h-6 w-6 text-[10px]" role="img" aria-label="daisy">D</span>
+                <span class="inline-grid place-items-center rounded-full bg-muted border border-border font-medium text-muted-foreground h-6 w-6 text-xs" role="img" aria-label="daisy">D</span>
                 <span class="text-[13px] font-medium">daisy</span>
+              </div>
+              <div class="sm:hidden mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[12px] text-muted-foreground">
+                <span><span class="font-sans">Lines</span> <span class="text-success">+6,210</span> <span class="text-destructive">−2,930</span></span>
+                <div class="flex items-center gap-2"><svg width="80" height="24" viewBox="0 0 80 24" role="img" aria-label="daisy: 87 commits over 10 weeks, busiest week 16 commits"><title>daisy: 87 commits over 10 weeks, busiest week 16 commits</title><line x1="0" y1="24" x2="80" y2="24" stroke="currentColor" stroke-opacity="0.25" stroke-width="1"></line><polyline fill="none" stroke="currentColor" stroke-width="1.5" points="0.0,20.5 8.9,17.6 17.8,24.0 26.7,15.5 35.6,12.7 44.4,18.4 53.3,14.1 62.2,16.2 71.1,20.5 80.0,19.1"></polyline></svg><span class="font-mono text-xs whitespace-nowrap" aria-hidden="true">peak 16 / week</span></div>
               </div>
             </th>
             <td class="p-4 align-middle text-right font-semibold font-mono">87</td>
@@ -66,13 +85,17 @@
               <span class="text-success">+6,210</span>
               <span class="text-destructive">−2,930</span>
             </td>
-            <td class="p-4 align-middle hidden md:table-cell text-muted-foreground"><svg width="80" height="24" viewBox="0 0 80 24" aria-hidden="true"><polyline fill="none" stroke="currentColor" stroke-width="1.5" points="0.0,19.2 8.9,14.4 17.8,24.0 26.7,9.6 35.6,4.8 44.4,14.4 53.3,0.0 62.2,9.6 71.1,19.2 80.0,14.4"></polyline></svg></td>
+            <td class="p-4 align-middle hidden md:table-cell text-muted-foreground"><div class="flex items-center gap-2"><svg width="80" height="24" viewBox="0 0 80 24" role="img" aria-label="daisy: 87 commits over 10 weeks, busiest week 16 commits"><title>daisy: 87 commits over 10 weeks, busiest week 16 commits</title><line x1="0" y1="24" x2="80" y2="24" stroke="currentColor" stroke-opacity="0.25" stroke-width="1"></line><polyline fill="none" stroke="currentColor" stroke-width="1.5" points="0.0,20.5 8.9,17.6 17.8,24.0 26.7,15.5 35.6,12.7 44.4,18.4 53.3,14.1 62.2,16.2 71.1,20.5 80.0,19.1"></polyline></svg><span class="font-mono text-xs whitespace-nowrap" aria-hidden="true">peak 16 / week</span></div></td>
           </tr>
           <tr class="border-b border-border transition-colors hover:bg-muted/50">
             <th scope="row" class="p-4 align-middle font-normal text-left">
               <div class="flex items-center gap-2">
-                <span class="inline-grid place-items-center rounded-full bg-muted border border-border font-medium text-muted-foreground h-6 w-6 text-[10px]" role="img" aria-label="yumi">Y</span>
+                <span class="inline-grid place-items-center rounded-full bg-muted border border-border font-medium text-muted-foreground h-6 w-6 text-xs" role="img" aria-label="yumi">Y</span>
                 <span class="text-[13px] font-medium">yumi</span>
+              </div>
+              <div class="sm:hidden mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[12px] text-muted-foreground">
+                <span><span class="font-sans">Lines</span> <span class="text-success">+3,015</span> <span class="text-destructive">−1,202</span></span>
+                <div class="flex items-center gap-2"><svg width="80" height="24" viewBox="0 0 80 24" role="img" aria-label="yumi: 41 commits over 10 weeks, busiest week 10 commits"><title>yumi: 41 commits over 10 weeks, busiest week 10 commits</title><line x1="0" y1="24" x2="80" y2="24" stroke="currentColor" stroke-opacity="0.25" stroke-width="1"></line><polyline fill="none" stroke="currentColor" stroke-width="1.5" points="0.0,24.0 8.9,21.9 17.8,21.2 26.7,24.0 35.6,19.8 44.4,18.4 53.3,21.9 62.2,24.0 71.1,19.1 80.0,16.9"></polyline></svg><span class="font-mono text-xs whitespace-nowrap" aria-hidden="true">peak 10 / week</span></div>
               </div>
             </th>
             <td class="p-4 align-middle text-right font-semibold font-mono">41</td>
@@ -80,13 +103,17 @@
               <span class="text-success">+3,015</span>
               <span class="text-destructive">−1,202</span>
             </td>
-            <td class="p-4 align-middle hidden md:table-cell text-muted-foreground"><svg width="80" height="24" viewBox="0 0 80 24" aria-hidden="true"><polyline fill="none" stroke="currentColor" stroke-width="1.5" points="0.0,24.0 8.9,18.0 17.8,18.0 26.7,24.0 35.6,12.0 44.4,6.0 53.3,18.0 62.2,24.0 71.1,12.0 80.0,0.0"></polyline></svg></td>
+            <td class="p-4 align-middle hidden md:table-cell text-muted-foreground"><div class="flex items-center gap-2"><svg width="80" height="24" viewBox="0 0 80 24" role="img" aria-label="yumi: 41 commits over 10 weeks, busiest week 10 commits"><title>yumi: 41 commits over 10 weeks, busiest week 10 commits</title><line x1="0" y1="24" x2="80" y2="24" stroke="currentColor" stroke-opacity="0.25" stroke-width="1"></line><polyline fill="none" stroke="currentColor" stroke-width="1.5" points="0.0,24.0 8.9,21.9 17.8,21.2 26.7,24.0 35.6,19.8 44.4,18.4 53.3,21.9 62.2,24.0 71.1,19.1 80.0,16.9"></polyline></svg><span class="font-mono text-xs whitespace-nowrap" aria-hidden="true">peak 10 / week</span></div></td>
           </tr>
           <tr class="border-b border-border transition-colors hover:bg-muted/50">
             <th scope="row" class="p-4 align-middle font-normal text-left">
               <div class="flex items-center gap-2">
-                <span class="inline-grid place-items-center rounded-full bg-muted border border-border font-medium text-muted-foreground h-6 w-6 text-[10px]" role="img" aria-label="kiyo">K</span>
+                <span class="inline-grid place-items-center rounded-full bg-muted border border-border font-medium text-muted-foreground h-6 w-6 text-xs" role="img" aria-label="kiyo">K</span>
                 <span class="text-[13px] font-medium">kiyo</span>
+              </div>
+              <div class="sm:hidden mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[12px] text-muted-foreground">
+                <span><span class="font-sans">Lines</span> <span class="text-success">+1,422</span> <span class="text-destructive">−611</span></span>
+                <div class="flex items-center gap-2"><svg width="80" height="24" viewBox="0 0 80 24" role="img" aria-label="kiyo: 23 commits over 10 weeks, busiest week 9 commits"><title>kiyo: 23 commits over 10 weeks, busiest week 9 commits</title><line x1="0" y1="24" x2="80" y2="24" stroke="currentColor" stroke-opacity="0.25" stroke-width="1"></line><polyline fill="none" stroke="currentColor" stroke-width="1.5" points="0.0,24.0 8.9,24.0 17.8,21.9 26.7,24.0 35.6,24.0 44.4,19.8 53.3,22.6 62.2,17.6 71.1,24.0 80.0,21.9"></polyline></svg><span class="font-mono text-xs whitespace-nowrap" aria-hidden="true">peak 9 / week</span></div>
               </div>
             </th>
             <td class="p-4 align-middle text-right font-semibold font-mono">23</td>
@@ -94,11 +121,30 @@
               <span class="text-success">+1,422</span>
               <span class="text-destructive">−611</span>
             </td>
-            <td class="p-4 align-middle hidden md:table-cell text-muted-foreground"><svg width="80" height="24" viewBox="0 0 80 24" aria-hidden="true"><polyline fill="none" stroke="currentColor" stroke-width="1.5" points="0.0,24.0 8.9,24.0 17.8,16.0 26.7,24.0 35.6,24.0 44.4,8.0 53.3,16.0 62.2,0.0 71.1,24.0 80.0,16.0"></polyline></svg></td>
+            <td class="p-4 align-middle hidden md:table-cell text-muted-foreground"><div class="flex items-center gap-2"><svg width="80" height="24" viewBox="0 0 80 24" role="img" aria-label="kiyo: 23 commits over 10 weeks, busiest week 9 commits"><title>kiyo: 23 commits over 10 weeks, busiest week 9 commits</title><line x1="0" y1="24" x2="80" y2="24" stroke="currentColor" stroke-opacity="0.25" stroke-width="1"></line><polyline fill="none" stroke="currentColor" stroke-width="1.5" points="0.0,24.0 8.9,24.0 17.8,21.9 26.7,24.0 35.6,24.0 44.4,19.8 53.3,22.6 62.2,17.6 71.1,24.0 80.0,21.9"></polyline></svg><span class="font-mono text-xs whitespace-nowrap" aria-hidden="true">peak 9 / week</span></div></td>
+          </tr>
+          <tr class="border-b border-border transition-colors hover:bg-muted/50">
+            <th scope="row" class="p-4 align-middle font-normal text-left">
+              <div class="flex items-center gap-2">
+                <span class="inline-grid place-items-center rounded-full bg-muted border border-border font-medium text-muted-foreground h-6 w-6 text-xs" role="img" aria-label="modeonly">M</span>
+                <span class="text-[13px] font-medium">modeonly</span>
+              </div>
+              <div class="sm:hidden mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[12px] text-muted-foreground">
+                <span><span class="font-sans">Lines</span> <span class="text-muted-foreground" role="img" aria-label="No line changes">—</span></span>
+                <div class="flex items-center gap-2"><svg width="80" height="24" viewBox="0 0 80 24" role="img" aria-label="modeonly: 1 commit over 10 weeks, busiest week 1 commit"><title>modeonly: 1 commit over 10 weeks, busiest week 1 commit</title><line x1="0" y1="24" x2="80" y2="24" stroke="currentColor" stroke-opacity="0.25" stroke-width="1"></line><polyline fill="none" stroke="currentColor" stroke-width="1.5" points="0.0,24.0 8.9,24.0 17.8,24.0 26.7,24.0 35.6,24.0 44.4,24.0 53.3,24.0 62.2,24.0 71.1,24.0 80.0,23.3"></polyline></svg><span class="font-mono text-xs whitespace-nowrap" aria-hidden="true">peak 1 / week</span></div>
+              </div>
+            </th>
+            <td class="p-4 align-middle text-right font-semibold font-mono">1</td>
+            <td class="p-4 align-middle text-right hidden sm:table-cell font-mono text-[12px]">
+              <span class="text-muted-foreground" role="img" aria-label="No line changes">—</span>
+            </td>
+            <td class="p-4 align-middle hidden md:table-cell text-muted-foreground"><div class="flex items-center gap-2"><svg width="80" height="24" viewBox="0 0 80 24" role="img" aria-label="modeonly: 1 commit over 10 weeks, busiest week 1 commit"><title>modeonly: 1 commit over 10 weeks, busiest week 1 commit</title><line x1="0" y1="24" x2="80" y2="24" stroke="currentColor" stroke-opacity="0.25" stroke-width="1"></line><polyline fill="none" stroke="currentColor" stroke-width="1.5" points="0.0,24.0 8.9,24.0 17.8,24.0 26.7,24.0 35.6,24.0 44.4,24.0 53.3,24.0 62.2,24.0 71.1,24.0 80.0,23.3"></polyline></svg><span class="font-mono text-xs whitespace-nowrap" aria-hidden="true">peak 1 / week</span></div></td>
           </tr>
         </tbody>
       </table>
     </section>
+  </div>
+    </div>
   </div>
 </main>
 
@@ -136,16 +182,22 @@
     if (spec.indexOf('card:') === 0) return card(scope.querySelector(spec.slice(5)));
     return scope.querySelector(spec);
   }
+  // Fields stay in the document, unseen, because the page's own scripts read them.
+  function drop(n) { if (n.querySelector('input, select, textarea')) n.style.display = 'none'; else n.remove(); }
   // '&click' puts a mock into one of its states first; '&hide' drops elements (comma-separated selectors).
   if (q.get('click')) { var c = document.querySelector(q.get('click')); if (c) c.click(); }
   (q.get('hide') || '').split(',').filter(Boolean).forEach(function (sel) {
-    try { document.querySelectorAll(sel).forEach(function (n) { n.remove(); }); } catch (e) { /* a bad selector hides nothing */ }
+    try { document.querySelectorAll(sel).forEach(drop); } catch (e) { /* a bad selector hides nothing */ }
   });
   var el = resolve(frag);
   if (!el) return;
   // A narrower-than-frame component (the sign-in card) sits centered, as it does on its own page.
   el.style.margin = '0 auto';
-  document.body.replaceChildren(el);
+  // The page's own dialogs come along, closed, so a story can go through a confirmation. Inert, they never take focus
+  // from the site around the frame.
+  var dialogs = Array.prototype.filter.call(document.querySelectorAll('dialog'), function (d) { return !el.contains(d); });
+  dialogs.forEach(function (d) { d.inert = true; });
+  document.body.replaceChildren.apply(document.body, [el].concat(dialogs));
   document.body.className = 'antialiased font-sans text-foreground';
   document.body.style.cssText = 'margin:0;padding:1px;background:transparent';
   root.style.background = 'transparent';
@@ -183,6 +235,8 @@
     el.querySelectorAll('*').forEach(function (n) {
       // Content below the '&until' cut is hidden, so its wide log lines mustn't shrink what is shown.
       if (n.getBoundingClientRect().top >= cut) return;
+      // Tab strips scroll sideways in the app too.
+      if (n.closest('nav')) return;
       var d = n.scrollWidth - n.clientWidth;
       if (d > extra && /auto|scroll/.test(getComputedStyle(n).overflowX)) extra = d;
     });
@@ -206,5 +260,6 @@
   setTimeout(post, 600);
 })();
 </script>
+<i id="cz-demo-end" hidden></i>
 </body>
 </html>

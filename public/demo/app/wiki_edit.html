@@ -2,7 +2,8 @@
 <html lang="en" class="dark">
 <head>
 <meta name="robots" content="noindex" />
-<script>if (window.self !== window.top) { var t = null; try { t = localStorage.getItem('cz-site-theme'); } catch (e) {} if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; document.documentElement.className = t; } else { try { var s = localStorage.getItem('cz-theme'); if (s === 'light' || (!s && matchMedia('(prefers-color-scheme: light)').matches)) { document.documentElement.classList.remove('dark'); document.documentElement.classList.add('light'); } } catch (e) {} }</script>
+<link rel="expect" href="#cz-demo-end" blocking="render" />
+<script>(function () { var t = null; try { t = localStorage.getItem('cz-site-theme'); } catch (e) {} if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; document.documentElement.className = t; })();</script>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Edit Home — Wiki — cloudzilla</title>
@@ -25,7 +26,7 @@
 <div class="space-y-6">
 
   <section class="mb-6" aria-labelledby="wiki-title">
-    <p class="font-mono text-[11px] text-muted-foreground uppercase tracking-wider mb-2">
+    <p class="font-mono text-xs text-muted-foreground uppercase tracking-wider mb-2">
       <a href="repo.html" class="hover:underline">cloudzilla</a>
       <span aria-hidden="true">·</span>
       <a href="wiki.html" class="hover:underline">Wiki</a>
@@ -38,8 +39,19 @@
   </section>
 
   <div class="grid grid-cols-1 lg:grid-cols-[220px_1fr] gap-8">
-    <aside aria-label="Wiki pages" class="order-last lg:order-first">
-      <p class="font-mono text-[11px] text-muted-foreground uppercase tracking-wider mb-2">Pages</p>
+    <aside aria-label="Wiki pages" class="min-w-0">
+      <button type="button" onclick="this.setAttribute('aria-expanded', !document.getElementById('wiki-pages').classList.toggle('hidden')); this.lastElementChild.classList.toggle('rotate-180')" aria-expanded="false" aria-controls="wiki-pages" class="js-only flex h-9 w-full items-center gap-2 rounded-md border border-input px-3 text-[13px] font-medium hover:bg-accent lg:hidden">
+        Pages
+        <span class="font-mono text-[12px] font-normal text-muted-foreground">6</span>
+        <span class="ml-auto text-muted-foreground"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"></path></svg></span>
+      </button>
+      <div id="wiki-pages" class="hidden lg:block mt-3 lg:mt-0">
+      <form role="search" action="wiki_search.html" method="get" class="mb-4 flex items-center gap-1.5">
+        <label for="wiki-search" class="sr-only">Search the wiki</label>
+        <input id="wiki-search" type="search" name="q" placeholder="Search the wiki" class="flex h-8 w-full min-w-0 rounded-md border border-input bg-transparent px-2.5 text-[13px] placeholder:text-muted-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring" />
+        <button type="submit" aria-label="Search" class="grid h-8 w-8 shrink-0 place-items-center rounded-md border border-input text-muted-foreground hover:bg-accent hover:text-foreground"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4.3-4.3"></path></svg></button>
+      </form>
+      <p class="hidden lg:block font-mono text-xs text-muted-foreground uppercase tracking-wider mb-2">Pages</p>
       <ul id="wiki-page-list" class="space-y-0.5 text-[13px]">
         <li><a href="wiki.html" class="block px-2 py-1.5 rounded-md font-medium bg-muted text-foreground" aria-current="page">Home</a></li>
         <li><a href="wiki_architecture.html" class="block px-2 py-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/50">Architecture</a></li>
@@ -49,14 +61,15 @@
         <li><a href="wiki_release_process.html" class="block px-2 py-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/50">Release-process</a></li>
       </ul>
       <a href="wiki_new.html" class="inline-block mt-3 text-[12px] text-muted-foreground hover:text-foreground px-2 py-1.5">+ New page</a>
+      </div>
     </aside>
 
     <article class="border border-border rounded-md bg-card p-6">
       <form class="space-y-5" id="wiki-form">
         <div>
-          <label for="wiki-page-title" class="block text-sm font-medium mb-1.5">Page title</label>
-          <input id="wiki-page-title" type="text" value="Home" class="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs transition-colors placeholder:text-muted-foreground" />
-          <p class="mt-1 text-[12px] text-muted-foreground">Letters, numbers, hyphens and underscores only. Changing this renames the page.</p>
+          <label for="wiki-page-title" class="block text-sm font-medium mb-1.5">Page title <span class="text-destructive ml-0.5" aria-hidden="true">*</span></label>
+          <input id="wiki-page-title" type="text" value="Home" class="flex h-9 w-full rounded-md border border-input bg-field px-3 py-1 text-sm shadow-xs transition-colors placeholder:text-muted-foreground" />
+          <p class="mt-1 text-[12px] text-muted-foreground">Letters, numbers, spaces, hyphens and underscores, up to 100 characters. “Deployment checklist” gets the URL /wiki/Deployment-checklist. Changing it renames the page.</p>
         </div>
 
         <div class="space-y-1.5">
@@ -79,14 +92,15 @@ Anyone with write access can edit pages. Each save writes a commit to the wiki's
 
         <div>
           <label for="wiki-message" class="block text-sm font-medium mb-1.5">Commit message <span class="text-muted-foreground font-normal">(optional)</span></label>
-          <input id="wiki-message" type="text" name="message" placeholder="Update Home" class="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs transition-colors placeholder:text-muted-foreground" />
+          <input id="wiki-message" type="text" name="message" placeholder="Update Home" class="flex h-9 w-full rounded-md border border-input bg-field px-3 py-1 text-sm shadow-xs transition-colors placeholder:text-muted-foreground" />
         </div>
 
         <div id="wiki-error" role="alert" class="hidden text-sm text-destructive bg-destructive/10 border border-destructive/40 rounded-md px-3 py-2"></div>
 
-        <div class="flex items-center gap-3 pt-1">
-          <button type="submit" class="inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors bg-primary text-primary-foreground hover:bg-primary/90 h-9 px-4 text-sm">Save page</button>
-          <a href="wiki.html" class="inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors hover:bg-accent hover:text-accent-foreground h-9 px-4 text-sm">Cancel</a>
+        <p class="text-[12px] text-muted-foreground"><span class="text-destructive" aria-hidden="true">*</span> Required</p>
+        <div class="flex items-center gap-3 pt-2 border-t border-border">
+          <button type="submit" class="inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors bg-primary text-primary-foreground hover:bg-primary/90 h-9 px-4 text-sm">Save changes</button>
+          <a href="wiki.html" class="inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors disabled:opacity-50 disabled:pointer-events-none hover:bg-accent hover:text-accent-foreground h-9 px-4 text-sm">Cancel</a>
         </div>
       </form>
     </article>
@@ -95,6 +109,7 @@ Anyone with write access can edit pages. Each save writes a commit to the wiki's
 </div>
 </main>
 <div id="cz-footer"></div>
+<script src="markdown-toolbar.js"></script>
 <script src="markdown-editor.js"></script>
 <script>
 document.getElementById('wiki-form').addEventListener('submit', function (e) {
@@ -102,6 +117,7 @@ document.getElementById('wiki-form').addEventListener('submit', function (e) {
   location.href = 'wiki.html';
 });
 </script>
+<script src="saved-replies.js"></script>
 <script>
 (function () {
   if (window.self === window.top) return;
@@ -134,16 +150,22 @@ document.getElementById('wiki-form').addEventListener('submit', function (e) {
     if (spec.indexOf('card:') === 0) return card(scope.querySelector(spec.slice(5)));
     return scope.querySelector(spec);
   }
+  // Fields stay in the document, unseen, because the page's own scripts read them.
+  function drop(n) { if (n.querySelector('input, select, textarea')) n.style.display = 'none'; else n.remove(); }
   // '&click' puts a mock into one of its states first; '&hide' drops elements (comma-separated selectors).
   if (q.get('click')) { var c = document.querySelector(q.get('click')); if (c) c.click(); }
   (q.get('hide') || '').split(',').filter(Boolean).forEach(function (sel) {
-    try { document.querySelectorAll(sel).forEach(function (n) { n.remove(); }); } catch (e) { /* a bad selector hides nothing */ }
+    try { document.querySelectorAll(sel).forEach(drop); } catch (e) { /* a bad selector hides nothing */ }
   });
   var el = resolve(frag);
   if (!el) return;
   // A narrower-than-frame component (the sign-in card) sits centered, as it does on its own page.
   el.style.margin = '0 auto';
-  document.body.replaceChildren(el);
+  // The page's own dialogs come along, closed, so a story can go through a confirmation. Inert, they never take focus
+  // from the site around the frame.
+  var dialogs = Array.prototype.filter.call(document.querySelectorAll('dialog'), function (d) { return !el.contains(d); });
+  dialogs.forEach(function (d) { d.inert = true; });
+  document.body.replaceChildren.apply(document.body, [el].concat(dialogs));
   document.body.className = 'antialiased font-sans text-foreground';
   document.body.style.cssText = 'margin:0;padding:1px;background:transparent';
   root.style.background = 'transparent';
@@ -181,6 +203,8 @@ document.getElementById('wiki-form').addEventListener('submit', function (e) {
     el.querySelectorAll('*').forEach(function (n) {
       // Content below the '&until' cut is hidden, so its wide log lines mustn't shrink what is shown.
       if (n.getBoundingClientRect().top >= cut) return;
+      // Tab strips scroll sideways in the app too.
+      if (n.closest('nav')) return;
       var d = n.scrollWidth - n.clientWidth;
       if (d > extra && /auto|scroll/.test(getComputedStyle(n).overflowX)) extra = d;
     });
@@ -204,5 +228,6 @@ document.getElementById('wiki-form').addEventListener('submit', function (e) {
   setTimeout(post, 600);
 })();
 </script>
+<i id="cz-demo-end" hidden></i>
 </body>
 </html>

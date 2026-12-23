@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+<meta name="robots" content="noindex" />
+<link rel="expect" href="#cz-demo-end" blocking="render" />
+<script>(function () { var t = null; try { t = localStorage.getItem('cz-site-theme'); } catch (e) {} if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; document.documentElement.className = t; })();</script>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Mirrors · Admin — Cloudzilla</title>
+<link rel="stylesheet" href="assets/tailwind.css" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Geist:wght@400;500;600&display=swap" rel="stylesheet" />
+</head>
+<body class="min-h-screen flex flex-col antialiased font-sans">
+<div id="cz-demo-bar" style="position:relative;z-index:100;display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;padding:7px 16px;font:500 12px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;background:#16171a;color:#fafaf9">
+<span>Static demo of the Cloudzilla UI. Sample data, nothing is saved.</span>
+<a href="/demo" style="color:inherit;text-decoration:underline">All screens</a>
+<a href="/" style="color:inherit;text-decoration:underline">cloudzilla.dev</a></div>
+<a href="#main-content" class="skip-link">Skip to main content</a>
+
+<div id="cz-header"></div>
+
+<main id="main-content" tabindex="-1" class="max-w-[1400px] mx-auto px-6 pt-6 pb-20 flex-1 w-full">
+<div class="space-y-6">
+<nav data-scroll-strip aria-label="Admin sections" class="flex items-center gap-1 pb-px shadow-[inset_0_-1px_0_var(--color-border)] text-sm whitespace-nowrap overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+  <a href="admin_settings.html" class="px-3 py-2.5 border-b -mb-px border-transparent text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5">Settings</a>
+  <a href="admin_users.html" class="px-3 py-2.5 border-b -mb-px border-transparent text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5">Users</a>
+  <a href="audit_log.html" class="px-3 py-2.5 border-b -mb-px border-transparent text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5">Audit log</a>
+  <a href="sso_settings.html" class="px-3 py-2.5 border-b -mb-px border-transparent text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5">Single sign-on</a>
+  <a href="admin_access_policies.html" class="px-3 py-2.5 border-b -mb-px border-transparent text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5">Access policies</a>
+  <a href="admin_mirrors.html" aria-current="page" class="px-3 py-2.5 border-b -mb-px border-foreground text-foreground font-medium inline-flex items-center gap-1.5">Mirrors</a>
+  <a href="admin_runners.html" class="px-3 py-2.5 border-b -mb-px border-transparent text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5">Runners</a>
+  <a href="admin_mode.html" class="px-3 py-2.5 border-b -mb-px border-transparent text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5">Admin mode <span class="text-xs font-normal text-muted-foreground">off</span></a>
+</nav>
+
+<div class="flex flex-wrap items-center gap-2 rounded-md border border-dashed border-border px-3 py-2 text-[12px] text-muted-foreground" aria-label="Mock state">
+  <span class="font-mono text-xs uppercase tracking-wider">Mock state</span>
+  <a href="?state=mirrors" data-mock-state="mirrors" class="h-7 px-2.5 inline-flex items-center rounded-md border border-input hover:bg-accent aria-pressed:bg-accent aria-pressed:text-foreground">Mirrors</a>
+  <a href="?state=off" data-mock-state="off" class="h-7 px-2.5 inline-flex items-center rounded-md border border-input hover:bg-accent aria-pressed:bg-accent aria-pressed:text-foreground">Mirroring off</a>
+  <a href="?state=empty" data-mock-state="empty" class="h-7 px-2.5 inline-flex items-center rounded-md border border-input hover:bg-accent aria-pressed:bg-accent aria-pressed:text-foreground">Empty</a>
+</div>
+
+<div class="flex justify-between items-center">
+  <h1 class="text-2xl font-semibold tracking-tight">Mirrors</h1>
+  <span class="text-sm text-muted-foreground"><span data-when="mirrors off">5 mirrors · 2 failing</span><span data-when="empty">0 mirrors</span></span>
+</div>
+
+<div data-when="off" role="alert" class="relative w-full rounded-md border p-4 [&>svg]:absolute [&>svg]:left-4 [&>svg]:top-4 [&>svg+div]:pl-7 [&>svg~*]:pl-7 border-warning/40 bg-warning/10 text-warning">
+  <div class="text-sm [&_p]:leading-relaxed opacity-90">Mirroring is off (<span class="font-mono">mirror.enabled</span>), so no mirror syncs. Existing mirrors stay read-only.</div>
+</div>
+
+<div class="rounded-md border border-border bg-card overflow-x-auto">
+  <table data-when="mirrors off" class="w-full text-sm">
+    <thead>
+      <tr class="text-left text-muted-foreground border-b border-border bg-muted">
+        <th scope="col" class="px-4 py-3 font-medium">Repository</th>
+        <th scope="col" class="px-4 py-3 font-medium">Status</th>
+        <th scope="col" class="px-4 py-3 font-medium">Last sync</th>
+        <th scope="col" class="px-4 py-3 font-medium">Next sync</th>
+        <th scope="col" class="px-4 py-3 font-medium">Last error</th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-border">
+              <tr class="hover:bg-muted/40 align-top">
+                <td class="px-4 py-3 min-w-0">
+                  <a href="settings.html" class="font-medium text-foreground hover:underline">mkappworks/go-git-fork</a>
+                  <p class="mt-0.5 font-mono text-xs text-muted-foreground break-all">https://github.com/go-git/go-git.git</p>
+                </td>
+                <td class="px-4 py-3 whitespace-nowrap"><span class="inline-flex items-center gap-1.5 h-[22px] px-2 rounded-full border text-xs font-medium bg-destructive/15 text-destructive border-destructive/30">Failing</span><span class="ml-1.5 text-xs text-muted-foreground">4 times in a row</span></td>
+                <td class="px-4 py-3 text-muted-foreground whitespace-nowrap"><time title="Dec 12, 2026 06:10 UTC">2 hours ago</time></td>
+                <td class="px-4 py-3 text-muted-foreground whitespace-nowrap"><span data-when="mirrors">Dec 12, 2026 09:10 UTC</span><span data-when="off">—</span></td>
+                <td class="px-4 py-3 text-xs"><p class="font-mono text-destructive break-words line-clamp-3" title="authentication required: the upstream rejected the stored token (HTTP 401)">authentication required: the upstream rejected the stored token (HTTP 401)</p></td>
+              </tr>
+              <tr class="hover:bg-muted/40 align-top">
+                <td class="px-4 py-3 min-w-0">
+                  <a href="settings.html" class="font-medium text-foreground hover:underline">platform/helm-charts</a>
+                  <p class="mt-0.5 font-mono text-xs text-muted-foreground break-all">https://gitlab.example.com/ops/helm-charts.git</p>
+                </td>
+                <td class="px-4 py-3 whitespace-nowrap"><span class="inline-flex items-center gap-1.5 h-[22px] px-2 rounded-full border text-xs font-medium bg-destructive/15 text-destructive border-destructive/30">Failing</span><span class="ml-1.5 text-xs text-muted-foreground">1 time in a row</span></td>
+                <td class="px-4 py-3 text-muted-foreground whitespace-nowrap"><time title="Dec 12, 2026 07:55 UTC">15 minutes ago</time></td>
+                <td class="px-4 py-3 text-muted-foreground whitespace-nowrap"><span data-when="mirrors">Dec 12, 2026 08:55 UTC</span><span data-when="off">—</span></td>
+                <td class="px-4 py-3 text-xs"><p class="font-mono text-destructive break-words line-clamp-3" title="dial tcp 203.0.113.7:443: i/o timeout">dial tcp 203.0.113.7:443: i/o timeout</p></td>
+              </tr>
+              <tr class="hover:bg-muted/40 align-top">
+                <td class="px-4 py-3 min-w-0">
+                  <a href="settings.html" class="font-medium text-foreground hover:underline">mkappworks/tailwindcss</a>
+                  <p class="mt-0.5 font-mono text-xs text-muted-foreground break-all">https://github.com/tailwindlabs/tailwindcss.git</p>
+                </td>
+                <td class="px-4 py-3 whitespace-nowrap"><span class="inline-flex items-center gap-1.5 h-[22px] px-2 rounded-full border text-xs font-medium bg-secondary text-secondary-foreground border-transparent">Syncing</span></td>
+                <td class="px-4 py-3 text-muted-foreground whitespace-nowrap"><time title="Dec 12, 2026 04:10 UTC">4 hours ago</time></td>
+                <td class="px-4 py-3 text-muted-foreground whitespace-nowrap"><span data-when="mirrors">Dec 12, 2026 08:10 UTC</span><span data-when="off">—</span></td>
+                <td class="px-4 py-3 text-xs"><span class="text-muted-foreground">—</span></td>
+              </tr>
+              <tr class="hover:bg-muted/40 align-top">
+                <td class="px-4 py-3 min-w-0">
+                  <a href="settings.html" class="font-medium text-foreground hover:underline">mkappworks/templ</a>
+                  <p class="mt-0.5 font-mono text-xs text-muted-foreground break-all">https://github.com/a-h/templ.git</p>
+                </td>
+                <td class="px-4 py-3 whitespace-nowrap"><span class="inline-flex items-center gap-1.5 h-[22px] px-2 rounded-full border text-xs font-medium bg-success/15 text-success border-success/30">Healthy</span></td>
+                <td class="px-4 py-3 text-muted-foreground whitespace-nowrap"><time title="Dec 12, 2026 07:40 UTC">30 minutes ago</time></td>
+                <td class="px-4 py-3 text-muted-foreground whitespace-nowrap"><span data-when="mirrors">Dec 12, 2026 15:40 UTC</span><span data-when="off">—</span></td>
+                <td class="px-4 py-3 text-xs"><span class="text-muted-foreground">—</span></td>
+              </tr>
+              <tr class="hover:bg-muted/40 align-top">
+                <td class="px-4 py-3 min-w-0">
+                  <a href="settings.html" class="font-medium text-foreground hover:underline">yumi/dotfiles</a>
+                  <p class="mt-0.5 font-mono text-xs text-muted-foreground break-all">https://codeberg.org/yumi/dotfiles.git</p>
+                </td>
+                <td class="px-4 py-3 whitespace-nowrap"><span class="inline-flex items-center gap-1.5 h-[22px] px-2 rounded-full border text-xs font-medium border-border text-foreground">Not synced yet</span></td>
+                <td class="px-4 py-3 text-muted-foreground whitespace-nowrap">—</td>
+                <td class="px-4 py-3 text-muted-foreground whitespace-nowrap"><span data-when="mirrors">Dec 12, 2026 09:00 UTC</span><span data-when="off">—</span></td>
+                <td class="px-4 py-3 text-xs"><span class="text-muted-foreground">—</span></td>
+              </tr>
+    </tbody>
+  </table>
+  <div data-when="empty" class="text-center py-12 text-muted-foreground">
+    <p>No pull mirrors yet.</p>
+    <p class="mt-1 text-[13px]">Import a repository with "Keep this repository in sync" ticked to make one.</p>
+  </div>
+</div>
+</div>
+</main>
+
+<script src="shell.js"></script>
+<script>
+(function () {
+  var state = new URLSearchParams(location.search).get('state') || 'mirrors';
+  document.querySelectorAll('[data-mock-state]').forEach(function (a) {
+    a.setAttribute('aria-pressed', String(a.dataset.mockState === state));
+  });
+  document.querySelectorAll('[data-when]').forEach(function (el) { el.hidden = el.dataset.when.split(' ').indexOf(state) < 0; });
+})();
+</script>
+<script>
+(function () {
+  if (window.self === window.top) return;
+  var root = document.documentElement, KEY = 'cz-site-theme';
+  function theme() {
+    var t = null;
+    try { t = localStorage.getItem(KEY); } catch (e) {}
+    if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    root.classList.toggle('dark', t === 'dark');
+    root.classList.toggle('light', t === 'light');
+  }
+  theme();
+  addEventListener('storage', function (e) { if (e.key === KEY) theme(); });
+  addEventListener('message', function (e) { if (e.origin === location.origin && e.data === 'cz-theme') theme(); });
+  var bar = document.getElementById('cz-demo-bar');
+  if (bar) bar.remove();
+  var q = new URLSearchParams(location.search), frag = q.get('frag');
+  if (!frag) return;
+  function card(el) {
+    while (el && el !== document.body && !(el.classList.contains('border') && /rounded/.test(el.className))) el = el.parentElement;
+    return el === document.body ? null : el;
+  }
+  function resolve(spec, scope) {
+    scope = scope || document.querySelector('main') || document.body;
+    if (spec.indexOf('text:') === 0) {
+      var want = spec.slice(5), w = document.createTreeWalker(scope, NodeFilter.SHOW_TEXT), n;
+      while ((n = w.nextNode())) if (n.textContent.trim() === want) return card(n.parentElement);
+      return null;
+    }
+    if (spec.indexOf('card:') === 0) return card(scope.querySelector(spec.slice(5)));
+    return scope.querySelector(spec);
+  }
+  // Fields stay in the document, unseen, because the page's own scripts read them.
+  function drop(n) { if (n.querySelector('input, select, textarea')) n.style.display = 'none'; else n.remove(); }
+  // '&click' puts a mock into one of its states first; '&hide' drops elements (comma-separated selectors).
+  if (q.get('click')) { var c = document.querySelector(q.get('click')); if (c) c.click(); }
+  (q.get('hide') || '').split(',').filter(Boolean).forEach(function (sel) {
+    try { document.querySelectorAll(sel).forEach(drop); } catch (e) { /* a bad selector hides nothing */ }
+  });
+  var el = resolve(frag);
+  if (!el) return;
+  // A narrower-than-frame component (the sign-in card) sits centered, as it does on its own page.
+  el.style.margin = '0 auto';
+  // The page's own dialogs come along, closed, so a story can go through a confirmation. Inert, they never take focus
+  // from the site around the frame.
+  var dialogs = Array.prototype.filter.call(document.querySelectorAll('dialog'), function (d) { return !el.contains(d); });
+  dialogs.forEach(function (d) { d.inert = true; });
+  document.body.replaceChildren.apply(document.body, [el].concat(dialogs));
+  document.body.className = 'antialiased font-sans text-foreground';
+  document.body.style.cssText = 'margin:0;padding:1px;background:transparent';
+  root.style.background = 'transparent';
+  document.body.inert = true;
+  // '&wrap' lets long code lines wrap instead of running out of a narrow frame.
+  if (new URLSearchParams(location.search).has('wrap')) {
+    var css = document.createElement('style');
+    css.textContent = 'td:not(:has(div, p, button, table)), pre, code { white-space: pre-wrap !important; overflow-wrap: anywhere; }';
+    document.head.appendChild(css);
+  }
+  function post() {
+    // The rect is already in zoomed pixels; scrollHeight would never report less than the frame's current height.
+    parent.postMessage({ czFrame: true, h: Math.ceil(document.body.getBoundingClientRect().height) }, location.origin);
+  }
+  var pending = 0;
+  function refit() { clearTimeout(pending); pending = setTimeout(fit, 50); }
+  // '&until' ends the fragment at the bottom edge of an element inside it, so a long page stops on a card boundary.
+  function trim(z) {
+    if (!q.get('until')) return;
+    el.style.height = '';
+    var t = resolve(q.get('until'), el);
+    if (!t) return;
+    // The target can grow after layout settles (web fonts, script-drawn graphs) without any DOM mutation.
+    if (!t.czWatched) { t.czWatched = true; new ResizeObserver(refit).observe(t); }
+    // Rects come back in zoomed pixels; the height is set in CSS pixels.
+    el.style.height = Math.ceil((t.getBoundingClientRect().bottom - el.getBoundingClientRect().top) / z + 2) + 'px';
+    el.style.overflow = 'hidden';
+  }
+  // A component wider than the frame (a fixed-width job graph, say) is scaled down to fit rather than clipped.
+  function fit() {
+    // Measure unzoomed: trim() sets a CSS height, and rects taken under zoom would come back scaled.
+    document.body.style.zoom = '';
+    trim(1);
+    var extra = 0, cut = el.getBoundingClientRect().bottom;
+    el.querySelectorAll('*').forEach(function (n) {
+      // Content below the '&until' cut is hidden, so its wide log lines mustn't shrink what is shown.
+      if (n.getBoundingClientRect().top >= cut) return;
+      // Tab strips scroll sideways in the app too.
+      if (n.closest('nav')) return;
+      var d = n.scrollWidth - n.clientWidth;
+      if (d > extra && /auto|scroll/.test(getComputedStyle(n).overflowX)) extra = d;
+    });
+    var w = el.clientWidth;
+    if (extra > 4) {
+      var z = Math.max(0.5, w / (w + extra));
+      document.body.style.zoom = String(z);
+      trim(z);
+    }
+    post();
+  }
+  addEventListener('resize', fit);
+  // Some components (the CI job graph) are drawn by script after load; refit when they change.
+  new MutationObserver(refit).observe(el, { childList: true, subtree: true });
+  if (document.fonts) document.fonts.ready.then(refit);
+  fit();
+  new ResizeObserver(post).observe(document.body);
+  post();
+  // The parent's listener is a deferred module and may miss the first report.
+  addEventListener('load', post);
+  setTimeout(post, 600);
+})();
+</script>
+<i id="cz-demo-end" hidden></i>
+</body>
+</html>

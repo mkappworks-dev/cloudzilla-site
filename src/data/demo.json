@@ -135,7 +135,12 @@
       {
         "file": "new_file.html",
         "route": "/{owner}/{repo}/new/{ref}",
-        "title": "New file"
+        "title": "Add a file"
+      },
+      {
+        "file": "upload_file.html",
+        "route": "/{owner}/{repo}/upload/{ref}",
+        "title": "Upload files"
       },
       {
         "file": "edit_file.html",
@@ -231,6 +236,16 @@
         "file": "pr_files.html",
         "route": "/{owner}/{repo}/pulls/{n}/files",
         "title": "Pull request files"
+      },
+      {
+        "file": "pr_conflicts.html",
+        "route": "/{owner}/{repo}/pulls/{n}/conflicts",
+        "title": "Resolve conflicts"
+      },
+      {
+        "file": "compare.html",
+        "route": "/{owner}/{repo}/compare/{base}...{head}",
+        "title": "Compare across forks"
       },
       {
         "file": "pr_checks.html",
@@ -361,6 +376,21 @@
         "file": "wiki_setup_on_mac.html",
         "route": "/{owner}/{repo}/wiki/setup-on-mac",
         "title": "Wiki: Setup on Mac"
+      },
+      {
+        "file": "wiki_history.html",
+        "route": "/{owner}/{repo}/wiki/{slug}/history",
+        "title": "Wiki page history"
+      },
+      {
+        "file": "wiki_revision.html",
+        "route": "/{owner}/{repo}/wiki/{slug}/history/{sha}",
+        "title": "Wiki revision"
+      },
+      {
+        "file": "wiki_search.html",
+        "route": "/{owner}/{repo}/wiki?q=",
+        "title": "Wiki search"
       }
     ]
   },
@@ -513,6 +543,16 @@
         "title": "Single sign-on"
       },
       {
+        "file": "admin_access_policies.html",
+        "route": "/admin/access-policies",
+        "title": "Access policies"
+      },
+      {
+        "file": "admin_mirrors.html",
+        "route": "/admin/mirrors",
+        "title": "Mirrors"
+      },
+      {
         "file": "admin_runners.html",
         "route": "/admin/runners",
         "title": "Runners"
@@ -521,6 +561,11 @@
         "file": "forbidden.html",
         "route": "any 403",
         "title": "Access denied"
+      },
+      {
+        "file": "not_found.html",
+        "route": "any 404",
+        "title": "Page not found"
       },
       {
         "file": "server_error.html",
@@ -545,7 +590,7 @@
       {
         "file": "register.html",
         "route": "/register",
-        "title": "Register"
+        "title": "Create account"
       },
       {
         "file": "forgot_password.html",
@@ -566,6 +611,11 @@
         "file": "verify_email.html",
         "route": "/verify-email",
         "title": "Verify email"
+      },
+      {
+        "file": "unsubscribe.html",
+        "route": "/notifications/unsubscribe/{token}",
+        "title": "Unsubscribe from email"
       },
       {
         "file": "signup_complete.html",

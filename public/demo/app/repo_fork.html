@@ -2,7 +2,8 @@
 <html lang="en" class="dark">
 <head>
 <meta name="robots" content="noindex" />
-<script>if (window.self !== window.top) { var t = null; try { t = localStorage.getItem('cz-site-theme'); } catch (e) {} if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; document.documentElement.className = t; } else { try { var s = localStorage.getItem('cz-theme'); if (s === 'light' || (!s && matchMedia('(prefers-color-scheme: light)').matches)) { document.documentElement.classList.remove('dark'); document.documentElement.classList.add('light'); } } catch (e) {} }</script>
+<link rel="expect" href="#cz-demo-end" blocking="render" />
+<script>(function () { var t = null; try { t = localStorage.getItem('cz-site-theme'); } catch (e) {} if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; document.documentElement.className = t; })();</script>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Fork mkappworks/cloudzilla — Cloudzilla</title>
@@ -22,6 +23,13 @@
 
 <main id="main-content" tabindex="-1" class="max-w-[1400px] mx-auto px-6 pt-6 pb-20 flex-1 w-full">
 <section class="mb-6">
+  <nav aria-label="Breadcrumb" class="mb-2 flex items-center gap-1 text-sm">
+    <a href="profile.html" class="flex items-center px-2 h-7 rounded-md hover:bg-accent font-medium">mkappworks</a>
+    <svg class="text-muted-foreground mx-0.5" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true" focusable="false"><path d="M16 4L8 20"/></svg>
+    <a href="repo.html" class="flex items-center px-2 h-7 rounded-md hover:bg-accent font-medium">cloudzilla</a>
+    <svg class="text-muted-foreground mx-0.5" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true" focusable="false"><path d="M16 4L8 20"/></svg>
+    <span class="px-2 h-7 inline-flex items-center font-medium" aria-current="page">Fork</span>
+  </nav>
   <h1 class="text-2xl font-semibold tracking-tight">Create a new fork</h1>
   <p class="mt-1 text-[13px] text-muted-foreground">A fork is a copy of <a href="repo.html" class="font-mono text-primary hover:underline">mkappworks/cloudzilla</a>. Changes you make in the fork don't affect the original.</p>
 </section>
@@ -37,7 +45,7 @@
     <form id="fork-form" class="border border-border rounded-lg bg-card p-6 space-y-6">
       <div class="grid grid-cols-[1fr_auto_2fr] gap-3 items-end">
         <div>
-          <label for="fork-owner-btn" class="block text-[12px] font-medium text-muted-foreground mb-1.5">Owner *</label>
+          <label for="fork-owner-btn" class="block text-[12px] font-medium text-muted-foreground mb-1.5">Owner<span class="text-destructive ml-0.5" aria-hidden="true">*</span></label>
           <div class="relative" data-cselect>
           <input type="hidden" id="fork-owner" name="owner" value="malith" />
           <button type="button" id="fork-owner-btn" aria-expanded="false" aria-haspopup="listbox" class="w-full flex items-center justify-between bg-background border border-border rounded-md px-2.5 py-2 text-[13px] text-foreground hover:border-border-strong focus:outline-hidden focus:border-ring">
@@ -53,22 +61,22 @@
         </div>
         <span class="text-muted-foreground/70 pb-2.5" aria-hidden="true">/</span>
         <div>
-          <label for="fork-name" class="block text-[12px] font-medium text-muted-foreground mb-1.5">Repository name *</label>
-          <input id="fork-name" name="name" type="text" required pattern="[A-Za-z0-9._\-]+" value="cloudzilla" class="w-full bg-background border border-input rounded-md px-2.5 py-2 text-[13px] text-foreground placeholder:text-muted-foreground/70 focus:outline-hidden focus:border-ring font-mono" />
+          <label for="fork-name" class="block text-[12px] font-medium text-muted-foreground mb-1.5">Repository name<span class="text-destructive ml-0.5" aria-hidden="true">*</span></label>
+          <input id="fork-name" name="name" type="text" required pattern="[A-Za-z0-9._\-]+" value="cloudzilla" class="w-full bg-field border border-input rounded-md px-2.5 py-2 text-[13px] text-foreground placeholder:text-muted-foreground focus:outline-hidden focus:border-ring font-mono" />
         </div>
       </div>
 
       <div>
         <label for="fork-description" class="block text-[12px] font-medium text-muted-foreground mb-1.5">
-          Description <span class="text-muted-foreground/70 font-normal">(optional)</span>
+          Description <span class="text-muted-foreground font-normal">(optional)</span>
         </label>
-        <textarea id="fork-description" name="description" rows="2" class="w-full bg-background border border-input rounded-md px-2.5 py-2 text-[13px] text-foreground placeholder:text-muted-foreground/70 focus:outline-hidden focus:border-ring">Self-hosted git forge with pure-Go transport.</textarea>
+        <textarea id="fork-description" name="description" rows="2" class="w-full bg-field border border-input rounded-md px-2.5 py-2 text-[13px] text-foreground placeholder:text-muted-foreground focus:outline-hidden focus:border-ring">Self-hosted git forge with pure-Go transport.</textarea>
       </div>
 
       <div>
         <p class="text-[12px] font-medium text-muted-foreground mb-1">Visibility</p>
-        <p class="text-[13px]">Public</p>
-        <p class="mt-1 text-[12px] text-muted-foreground/70">Forks keep the visibility of the repository they are forked from.</p>
+        <span class="inline-flex items-center gap-1.5 h-[22px] px-2 rounded-full border text-xs font-medium bg-success/15 text-success border-success/30">Public</span>
+        <p class="mt-1 text-[12px] text-muted-foreground">Forks keep the visibility of the repository they are forked from.</p>
       </div>
 
       <div>
@@ -76,21 +84,22 @@
           <input type="checkbox" id="fork-default-branch-only" checked class="mt-0.5 accent-ring" />
           <span>Copy the <span class="font-mono">main</span> branch only</span>
         </label>
-        <p class="mt-1 ml-6 text-[12px] text-muted-foreground/70">Leave unchecked to copy every branch. Tags are copied either way.</p>
+        <p class="mt-1 ml-6 text-[12px] text-muted-foreground">Leave unchecked to copy every branch. Tags are copied either way.</p>
       </div>
 
       <div id="fork-form-error" role="alert" class="hidden text-sm text-destructive bg-destructive/10 border border-destructive/40 rounded-md px-3 py-2"></div>
 
-      <div class="flex items-center justify-end gap-2">
-        <a href="repo.html" class="inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors disabled:opacity-50 disabled:pointer-events-none border border-input bg-transparent hover:bg-accent hover:text-accent-foreground h-9 px-4 text-sm">Cancel</a>
-        <button type="submit" id="fork-submit" class="inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors disabled:opacity-50 disabled:pointer-events-none bg-primary text-primary-foreground hover:bg-primary/90 h-9 px-4 text-sm">Create fork</button>
+      <p class="text-[12px] text-muted-foreground"><span class="text-destructive" aria-hidden="true">*</span> Required</p>
+      <div class="flex items-center gap-3 pt-2 border-t border-border">
+        <button type="submit" id="fork-submit" class="inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors disabled:pointer-events-none disabled:border-transparent disabled:bg-muted disabled:text-muted-foreground bg-primary text-primary-foreground hover:bg-primary/90 h-9 px-4 text-sm">Create fork</button>
+        <a href="repo.html" class="inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors disabled:pointer-events-none disabled:border-transparent disabled:bg-muted disabled:text-muted-foreground hover:bg-accent hover:text-accent-foreground h-9 px-4 text-sm">Cancel</a>
       </div>
     </form>
   </div>
 
   <aside aria-label="About forks">
     <h2 class="text-[12px] font-medium text-muted-foreground mb-2">About forks</h2>
-    <p class="text-[13px] text-muted-foreground/70 leading-relaxed">A fork starts with the original's files and history and stays linked to it. It's yours to change: pushes to the fork never touch the original.</p>
+    <p class="text-[13px] text-muted-foreground leading-relaxed">A fork starts with the original's files and history and stays linked to it. It's yours to change: pushes to the fork never touch the original.</p>
   </aside>
 </div>
 </main>
@@ -185,16 +194,22 @@
     if (spec.indexOf('card:') === 0) return card(scope.querySelector(spec.slice(5)));
     return scope.querySelector(spec);
   }
+  // Fields stay in the document, unseen, because the page's own scripts read them.
+  function drop(n) { if (n.querySelector('input, select, textarea')) n.style.display = 'none'; else n.remove(); }
   // '&click' puts a mock into one of its states first; '&hide' drops elements (comma-separated selectors).
   if (q.get('click')) { var c = document.querySelector(q.get('click')); if (c) c.click(); }
   (q.get('hide') || '').split(',').filter(Boolean).forEach(function (sel) {
-    try { document.querySelectorAll(sel).forEach(function (n) { n.remove(); }); } catch (e) { /* a bad selector hides nothing */ }
+    try { document.querySelectorAll(sel).forEach(drop); } catch (e) { /* a bad selector hides nothing */ }
   });
   var el = resolve(frag);
   if (!el) return;
   // A narrower-than-frame component (the sign-in card) sits centered, as it does on its own page.
   el.style.margin = '0 auto';
-  document.body.replaceChildren(el);
+  // The page's own dialogs come along, closed, so a story can go through a confirmation. Inert, they never take focus
+  // from the site around the frame.
+  var dialogs = Array.prototype.filter.call(document.querySelectorAll('dialog'), function (d) { return !el.contains(d); });
+  dialogs.forEach(function (d) { d.inert = true; });
+  document.body.replaceChildren.apply(document.body, [el].concat(dialogs));
   document.body.className = 'antialiased font-sans text-foreground';
   document.body.style.cssText = 'margin:0;padding:1px;background:transparent';
   root.style.background = 'transparent';
@@ -232,6 +247,8 @@
     el.querySelectorAll('*').forEach(function (n) {
       // Content below the '&until' cut is hidden, so its wide log lines mustn't shrink what is shown.
       if (n.getBoundingClientRect().top >= cut) return;
+      // Tab strips scroll sideways in the app too.
+      if (n.closest('nav')) return;
       var d = n.scrollWidth - n.clientWidth;
       if (d > extra && /auto|scroll/.test(getComputedStyle(n).overflowX)) extra = d;
     });
@@ -255,5 +272,6 @@
   setTimeout(post, 600);
 })();
 </script>
+<i id="cz-demo-end" hidden></i>
 </body>
 </html>

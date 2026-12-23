@@ -2,10 +2,11 @@
 // One component of the real app UI, rendered from the demo mocks (see scripts/sync-demo.mjs) so it stays sharp,
 // follows the site theme and reflows at any width. The frame is inert; clicking it opens the full page in the demo,
 // unless `link` is false (a walkthrough that is only watched).
+// `appWidth` renders the app at least that wide and scales it down to the column (see wireFrames).
 // `narrow` swaps in a smaller fragment on phones, where a whole page section would have to shrink past legibility.
 interface Frag { frag: string; height: number; wrap?: boolean; until?: string; hide?: string; click?: string; }
-interface Props extends Frag { page: string; title: string; query?: string; narrow?: Frag; play?: 'review' | 'ci' | 'packages' | 'sso'; link?: boolean; }
-const { page, title, query, narrow, play, link = true, ...wide } = Astro.props;
+interface Props extends Frag { page: string; title: string; query?: string; narrow?: Frag; play?: 'review' | 'ci' | 'packages' | 'sso'; link?: boolean; appWidth?: number; }
+const { page, title, query, narrow, play, link = true, appWidth, ...wide } = Astro.props;
 const Tag = link ? 'a' : 'div';
 const src = (f: Frag) => {
   const p = new URLSearchParams({ frag: f.frag });
@@ -17,6 +18,6 @@ const src = (f: Frag) => {
 };
 ---
 <Tag class:list={['live', { 'has-narrow': narrow }]} data-play={play} href={link ? `/demo/app/${page}.html${query ? `?${query}` : ''}` : undefined} aria-label={link ? `${title}: open this page in the demo` : undefined}>
-  <iframe class="live-wide" src={src(wide)} title={title} loading="lazy" tabindex="-1" style={`height: ${wide.height}px`}></iframe>
+  <iframe class="live-wide" data-app-width={appWidth} src={src(wide)} title={title} loading="lazy" tabindex="-1" style={`height: ${wide.height}px`}></iframe>
   {narrow && <iframe class="live-narrow" src={src(narrow)} title={title} loading="lazy" tabindex="-1" style={`height: ${narrow.height}px`}></iframe>}
 </Tag>

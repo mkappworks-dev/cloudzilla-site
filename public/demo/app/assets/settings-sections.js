@@ -1,7 +1,7 @@
-// Settings pages show one section at a time. The aside[aria-label="Settings sections"] menu links to #anchors in the
+// Settings pages show one section at a time. The aside[aria-label="Settings sections"] menus link to #anchors in the
 // content column (the aside's next sibling); each anchor starts a group that runs up to the next anchor's top-level
 // block, so a marker <div id> followed by its card works, and anchors sharing one block (the danger zone) share it.
-// Without this script every section stays visible, as before.
+// Without this script every section stays visible.
 (function () {
   var aside = document.querySelector('aside[aria-label="Settings sections"]');
   if (!aside || new URLSearchParams(location.search).has('frag')) return;
@@ -46,7 +46,8 @@
     try { return sessionStorage.getItem(KEY) || ''; } catch (e) { return ''; }
   }
 
-  var row = aside.querySelector('nav ul, nav');
+  var picker = aside.querySelector('[data-settings-picker]');
+  var current = aside.querySelector('[data-settings-current]');
   function style(a, on) {
     var danger = a.classList.contains('text-destructive');
     if (on) a.setAttribute('aria-current', 'page');
@@ -68,7 +69,7 @@
     groups.forEach(function (els, s) {
       els.forEach(function (el) { el.style.display = s === start ? '' : 'none'; });
     });
-    // The highlighted link is the one for the requested anchor, else the first link into this group.
+    // The sidebar and the picker each hold a copy of every link, so both copies are styled.
     var active = null;
     links.forEach(function (a) {
       var el = document.getElementById(a.getAttribute('href').slice(1));
@@ -79,9 +80,11 @@
         if (!active && groupOf(document.getElementById(a.getAttribute('href').slice(1))) === start) active = a;
       });
     }
-    links.forEach(function (a) { style(a, a === active); });
-    if (active && row && row.scrollWidth > row.clientWidth) row.scrollLeft = active.offsetLeft - row.clientWidth / 3;
-    if (active) remember(active.getAttribute('href').slice(1));
+    var href = active ? active.getAttribute('href') : null;
+    links.forEach(function (a) { style(a, a.getAttribute('href') === href); });
+    if (current && active) current.textContent = active.dataset.label || active.textContent.trim();
+    if (picker) picker.open = false;
+    if (href) remember(href.slice(1));
     if (!scroll) return;
     var narrow = !matchMedia('(min-width: 1024px)').matches;
     var el = target && target !== start ? target : col;
@@ -97,6 +100,16 @@
       show(a.getAttribute('href').slice(1), true);
     });
   });
+  if (picker) {
+    document.addEventListener('click', function (e) {
+      if (picker.open && !picker.contains(e.target)) picker.open = false;
+    });
+    picker.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape' || !picker.open) return;
+      picker.open = false;
+      picker.querySelector('summary').focus();
+    });
+  }
   window.addEventListener('popstate', function () { show(location.hash.slice(1), false); });
   window.addEventListener('hashchange', function () { show(location.hash.slice(1), true); });
   show(location.hash.slice(1) || recall(), !!location.hash);

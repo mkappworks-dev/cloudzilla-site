@@ -2,7 +2,8 @@
 <html lang="en" class="dark">
 <head>
 <meta name="robots" content="noindex" />
-<script>if (window.self !== window.top) { var t = null; try { t = localStorage.getItem('cz-site-theme'); } catch (e) {} if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; document.documentElement.className = t; } else { try { var s = localStorage.getItem('cz-theme'); if (s === 'light' || (!s && matchMedia('(prefers-color-scheme: light)').matches)) { document.documentElement.classList.remove('dark'); document.documentElement.classList.add('light'); } } catch (e) {} }</script>
+<link rel="expect" href="#cz-demo-end" blocking="render" />
+<script>(function () { var t = null; try { t = localStorage.getItem('cz-site-theme'); } catch (e) {} if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; document.documentElement.className = t; })();</script>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>New discussion · mkappworks/cloudzilla — Cloudzilla</title>
@@ -25,7 +26,7 @@
   <div class="space-y-6">
 
     <section aria-labelledby="new-title">
-      <p class="font-mono text-[11px] text-muted-foreground uppercase tracking-wider mb-2">
+      <p class="font-mono text-xs text-muted-foreground uppercase tracking-wider mb-2">
         <a href="repo.html" class="hover:underline">cloudzilla</a>
         <span aria-hidden="true">·</span>
         <a href="discussions.html" class="hover:underline">Discussions</a>
@@ -40,12 +41,12 @@
       <div class="min-w-0 space-y-10">
 
         <section aria-labelledby="categories">
-          <h2 id="categories" class="font-mono text-[11px] text-muted-foreground uppercase tracking-wider mb-3">Category</h2>
+          <h2 id="categories" class="font-mono text-xs text-muted-foreground uppercase tracking-wider mb-3">Category</h2>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <a href="#" data-category="1" aria-current="true" class="rounded-md border p-4 transition border-border bg-muted">
+            <a href="#" data-category="1" aria-current="true" class="rounded-md border p-4 transition border-primary ring-1 ring-primary bg-primary/10 text-foreground">
               <div class="flex items-center gap-2">
                 <p class="text-[13px] font-medium">General</p>
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="ml-auto text-success" aria-label="Selected"><path d="M20 6L9 17l-5-5"></path></svg>
+                <span class="ml-auto grid h-4 w-4 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" focusable="false"><path d="M20 6L9 17l-5-5"></path></svg></span>
               </div>
               <p class="mt-1 text-[12px] text-muted-foreground">Open conversation about anything related to the project.</p>
             </a>
@@ -75,8 +76,8 @@
           <form id="discussion-new-form" action="discussions.html" class="space-y-5">
             <input type="hidden" name="category_id" id="category-id" value="1"/>
             <div class="space-y-1.5">
-              <label for="title" class="block text-sm font-medium">Title</label>
-              <input id="title" name="title" type="text" required autofocus placeholder="Give your discussion a clear title" class="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs transition-colors placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50"/>
+              <label for="title" class="block text-sm font-medium">Title <span class="text-destructive ml-0.5" aria-hidden="true">*</span></label>
+              <input id="title" name="title" type="text" required autofocus placeholder="Give your discussion a clear title" class="flex h-9 w-full rounded-md border border-input bg-field px-3 py-1 text-sm shadow-xs transition-colors placeholder:text-muted-foreground disabled:cursor-not-allowed"/>
             </div>
 
             <div class="space-y-1.5">
@@ -84,11 +85,13 @@
               <div class="rounded-md border border-border bg-card overflow-hidden">
                 <div data-markdown-editor data-rows="12" data-placeholder="Share the context, your question, or your idea."></div>
               </div>
-              <p class="text-[11px] text-muted-foreground">Markdown is supported. <kbd class="font-mono text-[10px] px-1 py-0.5 bg-muted border border-border rounded-sm">@</kbd> mentions notify users; <kbd class="font-mono text-[10px] px-1 py-0.5 bg-muted border border-border rounded-sm">#</kbd> links issues/PRs.</p>
+              <p class="text-xs text-muted-foreground">Markdown is supported. <kbd class="font-mono text-xs px-1 py-0.5 bg-muted border border-border rounded-sm">@</kbd> mentions notify users; <kbd class="font-mono text-xs px-1 py-0.5 bg-muted border border-border rounded-sm">#</kbd> links issues/PRs.</p>
             </div>
 
+            <p class="text-[12px] text-muted-foreground"><span class="text-destructive" aria-hidden="true">*</span> Required</p>
+
             <div class="flex items-center gap-3 pt-2">
-              <button type="submit" class="inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors bg-primary text-primary-foreground hover:bg-primary/90 h-9 px-4 text-sm">Start discussion</button>
+              <button type="submit" class="inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors bg-primary text-primary-foreground hover:bg-primary/90 h-9 px-4 text-sm">Create discussion</button>
               <a href="discussions.html" class="text-sm text-muted-foreground hover:underline">Cancel</a>
             </div>
           </form>
@@ -122,22 +125,25 @@
 
 <div id="cz-footer"></div>
 
+<script src="markdown-toolbar.js"></script>
 <script src="markdown-editor.js"></script>
 <script>
 (function () {
   var cards = document.querySelectorAll('[data-category]');
-  var check = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="ml-auto text-success" aria-label="Selected"><path d="M20 6L9 17l-5-5"></path></svg>';
+  var check = '<span class="ml-auto grid h-4 w-4 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" focusable="false"><path d="M20 6L9 17l-5-5"></path></svg></span>';
+  var selected = 'border-primary ring-1 ring-primary bg-primary/10 text-foreground'.split(' ');
   cards.forEach(function (card) {
     card.addEventListener('click', function (e) {
       e.preventDefault();
       cards.forEach(function (c) {
         var on = c === card;
-        c.classList.toggle('bg-muted', on);
+        selected.forEach(function (k) { c.classList.toggle(k, on); });
+        c.classList.toggle('border-border', !on);
         c.classList.toggle('bg-card', !on);
         c.classList.toggle('hover:bg-muted/50', !on);
         if (on) c.setAttribute('aria-current', 'true'); else c.removeAttribute('aria-current');
         var row = c.firstElementChild;
-        var mark = row.querySelector('svg');
+        var mark = row.querySelector('span');
         if (mark) mark.remove();
         if (on) row.insertAdjacentHTML('beforeend', check);
       });
@@ -146,6 +152,7 @@
   });
 })();
 </script>
+<script src="saved-replies.js"></script>
 <script>
 (function () {
   if (window.self === window.top) return;
@@ -178,16 +185,22 @@
     if (spec.indexOf('card:') === 0) return card(scope.querySelector(spec.slice(5)));
     return scope.querySelector(spec);
   }
+  // Fields stay in the document, unseen, because the page's own scripts read them.
+  function drop(n) { if (n.querySelector('input, select, textarea')) n.style.display = 'none'; else n.remove(); }
   // '&click' puts a mock into one of its states first; '&hide' drops elements (comma-separated selectors).
   if (q.get('click')) { var c = document.querySelector(q.get('click')); if (c) c.click(); }
   (q.get('hide') || '').split(',').filter(Boolean).forEach(function (sel) {
-    try { document.querySelectorAll(sel).forEach(function (n) { n.remove(); }); } catch (e) { /* a bad selector hides nothing */ }
+    try { document.querySelectorAll(sel).forEach(drop); } catch (e) { /* a bad selector hides nothing */ }
   });
   var el = resolve(frag);
   if (!el) return;
   // A narrower-than-frame component (the sign-in card) sits centered, as it does on its own page.
   el.style.margin = '0 auto';
-  document.body.replaceChildren(el);
+  // The page's own dialogs come along, closed, so a story can go through a confirmation. Inert, they never take focus
+  // from the site around the frame.
+  var dialogs = Array.prototype.filter.call(document.querySelectorAll('dialog'), function (d) { return !el.contains(d); });
+  dialogs.forEach(function (d) { d.inert = true; });
+  document.body.replaceChildren.apply(document.body, [el].concat(dialogs));
   document.body.className = 'antialiased font-sans text-foreground';
   document.body.style.cssText = 'margin:0;padding:1px;background:transparent';
   root.style.background = 'transparent';
@@ -225,6 +238,8 @@
     el.querySelectorAll('*').forEach(function (n) {
       // Content below the '&until' cut is hidden, so its wide log lines mustn't shrink what is shown.
       if (n.getBoundingClientRect().top >= cut) return;
+      // Tab strips scroll sideways in the app too.
+      if (n.closest('nav')) return;
       var d = n.scrollWidth - n.clientWidth;
       if (d > extra && /auto|scroll/.test(getComputedStyle(n).overflowX)) extra = d;
     });
@@ -248,5 +263,6 @@
   setTimeout(post, 600);
 })();
 </script>
+<i id="cz-demo-end" hidden></i>
 </body>
 </html>

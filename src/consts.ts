@@ -2,7 +2,7 @@ export const SITE = {
   name: 'Cloudzilla',
   tagline: 'Self-hosted Git hosting and code review',
   description: 'A self-hosted Git forge in one Go binary. Pull requests, code review, issues and boards on your own server; PostgreSQL is the only dependency.',
-  version: 'v0.8.0',
+  version: 'v0.9.0',
   ogImage: '/og.png',
 };
 
@@ -30,10 +30,50 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: 'v0.9.0',
+    date: 'DEC 22, 2026',
+    codename: 'Large files and tighter control: Git LFS, an IP allowlist, directory group mapping, and a much deeper review flow.',
+    tag: { label: 'Latest', tone: 'green' },
+    groups: [
+      {
+        kind: 'added',
+        items: [
+          '<b>Git LFS server</b> over HTTPS and SSH. Imports and pull mirrors fetch LFS objects too.',
+          '<b>Pull requests</b>: resolve merge conflicts in the browser, compare across forks, review threads, viewed files, a blocker summary on every tab, and expandable hunks.',
+          '<b>CI log viewer</b>: whole-log search, line ranges, timestamps and a jump to the first failure.',
+          '<b>Code</b>: branch context, history filters, a commit outline and patch, multi-file upload, per-file collapse, and a split view and file outline on commit diffs.',
+          '<b>Dependencies</b>: advisory flags, registry links and the revision each scan read.',
+          '<b>IP allowlist</b> for HTTP and SSH, managed at <span class="mono">/admin/access-policies</span> or with <span class="mono">cz-admin ip-allowlist</span>.',
+          '<b>LDAP group mapping</b> with periodic role sync and a test connection; <b>SAML</b> IdP-initiated sign-in, NameID format and encrypted assertions.',
+          '<b>Self-hosting</b>: <span class="mono">cz-admin migrate-storage</span> moves local storage to S3, plus retention for webhook deliveries and read notifications.',
+          '<b>Organizations and people</b>: member roles and search, invite or create users, Follow, <span class="mono">@org/team</span> mentions, and notification routing.',
+          'Issue close reasons and template config, discussion search, wiki history and search, a release index, asset download counts and a latest-release redirect.',
+          'A <b>command palette</b> on <span class="mono">⌘K</span>, and phone and tablet layouts for forms, code, diffs and boards.',
+        ],
+      },
+      {
+        kind: 'improved',
+        items: [
+          'Clearer green and red diff rows in light mode.',
+          'Directory last-commit lookups resolve in one history walk.',
+          'Polish across lists, forms, settings, admin pages and the dark theme.',
+        ],
+      },
+      {
+        kind: 'fixed',
+        items: [
+          'SAML sign-in works cross-site, and replay and unsolicited-response holes are closed.',
+          'Tokens limited to repositories or organizations stay inside them, including on Git and package routes.',
+          'Draft releases are hidden from people without write access to the repository.',
+          'Notifications for a repository you can no longer read are hidden from the inbox.',
+        ],
+      },
+    ],
+  },
+  {
     version: 'v0.8.0',
     date: 'DEC 2, 2026',
     codename: 'Build and ship on your own server: CI, a package registry, secret scanning and signed commits.',
-    tag: { label: 'Latest', tone: 'green' },
     groups: [
       {
         kind: 'added',

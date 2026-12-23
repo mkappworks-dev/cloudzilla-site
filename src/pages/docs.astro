@@ -91,7 +91,41 @@ cz pr list`,
 <span class="c-prompt">$</span> cz pr list`,
 };
 
-// Every setting in v0.8.0's docs/configuration.md; descriptions keep its `code` spans.
+const cbLfs = {
+  copy: `git lfs install
+git lfs track "*.psd"
+git add .gitattributes
+git commit -m "Track PSDs with LFS"
+git push`,
+  html: `<span class="c-prompt">$</span> git lfs install
+<span class="c-prompt">$</span> git lfs track <span class="c-str">"*.psd"</span>
+<span class="c-prompt">$</span> git add .gitattributes
+<span class="c-prompt">$</span> git commit <span class="c-flag">-m</span> <span class="c-str">"Track PSDs with LFS"</span>
+<span class="c-prompt">$</span> git push`,
+};
+
+const cbAllowlist = {
+  copy: `cz-admin ip-allowlist list
+cz-admin ip-allowlist add 203.0.113.0/24 "Office VPN"
+cz-admin ip-allowlist disable --all`,
+  html: `<span class="c-prompt">$</span> cz-admin ip-allowlist list
+<span class="c-prompt">$</span> cz-admin ip-allowlist add 203.0.113.0/24 <span class="c-str">"Office VPN"</span>
+<span class="c-prompt">$</span> cz-admin ip-allowlist disable <span class="c-flag">--all</span> <span class="c-comment"># the way back in after a lockout</span>`,
+};
+
+const cbMigrateStorage = {
+  copy: `docker compose run --rm --no-deps --entrypoint /app/cz-admin cloudzilla migrate-storage`,
+  html: `<span class="c-prompt">$</span> docker compose run <span class="c-flag">--rm</span> <span class="c-flag">--no-deps</span> <span class="c-flag">--entrypoint</span> /app/cz-admin cloudzilla migrate-storage`,
+};
+
+const cbAdvisories = {
+  copy: `cz-admin advisories sync --from npm-all.zip
+cz-admin advisories status`,
+  html: `<span class="c-prompt">$</span> cz-admin advisories sync <span class="c-flag">--from</span> npm-all.zip
+<span class="c-prompt">$</span> cz-admin advisories status`,
+};
+
+// Every setting in v0.9.0's docs/configuration.md; descriptions keep its `code` spans.
 const codeSpans = (t: string) => t.split('`').map((part, i) => (i % 2 ? `<code class="ic">${part}</code>` : part)).join('');
 
 const description =
@@ -129,6 +163,8 @@ const description =
               <a class="dn-link" href="#configuration">Configuration</a>
               <a class="dn-link" href="#git-access">Git access</a>
               <a class="dn-link" href="#reverse-proxy">Reverse proxy &amp; TLS</a>
+              <a class="dn-link" href="#ip-allowlist">IP allowlist</a>
+              <a class="dn-link" href="#object-storage">Object storage</a>
               <a class="dn-link" href="#monitoring">Health &amp; metrics</a>
               <a class="dn-link" href="#cz-client">Command-line client</a>
             </div>
@@ -136,8 +172,10 @@ const description =
               <p class="dn-label">Features</p>
               <a class="dn-link" href="#ci">CI workflows</a>
               <a class="dn-link" href="#packages">Packages</a>
+              <a class="dn-link" href="#lfs">Git LFS</a>
               <a class="dn-link" href="#secret-scanning">Secret scanning</a>
               <a class="dn-link" href="#signed-commits">Signed commits</a>
+              <a class="dn-link" href="#dependencies">Dependencies</a>
             </div>
             <div class="dn-group">
               <p class="dn-label">Integrations</p>
@@ -328,6 +366,8 @@ const description =
           <h3>Over HTTPS</h3>
           <p>Use a <strong>personal access token</strong> as the password. Generate one under <em>Settings → Tokens</em>. Tokens can be scoped read-only or read/write per repository.</p>
           <CodeBlock caption="clone over https" copy={cbHttps.copy} html={cbHttps.html} />
+          <h3>Large files</h3>
+          <p>Both remotes also serve <a class="ilink" href="#lfs">Git LFS</a>, with no extra setup.</p>
           <h3>Protected branches</h3>
           <p>A branch protection rule can also <strong>require a pull request</strong>. A matching branch can then change only by merging a PR: direct pushes, force pushes, deletes and browser edits are refused, with no admin bypass. It's off by default, so existing rules behave as before.</p>
         </section>
@@ -339,6 +379,31 @@ const description =
             <span class="co-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></span>
             <p>Set <code class="ic">CZ_SERVER_BASE_URL</code> to the public HTTPS URL so generated clone links, webhooks, and OAuth callbacks point at the proxy rather than the internal port. Behind TLS, also set <code class="ic">CZ_AUTH_COOKIE_SECURE=true</code> so session cookies carry the <code class="ic">Secure</code> flag.</p>
           </div>
+        </section>
+        <section class="docs-section" id="ip-allowlist">
+          <h2>IP allowlist</h2>
+          <p>A superadmin can restrict the instance to known networks at <code class="ic">/admin/access-policies</code>. Each rule is a CIDR range or a single address, IPv4 or IPv6, and can be enabled or disabled. <strong>With no enabled rule there is no restriction</strong>; with one or more, only addresses inside an enabled rule get in.</p>
+          <p>The list covers every HTTP request (pages, the API, Git over HTTP, LFS, the registry and the runner API) and SSH connections, which are checked before the key is looked up. Only <code class="ic">/healthz</code> and <code class="ic">/readyz</code> are exempt. A refused address gets a <code class="ic">403</code> and spends no rate-limit budget.</p>
+          <p>There is no superadmin bypass. Instead, a change from the page that would block your own address is refused, so you can't lock yourself out by accident. Each change asks for confirmation and is written to the audit log.</p>
+          <div class="callout warn">
+            <span class="co-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg></span>
+            <p>Behind a reverse proxy, list the proxy in <code class="ic">CZ_SERVER_TRUSTED_PROXIES</code> first. Otherwise every client appears to come from the proxy's address, and a rule for your clients' network refuses all of them. SSH sees the TCP peer, so behind a TCP proxy allow the proxy's address.</p>
+          </div>
+          <p>If you do get locked out, run <code class="ic">cz-admin</code> on the server. A running server follows within 10 seconds.</p>
+          <CodeBlock caption="ip allowlist" copy={cbAllowlist.copy} html={cbAllowlist.html} />
+        </section>
+        <section class="docs-section" id="object-storage">
+          <h2>Object storage</h2>
+          <p>Avatars, image attachments, release assets, packages, CI logs and artifacts, registry blobs and LFS objects are stored through one backend: <code class="ic">CZ_STORAGE_BACKEND=local</code> (the default, under <code class="ic">CZ_STORAGE_LOCAL_ROOT</code>) or <code class="ic">s3</code>, for AWS or any S3-compatible server such as Cloudflare R2, Backblaze B2, Garage or versitygw. Git repositories, wikis and gists stay on the filesystem under <code class="ic">CZ_GIT_REPOS_ROOT</code>.</p>
+          <h3>Moving from local disk to S3</h3>
+          <ol class="docs-steps">
+            <li><strong>Set the bucket</strong> in the <code class="ic">CZ_STORAGE_S3_*</code> variables and leave <code class="ic">CZ_STORAGE_BACKEND</code> as <code class="ic">local</code>.</li>
+            <li><strong>Copy while the server is up</strong> with <code class="ic">cz-admin migrate-storage</code>, to do the bulk of the work.</li>
+            <li><strong>Stop the server and run it again</strong> to pick up what was written since. The command can't tell whether a server is running.</li>
+            <li><strong>Set</strong> <code class="ic">CZ_STORAGE_BACKEND=s3</code> and start the server.</li>
+          </ol>
+          <CodeBlock caption="migrate storage" copy={cbMigrateStorage.copy} html={cbMigrateStorage.html} />
+          <p>Each object is read back and compared by SHA-256, and a rerun uploads only what is missing or differs, so it is also how you resume. Local files are never deleted, so you can switch back until the server has written new objects to the bucket. A single upload stops at 5 GiB.</p>
         </section>
         <section class="docs-section" id="monitoring">
           <h2>Health &amp; metrics</h2>
@@ -382,6 +447,23 @@ const description =
           <p>The image name must match one of the owner's repositories, or carry an <code class="ic">org.opencontainers.image.source</code> label naming one. Behind a reverse proxy, allow large request bodies and do not buffer them.</p>
         </section>
 
+        <section class="docs-section" id="lfs">
+          <h2>Git LFS</h2>
+          <p>Cloudzilla is a Git LFS server for every repository. A standard <code class="ic">git lfs</code> client works over HTTPS and SSH remotes with no extra configuration.</p>
+          <CodeBlock caption="track large files" copy={cbLfs.copy} html={cbLfs.html} />
+          <ul class="dl">
+            <li><strong>Access</strong> follows the repository. Anyone can download from a public one; otherwise HTTPS takes a personal access token (<code class="ic">repo:read</code> to download, <code class="ic">repo:write</code> to upload), and SSH uses the user's or deploy key. Archived repositories and pull mirrors refuse uploads.</li>
+            <li><strong>Storage</strong> holds an object once per instance, linked to each repository that may read it. Forks and template copies share links without an upload.</li>
+            <li><strong>Imports and pull mirrors</strong> fetch the LFS objects their history points to. A failure never undoes the Git side; a mirror records it and retries on the next sync.</li>
+            <li><strong>Quota</strong> is off by default. Set <code class="ic">CZ_QUOTA_USER_LFS_BYTES</code> and <code class="ic">CZ_QUOTA_ORG_LFS_BYTES</code> to cap it; over the limit an upload is refused with <code class="ic">507</code>.</li>
+            <li><strong>Cleanup</strong>: an hourly sweep deletes objects no repository has linked for <code class="ic">CZ_LFS_GC_GRACE</code> (24 hours). <code class="ic">cz-admin lfs prune</code> unlinks objects no ref's history points to.</li>
+            <li><strong>Push check</strong>: a push is refused when a new pointer file names an object the repository doesn't link. Turn it off with <code class="ic">CZ_LFS_VERIFY_POINTERS_ON_PUSH=false</code>.</li>
+          </ul>
+          <div class="callout note">
+            <span class="co-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></span>
+            <p>Pass the LFS paths through your reverse proxy with no request body limit and no buffering, as for the registry. File locking and the pure-SSH <code class="ic">git-lfs-transfer</code> protocol aren't implemented; the client falls back to HTTPS, so an SSH remote needs <code class="ic">CZ_SERVER_BASE_URL</code> to be a URL the client can reach. <code class="ic">CZ_LFS_ENABLED=false</code> turns it off.</p>
+          </div>
+        </section>
         <section class="docs-section" id="secret-scanning">
           <h2>Secret scanning</h2>
           <p>Every push is scanned. A push that adds a high-confidence secret (an AWS access key, a private key, a Cloudzilla token or a JWT secret) is refused, and findings are listed on the repository's <em>Security</em> tab. A Cloudzilla access token found in a repository is deleted at once. Set <code class="ic">CZ_SECRET_SCANNING_PUSH_PROTECTION=false</code> to alert after the push instead of refusing it.</p>
@@ -392,6 +474,12 @@ const description =
           <p>Add GPG or SSH signing keys under <em>Settings → Signing keys</em> and signed commits are badged <strong>Verified</strong>. Nothing is enforced: unsigned commits push and merge as before. With <code class="ic">CZ_SECURITY_SECRET_KEY</code> set, the server also signs the merges, squashes and web edits it makes.</p>
         </section>
 
+        <section class="docs-section" id="dependencies">
+          <h2>Dependencies</h2>
+          <p>The Dependencies page reads the manifests at the default branch's latest commit and says which one: "Read from <code class="ic">abc1234</code> on <code class="ic">main</code>, 3 hours ago". Each package links to its registry page (pkg.go.dev, npm, PyPI, crates.io, RubyGems), and vulnerable versions are flagged from an offline OSV advisory feed that an operator loads. The server never fetches it.</p>
+          <CodeBlock caption="load advisories" copy={cbAdvisories.copy} html={cbAdvisories.html} />
+          <p>The page says when the feed is older than <code class="ic">CZ_ADVISORIES_STALE_AFTER</code> (30 days). On an air-gapped install, <code class="ic">CZ_ADVISORIES_EXTERNAL_LINKS=false</code> renders every package name as plain text.</p>
+        </section>
         <section class="docs-section" id="sso">
           <h2>Single sign-on</h2>
           <p>A superadmin turns on LDAP or SAML 2.0 at <code class="ic">/admin/sso</code>. There are no environment variables for it: the settings are stored in the database, and saving them or switching a provider on asks for the superadmin's password (and 2FA code), because whoever controls the directory can sign in as its users.</p>
@@ -405,9 +493,19 @@ const description =
             </tbody>
           </table>
           <h3>LDAP</h3>
-          <p>Cloudzilla binds as the DN built from the template and the username, for example <code class="ic">uid=%s,ou=people,dc=example,dc=com</code>. There is no search step, so the template alone decides who signs in. The directory returns no email, so a new account gets <code class="ic">&lt;username&gt;@ldap.local</code>.</p>
+          <p>Cloudzilla binds as the DN built from the template and the username, for example <code class="ic">uid=%s,ou=people,dc=example,dc=com</code>. There is no search step, so the template alone decides who signs in. The directory returns no email, so a new account gets <code class="ic">&lt;username&gt;@ldap.local</code>. The settings page has a <strong>Test connection</strong> button.</p>
+          <p><strong>Group mapping.</strong> Add one <code class="ic">role: group DN</code> line per group, where the role is <code class="ic">superadmin</code> or <code class="ic">user</code>. While a mapping is set, the directory decides each LDAP account's instance role: members of a <code class="ic">superadmin</code> group are promoted and everyone else is demoted, at sign-in and on a periodic sync. Only direct membership counts, as <code class="ic">memberOf</code> lists it, and the last active superadmin is never demoted. Promotions and demotions are written to the audit log.</p>
+          <div class="callout warn">
+            <span class="co-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg></span>
+            <p>A role change made at <code class="ic">/admin/users</code> is undone at the next sign-in or sync while a mapping is saved. Without a sync account, the user's own bind must be able to read <code class="ic">memberOf</code>, or every LDAP superadmin is demoted at their next sign-in.</p>
+          </div>
           <h3>SAML</h3>
-          <p>Sign-in starts from Cloudzilla (SP-initiated). Register <code class="ic">https://git.example.com/auth/saml/callback</code> as the ACS URL in your identity provider, or give it the metadata at <code class="ic">/auth/saml/metadata</code>. Paste the IdP's signing certificate as base64 without the PEM header. Assertions must be signed with SHA-256 or better; encrypted assertions and IdP-initiated sign-in aren't supported yet.</p>
+          <p>Sign-in starts from Cloudzilla (SP-initiated). Register <code class="ic">https://git.example.com/auth/saml/callback</code> as the ACS URL in your identity provider, or give it the metadata at <code class="ic">/auth/saml/metadata</code>. Paste the IdP's signing certificate as base64 without the PEM header. Assertions must be signed with SHA-256 or better.</p>
+          <ul class="dl">
+            <li><strong>IdP-initiated sign-in</strong> is off by default. Turn it on to accept a response the IdP sends without a request from Cloudzilla. It opens login CSRF, since a response for the attacker's own account can be posted from a page of theirs, so the settings page warns about it.</li>
+            <li><strong>NameID format</strong> is <code class="ic">unspecified</code> (the default), <code class="ic">emailAddress</code> or <code class="ic">persistent</code>. A <code class="ic">transient</code> NameID is always refused. Changing the format orphans accounts already linked.</li>
+            <li><strong>Encrypted assertions</strong> are <code class="ic">off</code>, <code class="ic">optional</code> or <code class="ic">required</code>. Turning them on needs <code class="ic">CZ_SECURITY_SECRET_KEY</code>; the first save generates a keypair and a self-signed certificate that your IdP can fetch from the metadata.</li>
+          </ul>
           <h3>Accounts</h3>
           <p>The first sign-in creates an account when registration is open. An existing account with the same email is not linked automatically, since only the identity provider vouches for that address. Users with 2FA still enter their code, and suspended accounts can't sign in.</p>
         </section>
@@ -424,9 +522,9 @@ const description =
 
         <section class="docs-section" id="import">
           <h2>Import &amp; mirrors</h2>
-          <p>The <em>Import</em> button on the dashboard (<code class="ic">/repos/import</code>) copies a Git repository from another host over HTTP or HTTPS: every branch and tag, with HEAD on the source's default branch. Issues, pull requests, wikis, releases and LFS objects aren't imported. Put credentials in the username and token fields, never in the URL; they're used for that one clone and not stored.</p>
+          <p>The <em>Import</em> button on the dashboard (<code class="ic">/repos/import</code>) copies a Git repository from another host over HTTP or HTTPS: every branch and tag, with HEAD on the source's default branch. Issues, pull requests, wikis and releases aren't imported. LFS objects are fetched when the source serves them over HTTP(S). Put credentials in the username and token fields, never in the URL; they're used for that one clone and not stored.</p>
           <h3>Pull mirrors</h3>
-          <p>Tick <strong>Keep this repository in sync</strong> to make the copy a read-only pull mirror. It fetches on an interval (10 minutes to a week, 8 hours by default) and follows force pushes and deleted branches, and pushes from the upstream fire the mirror's push webhooks. A mirror's token is stored encrypted, so it needs <code class="ic">CZ_SECURITY_SECRET_KEY</code>.</p>
+          <p>Tick <strong>Keep this repository in sync</strong> to make the copy a read-only pull mirror. It fetches on an interval (10 minutes to a week, 8 hours by default) and follows force pushes and deleted branches, and pushes from the upstream fire the mirror's push webhooks. Each sync also fetches the LFS objects the new history points to. A mirror's token is stored encrypted, so it needs <code class="ic">CZ_SECURITY_SECRET_KEY</code>.</p>
           <div class="callout note">
             <span class="co-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></span>
             <p>Sources on private networks are refused by default. Set <code class="ic">CZ_IMPORT_ALLOW_LOCAL_NETWORKS</code> or <code class="ic">CZ_MIRROR_ALLOW_LOCAL_NETWORKS</code> to <code class="ic">true</code> to import or mirror from a server on your own network.</p>
@@ -451,13 +549,17 @@ const description =
           <p>Upgrades are a binary (or image tag) swap, followed by a migration run. The server doesn't migrate on its own, so run the bundled CLI after pulling the new version.</p>
           <ol class="docs-steps">
             <li><strong>Back up</strong> first with <code class="ic">cz-admin backup</code> (see <a class="ilink" href="#backups">Backups</a>).</li>
-            <li><strong>Pull the new tag</strong> (e.g. bump <code class="ic">v0.7.0</code> → <code class="ic">v0.8.0</code>).</li>
+            <li><strong>Pull the new tag</strong> (e.g. bump <code class="ic">v0.8.0</code> → <code class="ic">v0.9.0</code>).</li>
             <li><strong>Run migrations</strong> with the new <code class="ic">cz-admin migrate</code>, then restart the container or service.</li>
             <li><strong>Watch the logs.</strong> The instance reports that it's serving once it's up.</li>
           </ol>
           <div class="callout warn">
             <span class="co-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg></span>
             <p><strong>Admin mode (since v0.8.0).</strong> A superadmin now acts as a normal user on repositories and organizations until they enter admin mode from the user menu. It lasts <code class="ic">CZ_AUTH_ADMIN_MODE_TTL</code> (1 hour by default). Check scripts that relied on a superadmin token reaching every repository.</p>
+          </div>
+          <div class="callout note">
+            <span class="co-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></span>
+            <p><strong>New in v0.9.0:</strong> Git LFS is on by default (<code class="ic">CZ_LFS_ENABLED</code>), and the daily sweep now removes webhook deliveries after 30 days and read notifications after 90 (<code class="ic">CZ_RETENTION_WEBHOOK_DELIVERIES</code>, <code class="ic">CZ_RETENTION_READ_NOTIFICATIONS</code>; <code class="ic">0</code> keeps them forever). The server also takes <code class="ic">CZ_DATABASE_AUTO_MIGRATE=true</code> to apply migrations at start.</p>
           </div>
           <div class="callout note">
             <span class="co-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></span>

@@ -302,7 +302,7 @@
 .cz .product { display: flex; flex-direction: column; height: 100%; padding: 28px; transition: background .15s; }
 .cz .product:hover { background: hsl(var(--cz-card-raised)); }
 .cz .product h3 { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; font-size: 1.2rem; line-height: 1.2; letter-spacing: -.018em; font-weight: 650; }
-.cz .product p { margin: 10px 0 0; font-size: 14.5px; line-height: 1.55; color: hsl(var(--cz-muted-foreground)); }
+.cz .product p { margin: 10px 0 0; text-wrap: pretty; font-size: 14.5px; line-height: 1.55; color: hsl(var(--cz-muted-foreground)); }
 
 .cz .cta-band { padding: clamp(20px, 3vw, 32px); }
 .cz .cta-panel {

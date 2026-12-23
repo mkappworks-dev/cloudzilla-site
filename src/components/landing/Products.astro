@@ -2,18 +2,18 @@
 import { LINKS } from '../../consts';
 
 const products = [
-  { title: 'Code hosting', body: 'Git over SSH and smart HTTP, a code browser with blame and history, code search, and edits in the browser.', href: '/demo/app/repo.html' },
-  { title: 'Pull requests', body: 'Inline review with threads, merge conflicts resolved in the browser, pull requests across forks, CODEOWNERS and auto-merge.', href: '/demo/app/pr_files.html' },
-  { title: 'Issues and boards', body: 'Labels, milestones and issue templates, with project boards that hold issues and pull requests side by side.', href: '/demo/app/project_board.html' },
-  { title: 'CI', body: 'Workflows in a documented subset of GitHub Actions syntax, on your own runners, reported as checks.', href: '/demo/app/actions_run.html' },
-  { title: 'Git LFS', body: 'A built-in LFS server over HTTPS and SSH, so large files live next to the code. Imports and mirrors bring them along.', href: `${LINKS.docs}#lfs` },
-  { title: 'Packages', body: 'A container registry and generic packages on the server that hosts the code, inside each owner\'s quota.', href: '/demo/app/package_detail.html?state=container' },
-  { title: 'Wiki', body: 'Markdown pages for runbooks and design notes, with every save written as a commit you can review.', href: '/demo/app/wiki.html' },
-  { title: 'SSO', body: 'Passwords, Google, LDAP with group mapping and SAML 2.0, with two-factor codes checked on every way in, the API included.', href: '/demo/app/sso_settings.html' },
-  { title: 'IP allowlist', body: 'Limit the whole instance to your networks, for the web, Git over HTTP, and SSH alike, with no superadmin bypass.', href: '/demo/app/admin_access_policies.html' },
-  { title: 'Dependencies', body: 'Every package your manifests name, with known vulnerabilities flagged from an advisory feed you load yourself.', href: '/demo/app/dependencies.html' },
-  { title: 'Webhooks', body: 'Push, issue and pull request events, signed the way GitHub signs them and retried when a delivery fails.', href: `${LINKS.docs}#webhooks` },
-  { title: 'Import and mirrors', body: 'Copy a repository from another Git host, or keep it as a read-only mirror that syncs on a schedule.', href: '/demo/app/repo_import.html' },
+  { title: 'Code hosting', body: 'Git over SSH and HTTP, with blame, history, code search and web edits.', href: '/demo/app/repo.html' },
+  { title: 'Pull requests', body: 'Inline review, conflicts resolved in the browser, forks and auto-merge.', href: '/demo/app/pr_files.html' },
+  { title: 'Issues and boards', body: 'Labels, milestones and templates, with boards for issues and pull requests.', href: '/demo/app/project_board.html' },
+  { title: 'CI', body: 'GitHub Actions syntax, a documented subset, on your own runners.', href: '/demo/app/actions_run.html' },
+  { title: 'Git LFS', body: 'Large files next to the code, over HTTPS and SSH. Imports bring them along.', href: `${LINKS.docs}#lfs` },
+  { title: 'Packages', body: 'A container registry and generic packages, next to the code.', href: '/demo/app/package_detail.html?state=container' },
+  { title: 'Wiki', body: 'Markdown runbooks and notes, with every save kept as a commit.', href: '/demo/app/wiki.html' },
+  { title: 'SSO', body: 'Google, LDAP and SAML 2.0, with two-factor on every way in.', href: '/demo/app/sso_settings.html' },
+  { title: 'IP allowlist', body: 'Limit the web, Git and SSH to your own networks, with no admin bypass.', href: '/demo/app/admin_access_policies.html' },
+  { title: 'Dependencies', body: 'Packages from your manifests, with known vulnerabilities flagged.', href: '/demo/app/dependencies.html' },
+  { title: 'Webhooks', body: 'Push, issue and pull request events, signed like GitHub and retried.', href: `${LINKS.docs}#webhooks` },
+  { title: 'Import and mirrors', body: 'Copy a repository from another Git host, or mirror it on a schedule.', href: '/demo/app/repo_import.html' },
 ];
 ---
 <section id="features" aria-labelledby="features-title">

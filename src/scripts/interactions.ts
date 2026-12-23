@@ -53,11 +53,34 @@ function wireCopy() {
 }
 
 // Framed components report their height so each frame fits its content exactly.
+const easeInOut = (k: number) => (k < .5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2);
+type Point = { x: number; y: number };
+// A drawn pointer's path: one shallow bow from where it is to what it clicks.
+const onCurve = (from: Point, to: Point, e: number): Point => {
+  const dx = to.x - from.x, dy = to.y - from.y, bow = .3 * e * (1 - e);
+  return { x: from.x + dx * e - dy * bow, y: from.y + dy * e + dx * bow };
+};
+
 function wireFrames() {
+  // A frame with an app width renders at least that wide and is scaled down to its column.
+  const sizeFrame = (frame: HTMLIFrameElement) => {
+    const app = Number(frame.dataset.appWidth), box = frame.parentElement?.clientWidth ?? 0;
+    if (!app || !box) return;
+    const scale = Math.min(1, box / app);
+    frame.style.width = scale < 1 ? `${app}px` : '';
+    frame.style.maxWidth = 'none';
+    frame.style.transformOrigin = '0 0';
+    frame.style.transform = scale < 1 ? `scale(${scale})` : '';
+    // The negative margin takes back the height that scaling leaves behind in the layout.
+    frame.style.marginBottom = `${parseFloat(frame.style.height) * (scale - 1)}px`;
+  };
+  document.querySelectorAll<HTMLIFrameElement>('.live iframe[data-app-width]').forEach((f) => {
+    if (f.parentElement) new ResizeObserver(() => sizeFrame(f)).observe(f.parentElement);
+  });
   window.addEventListener('message', (e) => {
     if (e.origin !== location.origin || !e.data?.czFrame) return;
     const frame = Array.from(document.querySelectorAll<HTMLIFrameElement>('.live iframe')).find((f) => f.contentWindow === e.source);
-    if (frame) frame.style.height = `${e.data.h}px`;
+    if (frame) { frame.style.height = `${e.data.h}px`; sizeFrame(frame); }
   });
 }
 
@@ -367,15 +390,13 @@ function wireDemoWindow() {
     const tick = (t: number) => {
       if (!live(id)) return resolve();
       const k = Math.min(1, Math.max(0, (t - t0) / ms));
-      const e = k < .5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2;
+      const e = easeInOut(k);
       if (y1 !== y0) view.scrollTo({ top: y0 + (y1 - y0) * e, behavior: 'instant' });
       if (tabs && x1 !== x0) tabs.scrollTo({ left: x0 + (x1 - x0) * e, behavior: 'instant' });
       if (aim) {
-        const to = target();
-        const dx = to.x - from.x, dy = to.y - from.y;
-        const bow = .3 * e * (1 - e);
-        spot.x = Math.min(win.clientWidth - 16, Math.max(4, from.x + dx * e - dy * bow));
-        spot.y = Math.min(win.clientHeight - 16, Math.max(4, from.y + dy * e + dx * bow));
+        const p = onCurve(from, target(), e);
+        spot.x = Math.min(win.clientWidth - 16, Math.max(4, p.x));
+        spot.y = Math.min(win.clientHeight - 16, Math.max(4, p.y));
         place();
       }
       if (k < 1) requestAnimationFrame(tick); else resolve();
@@ -607,407 +628,512 @@ function wireCtaDiagram() {
   });
 }
 
-type Step = readonly [el: HTMLElement, at: number];
-interface Story { prepare?(doc: Document): Promise<void>; reset(doc: Document): void; play(doc: Document): void }
+// `prepare` puts the finished frame together, `reset` winds it back to the story's start, `finish` shows the end without
+// the story. `stale` says a story used the page's own controls, so only a reload can take it back.
+interface Story { prepare?(doc: Document): Promise<void> | void; reset(doc: Document): void; play(doc: Document, frame: HTMLIFrameElement): void; stop(): void; finish?(doc: Document): Promise<void>; stale?: boolean }
 const shown = (el: Element | null | undefined): el is HTMLElement => !!el && el.getBoundingClientRect().height > 0;
-const seq = (els: Element[], start: number, gap: number): Step[] => els.filter(shown).map((el, i) => [el, start + i * gap] as const);
-const endOf = (steps: Step[], fallback: number) => (steps.length ? steps[steps.length - 1][1] : fallback);
-const ease = 'cubic-bezier(.16, 1, .3, 1)';
 
-// A story that fades and lifts the given elements in, in order.
-const reveal = (steps: (doc: Document) => Step[]): Story => ({
-  reset: (doc) => steps(doc).forEach(([el]) => { el.style.transition = 'none'; el.style.opacity = '0'; el.style.transform = 'translateY(10px)'; }),
-  play: (doc) => {
-    const at = steps(doc);
-    requestAnimationFrame(() => at.forEach(([el, delay]) => {
-      el.style.transition = `opacity .5s ease ${delay}ms, transform .5s ${ease} ${delay}ms`;
-      el.style.opacity = '1';
-      el.style.transform = 'none';
-    }));
-  },
-});
-
-// The pull request's merge box steps through the states a real review passes through, rewritten in place so the
-// frame's trimmed height never changes: changes requested, then waiting on the re-review, then ready to merge.
-type Merge = 'changes' | 'pending' | 'ready';
-const TONES = {
-  changes: ['bg-destructive/10', 'bg-destructive-fill text-destructive-fill-foreground', 'text-destructive'],
-  pending: ['bg-warning/10', 'bg-warning text-warning-foreground', 'text-warning'],
-  ready: ['bg-success/10', 'bg-success-fill text-success-fill-foreground', 'text-success'],
-} as const;
-const TONE_CLASSES = Object.values(TONES).flatMap((t) => t.join(' ').split(' '));
-const ALERT_ICON = '<circle cx="12" cy="12" r="9"></circle><path d="M12 8v4M12 16h.01"></path>';
-const waitRow = (text: string) => `<svg class="text-warning shrink-0" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">${ALERT_ICON}</svg><span class="flex-1">${text}</span>`;
-const mergeBox = (doc: Document) => Array.from(doc.querySelectorAll<HTMLElement>('section')).find((sec) => {
-  const h3 = sec.querySelector('h3');
-  return shown(sec) && !!h3 && (h3.dataset.czTitle !== undefined || /Ready to merge/.test(h3.textContent ?? ''));
-});
-
-function setMerge(box: HTMLElement, state: Merge, checksDone: boolean) {
-  const header = box.querySelector('header');
-  const icon = header?.querySelector<HTMLElement>('span');
-  const h3 = header?.querySelector('h3');
-  const note = header?.querySelector('p');
-  if (!header || !icon || !h3 || !note) return;
-  if (h3.dataset.czTitle === undefined) {
-    h3.dataset.czTitle = h3.textContent ?? '';
-    note.dataset.czNote = note.textContent ?? '';
-    icon.dataset.czIcon = icon.querySelector('svg')?.innerHTML ?? '';
-    box.querySelectorAll<HTMLElement>('ul > li').forEach((li) => { li.dataset.czRow = li.innerHTML; });
-  }
-  const [bg, fill, text] = TONES[state];
-  [header, icon, h3].forEach((el) => { el.classList.remove(...TONE_CLASSES); el.style.transition = 'background-color .4s, color .4s'; });
-  header.classList.add(bg);
-  icon.classList.add(...fill.split(' '));
-  h3.classList.add(text);
-  const title = h3.dataset.czTitle ?? '';
-  if (state === 'ready') h3.textContent = title;
-  else h3.textContent = state === 'changes' ? 'Changes requested' : 'Review required';
-  note.textContent = state === 'changes' ? 'review-bot asked for changes, so merging is blocked.'
-    : state === 'pending' ? 'The fix is pushed. Waiting for review-bot to look again.' : note.dataset.czNote ?? '';
-  const svg = icon.querySelector('svg');
-  if (svg) svg.innerHTML = state === 'ready' ? icon.dataset.czIcon ?? '' : ALERT_ICON;
-  box.querySelectorAll<HTMLElement>('ul > li').forEach((li) => {
-    const row = li.dataset.czRow ?? '';
-    if (/review/i.test(row)) {
-      li.innerHTML = state === 'ready' ? row : waitRow(state === 'changes' ? 'Changes requested by review-bot' : 'Waiting for review-bot to re-review');
-    } else if (/required checks/i.test(row)) {
-      li.innerHTML = state === 'pending' && !checksDone ? waitRow('Checks running on the fix') : row;
-    }
-  });
-  const footer = box.querySelector<HTMLElement>('footer');
-  if (footer) { footer.style.transition = 'opacity .4s'; footer.style.opacity = state === 'ready' ? '' : '.4'; }
-}
-
-// Timed steps for a state-based story; cancelled on reset so a story left mid-way never lands late.
+// Timed steps, cancelled together so a story left mid-way never lands late.
 function timeline() {
-  let ids: number[] = [];
+  let ids: number[] = [], run = 0;
   return {
-    clear: () => { ids.forEach(clearTimeout); ids = []; },
+    clear: () => { run += 1; ids.forEach(clearTimeout); ids = []; },
     at: (ms: number, fn: () => void) => { ids.push(window.setTimeout(fn, ms)); },
+    // Calls `step` with 0 to 1 over `ms`.
+    tween: (ms: number, step: (k: number) => void) => {
+      const mine = run, t0 = performance.now();
+      const tick = (t: number) => {
+        if (mine !== run) return;
+        const k = Math.min(1, Math.max(0, (t - t0) / ms));
+        step(k);
+        if (k < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    },
   };
 }
+const fadeIn = (el: Element | null | undefined, ms = 300) => { el?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: ms, easing: 'ease' }); };
 
+// The page holds a merge box for every state. Its real 'Changes requested' and 'Ready to merge' boxes share one grid
+// cell, row for row the same height, so the approval fades from one to the other and the frame never changes size.
 const reviewTimes = timeline();
+const mergeState = (doc: Document, state: string) => doc.querySelector<HTMLElement>(`section[data-when^="pr=open merge=${state}"]`);
+const checksRow = (doc: Document) => mergeState(doc, 'changes')?.querySelector<HTMLElement>('ul > li');
+const talk = (doc: Document) => Array.from(doc.querySelectorAll<HTMLElement>('#pr-timeline > li')).filter(shown);
+function setApproved(doc: Document, on: boolean, fade: boolean) {
+  const set = (box: HTMLElement | null, show: boolean) => {
+    if (!box) return;
+    // One is mostly gone before the other arrives, or their text would be read through each other.
+    box.style.transition = !fade ? 'none' : show ? 'opacity .3s ease .08s' : 'opacity .2s ease';
+    box.style.opacity = show ? '1' : '0';
+  };
+  set(mergeState(doc, 'changes'), !on);
+  set(mergeState(doc, 'ready'), on);
+}
 const reviewStory: Story = {
+  prepare: (doc) => {
+    const changes = mergeState(doc, 'changes'), ready = mergeState(doc, 'ready');
+    if (!changes || !ready) return;
+    // The sample states are written about different reviewers; this timeline's is the bot.
+    const reviewer = changes.querySelector('li a');
+    if (reviewer) reviewer.textContent = 'review-bot';
+    const checks = checksRow(doc);
+    if (checks) checks.dataset.czPassed = checks.innerHTML;
+    const cell = doc.createElement('div');
+    cell.style.display = 'grid';
+    ready.before(cell);
+    cell.append(changes, ready);
+    changes.hidden = false;
+    [changes, ready].forEach((box) => { box.style.gridArea = '1 / 1'; box.style.minWidth = '0'; });
+    const parts = (box: HTMLElement) => Array.from(box.querySelectorAll<HTMLElement>('header, ul > li')).filter(shown);
+    const level = () => {
+      const a = parts(changes), b = parts(ready);
+      a.forEach((el, i) => {
+        if (!b[i]) return;
+        [el, b[i]].forEach((x) => { x.style.minHeight = ''; });
+        const h = `${Math.max(el.offsetHeight, b[i].offsetHeight)}px`;
+        [el, b[i]].forEach((x) => { x.style.minHeight = h; });
+      });
+    };
+    level();
+    doc.fonts?.ready.then(level);
+    doc.defaultView?.addEventListener('resize', level);
+  },
   reset: (doc) => {
-    reviewTimes.clear();
-    const talk = Array.from(doc.querySelectorAll<HTMLElement>('#pr-timeline > li')).filter(shown);
-    talk.forEach((li, i) => { li.style.transition = 'none'; li.style.opacity = i === 0 ? '' : '.25'; });
-    const box = mergeBox(doc);
-    if (box) setMerge(box, 'changes', false);
+    talk(doc).forEach((li, i) => { li.style.transition = 'none'; li.style.opacity = i === 0 ? '' : '.25'; });
+    const checks = checksRow(doc);
+    if (checks) checks.innerHTML = checks.dataset.czPassed ?? '';
+    setApproved(doc, false, false);
   },
   play: (doc) => {
-    const talk = Array.from(doc.querySelectorAll<HTMLElement>('#pr-timeline > li')).filter(shown);
-    const box = mergeBox(doc);
-    const arrive = (li: HTMLElement | undefined) => { if (li) { li.style.transition = 'opacity .25s ease'; li.style.opacity = ''; } };
-    const after = reviewTimes.at;
-    after(400, () => { arrive(talk[1]); if (box) setMerge(box, 'pending', false); });
-    after(850, () => { if (box) setMerge(box, 'pending', true); });
-    after(1300, () => { talk.slice(2).forEach(arrive); if (box) setMerge(box, 'ready', true); });
+    const [, reply, approval] = talk(doc);
+    const checks = checksRow(doc);
+    const running = mergeState(doc, 'checks-pending')?.querySelector('ul > li')?.innerHTML;
+    const arrive = (li?: HTMLElement) => { if (li) { li.style.transition = 'opacity .35s ease'; li.style.opacity = ''; } };
+    const setChecks = (html: string) => { if (!checks) return; checks.innerHTML = html; Array.from(checks.children).forEach((el) => fadeIn(el)); };
+    reviewTimes.at(700, () => { arrive(reply); if (running) setChecks(running); });
+    reviewTimes.at(1500, () => setChecks(checks?.dataset.czPassed ?? ''));
+    reviewTimes.at(2300, () => { arrive(approval); setApproved(doc, true, true); });
   },
+  stop: reviewTimes.clear,
+};
+
+// Run #144 again, sped up: its jobs wait, run and finish with the page's own icons, each clock counting to the job's
+// real time, so the longest job of a stage ends last.
+const ciTimes = timeline();
+const secondsOf = (text: string) => (text.match(/\d+(?=[ms])/g) ?? []).reduce((sum, n) => sum * 60 + Number(n), 0);
+const clock = (secs: number) => (secs < 60 ? `${secs}s` : `${Math.floor(secs / 60)}m ${String(secs % 60).padStart(2, '0')}s`);
+const RUN_PARTS = '[data-f="badge"], [data-f="timing"]';
+interface Run { stages: HTMLElement[][]; icons: Record<'queued' | 'running', string>; live: Map<HTMLElement, string>; done: Map<HTMLElement, string>; buttons: HTMLElement[] }
+const runs = new WeakMap<Document, Run>();
+const setIcon = (job: HTMLElement, svg: string) => { const old = job.querySelector('svg'); if (old) { old.outerHTML = svg; fadeIn(job.querySelector('svg'), 200); } };
+const timeCell = (job: HTMLElement) => job.querySelector<HTMLElement>('span:last-child');
+function setRun(run: Run, done: boolean) {
+  (done ? run.done : run.live).forEach((html, el) => { el.innerHTML = html; });
+  run.buttons.forEach((el) => { el.hidden = !el.dataset.when?.split(' ').includes(done ? 'success' : 'running'); });
+}
+const ciStory: Story = {
+  prepare: (doc) => {
+    const show = (state: string) => {
+      const b = doc.createElement('button');
+      b.dataset.mockState = state;
+      doc.body.append(b);
+      b.click();
+      b.remove();
+    };
+    const parts = () => new Map(Array.from(doc.querySelectorAll<HTMLElement>(RUN_PARTS)).map((el) => [el, el.innerHTML]));
+    const icon = (job: string) => doc.querySelector(`section:has(#graph-heading) [data-job="${job}"] svg`)?.outerHTML ?? '';
+    show('running');
+    const live = parts(), icons = { running: icon('test'), queued: icon('build') };
+    show('success');
+    const stages = Array.from(doc.querySelectorAll('section:has(#graph-heading) ol > li')).map((li) => Array.from(li.querySelectorAll<HTMLElement>('[data-job]'))).filter((jobs) => jobs.length);
+    const buttons = Array.from(doc.querySelectorAll<HTMLElement>('section:has(#run-title) [data-when~="running"], section:has(#run-title) [data-when~="success"]')).filter((el) => !el.closest('[role="menu"]'));
+    stages.flat().forEach((job) => { job.dataset.czJob = job.innerHTML; });
+    runs.set(doc, { stages, icons, live, done: parts(), buttons });
+  },
+  reset: (doc) => {
+    const run = runs.get(doc);
+    if (!run) return;
+    run.stages.flat().forEach((job) => { job.innerHTML = job.dataset.czJob ?? ''; });
+    // The header wraps differently in the two states; it keeps the taller height so the frame never changes size.
+    const head = doc.querySelector<HTMLElement>('section:has(#run-title)');
+    if (head) {
+      head.style.minHeight = '';
+      const heights = [true, false].map((done) => { setRun(run, done); return head.offsetHeight; });
+      head.style.minHeight = `${Math.max(...heights)}px`;
+    }
+    setRun(run, false);
+    const elapsed = doc.querySelector<HTMLElement>('[data-elapsed]');
+    if (elapsed) {
+      // As wide as it will get, so the line it is on never rewraps while it counts.
+      const total = run.stages.reduce((sum, jobs) => sum + Math.max(...jobs.map((job) => secondsOf(timeCell(job)?.textContent ?? ''))), 0);
+      elapsed.textContent = clock(total);
+      elapsed.style.cssText = 'display: inline-block';
+      elapsed.style.minWidth = `${elapsed.offsetWidth}px`;
+      elapsed.textContent = clock(0);
+    }
+    run.stages.flat().forEach((job) => {
+      setIcon(job, run.icons.queued);
+      const time = timeCell(job);
+      if (time) time.style.visibility = 'hidden';
+    });
+  },
+  play: (doc) => {
+    const run = runs.get(doc);
+    if (!run) return;
+    const STAGE = 800;
+    let t = 400, before = 0;
+    run.stages.forEach((jobs) => {
+      const secs = jobs.map((job) => secondsOf(timeCell(job)?.textContent ?? ''));
+      const longest = Math.max(...secs, 1), start = before;
+      ciTimes.at(t, () => {
+        jobs.forEach((job) => { setIcon(job, run.icons.running); const time = timeCell(job); if (time) time.style.visibility = ''; });
+        const done = new Set<HTMLElement>();
+        ciTimes.tween(STAGE, (k) => {
+          const now = Math.round(k * longest);
+          const elapsed = doc.querySelector('[data-elapsed]');
+          if (elapsed) elapsed.textContent = clock(start + now);
+          jobs.forEach((job, i) => {
+            const time = timeCell(job);
+            if (time) time.textContent = clock(Math.min(now, secs[i]));
+            if (now < secs[i] || done.has(job)) return;
+            done.add(job);
+            job.innerHTML = job.dataset.czJob ?? '';
+            fadeIn(job.querySelector('svg'), 200);
+          });
+        });
+      });
+      before += longest;
+      t += STAGE + 120;
+    });
+    ciTimes.at(t + 150, () => {
+      setRun(run, true);
+      [...run.done.keys(), ...run.buttons].forEach((el) => fadeIn(el));
+    });
+  },
+  stop: ciTimes.clear,
 };
 
 // A new image version is pushed: the tags stop at v0.4.0, a v0.4.1 row arrives publishing, then becomes the latest
-// tag and the pull command follows it. The tags card keeps its full height so the frame never changes size.
+// tag and the pull command follows it, and its pulls count up. The tags card keeps its full height throughout.
 const PUBLISHING = '<span class="inline-flex items-center gap-1.5 text-[12px] text-muted-foreground"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.2-8.6"><animateTransform attributeName="transform" type="rotate" from="0 12 12" to="360 12 12" dur=".9s" repeatCount="indefinite"/></path></svg>Publishing</span>';
 const packageTimes = timeline();
-function packageParts(doc: Document) {
-  const tags = doc.querySelector<HTMLElement>('section:has(#tags-heading)');
-  const rows = tags ? Array.from(tags.querySelectorAll<HTMLElement>('tbody tr')) : [];
-  const badges = (row?: HTMLElement) => row?.querySelector<HTMLElement>('th div') ?? row?.querySelector<HTMLElement>('th');
-  const header = doc.querySelector<HTMLElement>('[data-cz-version]') ?? Array.from(doc.querySelectorAll<HTMLElement>('span.font-mono')).find((el) => el.textContent === 'v0.4.1' && el.parentElement?.textContent?.includes('latest'));
-  const pin = Array.from(doc.querySelectorAll<HTMLElement>('p span.font-mono')).find((el) => el.dataset.czPin !== undefined || el.textContent?.startsWith('cloudzilla-server@'));
-  const pullsHead = Array.from(doc.querySelectorAll<HTMLElement>('span')).find((el) => /^[\d,]+ pulls$/.test(el.textContent?.trim() ?? ''));
-  const pullsCell = rows[0]?.querySelectorAll<HTMLElement>('td')[2];
-  return { tags, rows, newest: rows[0], prev: rows[1], badges, count: tags?.querySelector<HTMLElement>('header span'), cmd: doc.querySelector<HTMLInputElement>('#pull-cmd'), header, pin, pullsHead, pullsCell };
+const numberIn = (el: Element | null | undefined) => Number((el?.textContent ?? '').replace(/[^\d]/g, ''));
+interface Package { tags: HTMLElement; rows: HTMLElement[]; pulls: { total: number; tag: number }; pullsHead?: HTMLElement; pullsCell?: HTMLElement; done: Map<HTMLElement, string>; before: Map<HTMLElement, string>; cmd: HTMLInputElement | null; command: string }
+const packages = new WeakMap<Document, Package>();
+function setPulls(pkg: Package, tag: number) {
+  const { pullsHead, pullsCell, pulls } = pkg;
+  if (pullsHead) pullsHead.textContent = `${(pulls.total - pulls.tag + tag).toLocaleString('en-US')} pulls`;
+  if (pullsCell) pullsCell.textContent = tag.toLocaleString('en-US');
 }
-// After the release lands, the new tag's pull count and the package total tick up to their real values.
-const PULLS_BEHIND = 3;
-function setPulls(doc: Document, behind: number, flash = false) {
-  const { pullsHead, pullsCell } = packageParts(doc);
-  const show = (el: HTMLElement | undefined, suffix: string) => {
-    if (!el) return;
-    if (el.dataset.czPulls === undefined) el.dataset.czPulls = (el.textContent ?? '').replace(/[^\d]/g, '');
-    el.textContent = `${(Number(el.dataset.czPulls) - behind).toLocaleString('en-US')}${suffix}`;
-    if (flash) {
-      el.style.transition = 'none';
-      el.style.color = 'hsl(150 58% 42%)';
-      requestAnimationFrame(() => { el.style.transition = 'color .6s ease'; el.style.color = ''; });
-    }
-  };
-  show(pullsHead, ' pulls');
-  show(pullsCell, '');
-}
-function setPackage(doc: Document, state: 'before' | 'publishing' | 'after') {
-  const { tags, newest, prev, badges, count, cmd, header, pin } = packageParts(doc);
-  if (!tags || !newest) return;
-  const tag = badges(newest);
-  if (tag && tag.dataset.czBadges === undefined) {
-    tag.dataset.czBadges = tag.innerHTML;
-    if (cmd) cmd.dataset.czCmd = cmd.value;
-    if (header) header.dataset.czVersion = header.textContent ?? '';
-    if (pin) pin.dataset.czPin = pin.textContent ?? '';
-  }
+function setPackage(pkg: Package, state: 'before' | 'publishing' | 'after') {
+  const { rows: [newest], done, before, cmd, command } = pkg;
+  const after = state === 'after';
+  (after ? done : before).forEach((html, el) => { el.innerHTML = html; });
   newest.style.display = state === 'before' ? 'none' : '';
-  newest.style.transition = 'opacity .5s ease';
-  newest.style.opacity = state === 'before' ? '0' : '1';
   // The spinner sits in the digest cell, which is wider than it, so no column changes width mid-story.
-  const digest = newest.querySelector<HTMLElement>('td');
-  if (digest && digest.dataset.czDigest === undefined) digest.dataset.czDigest = digest.innerHTML;
-  if (digest) digest.innerHTML = state === 'publishing' ? PUBLISHING : digest.dataset.czDigest ?? '';
-  newest.querySelectorAll<HTMLElement>('td').forEach((td) => { td.style.transition = 'opacity .5s ease'; td.style.opacity = state === 'after' || (state === 'publishing' && td === digest) ? '' : '0'; });
-  if (tag) tag.innerHTML = state === 'after' ? tag.dataset.czBadges ?? '' : tag.querySelector('code')?.outerHTML ?? '';
-  // v0.4.0 wears the 'latest' badge until v0.4.1 lands, in the same wrapping row the real badges use.
-  const prevCell = prev?.querySelector<HTMLElement>('th');
-  if (prevCell) {
-    if (prevCell.dataset.czCell === undefined) prevCell.dataset.czCell = prevCell.innerHTML;
-    const code = prevCell.querySelector('code')?.outerHTML ?? '';
-    prevCell.innerHTML = state === 'after' ? prevCell.dataset.czCell
-      : `<div class="flex flex-wrap items-center gap-1.5">${code}${code.replace(/>[^<]*<\/code>$/, '>latest</code>')}</div>`;
-  }
-  if (count) count.textContent = state === 'after' ? '4' : '3';
-  setPulls(doc, state === 'after' ? 0 : PULLS_BEHIND);
-  if (header) { header.style.transition = 'color .4s'; header.textContent = state === 'after' ? header.dataset.czVersion ?? '' : 'v0.4.0'; }
-  const prevDigest = prev?.querySelector('td span.font-mono')?.textContent?.trim();
-  if (pin && prevDigest) pin.textContent = state === 'after' ? pin.dataset.czPin ?? '' : `cloudzilla-server@${prevDigest}`;
-  if (cmd?.dataset.czCmd) {
-    cmd.value = state === 'after' ? cmd.dataset.czCmd : cmd.dataset.czCmd.replace(/:v0\.4\.1$/, ':v0.4.0');
-    cmd.style.transition = 'box-shadow .4s ease';
-    cmd.style.boxShadow = '';
-  }
+  const [digest, ...rest] = Array.from(newest.querySelectorAll<HTMLElement>('td'));
+  if (digest && state === 'publishing') digest.innerHTML = PUBLISHING;
+  rest.forEach((td) => { td.style.visibility = after ? '' : 'hidden'; });
+  setPulls(pkg, 0);
+  if (cmd) cmd.value = after ? command : command.replace(/:v0\.4\.1$/, ':v0.4.0');
 }
 const packagesStory: Story = {
+  prepare: (doc) => {
+    const tags = doc.querySelector<HTMLElement>('section:has(#tags-heading)');
+    const rows = Array.from(tags?.querySelectorAll<HTMLElement>('tbody tr') ?? []);
+    const [newest, prev] = rows;
+    if (!tags || !newest || !prev) return;
+    const cell = (row: HTMLElement, n: number) => row.querySelectorAll<HTMLElement>('td')[n];
+    const all = <T extends HTMLElement>(sel: string) => Array.from(doc.querySelectorAll<T>(sel));
+    const cmd = doc.querySelector<HTMLInputElement>('#pull-cmd');
+    const version = all('span.font-mono').find((el) => el.textContent === 'v0.4.1' && el.parentElement?.textContent?.includes('latest'));
+    const pin = all('p span.font-mono').find((el) => el.textContent?.startsWith('cloudzilla-server@'));
+    const pullsHead = all('span').find((el) => /^[\d,]+ pulls$/.test(el.textContent?.trim() ?? ''));
+    const pullsCell = cell(newest, 2);
+    // Until v0.4.1 lands, everything about the latest version reads as v0.4.0's own row does.
+    const code = prev.querySelector('th code')?.outerHTML ?? '';
+    const before = new Map<HTMLElement | null | undefined, string>([
+      [version, 'v0.4.0'],
+      [version?.parentElement?.querySelector('time'), cell(prev, 3)?.textContent?.split('·').pop()?.trim() ?? ''],
+      [pin, `cloudzilla-server@${cell(prev, 0)?.querySelector('span.font-mono')?.textContent?.trim() ?? ''}`],
+      [tags.querySelector<HTMLElement>('header span'), String(rows.length - 1)],
+      [newest.querySelector('th'), newest.querySelector('th code')?.outerHTML ?? ''],
+      [prev.querySelector('th'), `<div class="flex flex-wrap items-center gap-1.5">${code}${code.replace(/>[^<]*<\/code>$/, '>latest</code>')}</div>`],
+      [cell(newest, 0), cell(newest, 0)?.innerHTML ?? ''],
+    ]);
+    before.delete(undefined); before.delete(null);
+    const real = before as Map<HTMLElement, string>;
+    packages.set(doc, {
+      tags, rows, cmd, command: cmd?.value ?? '', pullsHead, pullsCell, before: real,
+      done: new Map(Array.from(real.keys()).map((el) => [el, el.innerHTML])),
+      pulls: { total: numberIn(pullsHead), tag: numberIn(pullsCell) },
+    });
+  },
   reset: (doc) => {
-    packageTimes.clear();
-    const { tags } = packageParts(doc);
-    if (!tags) return;
+    const pkg = packages.get(doc);
+    if (!pkg) return;
     // Measured in the finished state on every reset, since fonts and frame width can settle after the first one.
-    tags.style.height = '';
-    setPackage(doc, 'after');
-    tags.style.height = `${tags.offsetHeight}px`;
-    setPackage(doc, 'before');
+    pkg.tags.style.height = '';
+    setPackage(pkg, 'after');
+    pkg.tags.style.height = `${pkg.tags.offsetHeight}px`;
+    setPackage(pkg, 'before');
+    if (pkg.cmd) { pkg.cmd.style.transition = 'box-shadow .4s ease'; pkg.cmd.style.boxShadow = ''; }
   },
   play: (doc) => {
-    packageTimes.at(500, () => setPackage(doc, 'publishing'));
-    packageTimes.at(1400, () => {
-      setPackage(doc, 'after');
-      const cmd = doc.querySelector<HTMLInputElement>('#pull-cmd');
-      if (cmd) { cmd.style.boxShadow = '0 0 0 3px hsl(150 58% 45% / .35)'; packageTimes.at(1000, () => { cmd.style.boxShadow = ''; }); }
-      setPulls(doc, PULLS_BEHIND);
+    const pkg = packages.get(doc);
+    if (!pkg) return;
+    const { rows: [newest, ...older], cmd, before, pulls } = pkg;
+    packageTimes.at(600, () => {
+      setPackage(pkg, 'publishing');
+      fadeIn(newest, 400);
+      const h = newest.offsetHeight;
+      older.forEach((row) => row.animate([{ transform: `translateY(${-h}px)` }, { transform: 'none' }], { duration: 350, easing: 'cubic-bezier(.4, 0, .2, 1)' }));
     });
-    for (let i = PULLS_BEHIND - 1; i >= 0; i--) packageTimes.at(1900 + (PULLS_BEHIND - 1 - i) * 300, () => setPulls(doc, i, true));
+    packageTimes.at(1500, () => {
+      setPackage(pkg, 'after');
+      [...before.keys(), ...newest.querySelectorAll('td')].forEach((el) => fadeIn(el));
+      if (cmd) cmd.style.boxShadow = '0 0 0 3px hsl(150 58% 45% / .35)';
+    });
+    packageTimes.at(2000, () => packageTimes.tween(900, (k) => setPulls(pkg, Math.round(pulls.tag * (1 - (1 - k) ** 3)))));
+    packageTimes.at(2700, () => { if (cmd) cmd.style.boxShadow = ''; });
   },
+  stop: packageTimes.clear,
 };
 
-// An admin sets up SAML: the identity provider details are typed in (the page's own hint follows each keystroke),
-// the settings are saved, and the switch turns on with the metadata link. The header keeps its first height, since
-// the hint gets shorter as fields fill in.
+// An admin sets up SAML through the page's own form: its hint follows each field, Save and the switch each ask for
+// confirmation, and the switch only then turns on. A pointer drawn over the frame does the clicking.
 const SAML_VALUES: [string, string][] = [
-  ['saml_entity_id', 'https://git.example.com/auth/saml/metadata'],
-  ['saml_sso_url', 'https://idp.example.com/sso/saml'],
-  ['saml_acs_url', 'https://git.example.com/auth/saml/callback'],
+  ['saml_entity_id', 'https://git.example.test/auth/saml/metadata'],
+  ['saml_sso_url', 'https://idp.example.test/sso/saml'],
+  ['saml_acs_url', 'https://git.example.test/auth/saml/callback'],
   ['saml_idp_cert', 'MIIDdzCCAl+gAwIBAgIEb2QwDQYJKoZIhvcNAQELBQAwbDEQMA4GA1UEBhMHVW5rbm93bjEQMA4GA1UE'],
 ];
-const ssoTimes = timeline();
-function samlParts(doc: Document) {
-  const field = (id: string) => doc.getElementById(id) as HTMLInputElement | HTMLTextAreaElement | null;
-  const head = doc.getElementById('saml-switch')?.closest<HTMLElement>('.border-b');
-  return { field, head, switchBox: doc.getElementById('saml-switch'), toggle: doc.getElementById('saml_enabled') as HTMLInputElement | null, hint: doc.getElementById('saml-switch-needs'), metadata: doc.getElementById('saml-metadata'), save: doc.querySelector<HTMLElement>('[data-sso-save][form="sso-saml-form"]') };
-}
-// A pointer drawn inside the frame, so the admin's clicks read like a screen recording of the real page.
 const POINTER = '<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 2l13 7.2-5.6 1.4-2.7 5.2z" fill="#111" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg>';
-function pointer(doc: Document) {
-  let el = doc.getElementById('cz-pointer');
-  if (!el) {
-    el = doc.createElement('div');
-    el.id = 'cz-pointer';
-    el.innerHTML = POINTER;
-    el.style.cssText = 'position:absolute;left:0;top:0;z-index:50;pointer-events:none;opacity:0;transition:transform .32s cubic-bezier(.4,0,.2,1),opacity .2s ease';
-    doc.body.append(el);
-  }
-  const zoom = parseFloat(doc.body.style.zoom) || 1;
-  const moveTo = (target: Element | null | undefined, dx = 0.5) => {
-    if (!target || !el) return;
-    const r = target.getBoundingClientRect();
-    el.style.opacity = '1';
-    el.style.transform = `translate(${(r.left + Math.min(r.width * dx, 28)) / zoom}px, ${(r.top + r.height / 2 - 2) / zoom}px)`;
-  };
-  const click = () => {
-    const svg = el?.querySelector('svg');
-    if (!svg) return;
-    svg.animate([{ transform: 'scale(1)' }, { transform: 'scale(.8)' }, { transform: 'scale(1)' }], { duration: 220 });
-  };
-  const park = () => { if (el) { el.style.transition = 'none'; el.style.opacity = '0'; el.style.transform = `translate(${doc.body.clientWidth * 0.7}px, ${doc.body.clientHeight * 0.85}px)`; requestAnimationFrame(() => { if (el) el.style.transition = 'transform .32s cubic-bezier(.4,0,.2,1),opacity .2s ease'; }); } };
-  return { moveTo, click, park };
-}
+const sleep = (ms: number) => new Promise<void>((r) => { setTimeout(r, ms); });
+const adminNav = (doc: Document) => doc.querySelector<HTMLElement>('nav[aria-label="Admin sections"]');
+const samlSave = (doc: Document) => doc.querySelector<HTMLElement>('[data-sso-save][form="sso-saml-form"]');
+const samlSwitch = (doc: Document) => doc.getElementById('saml_enabled') as HTMLInputElement | null;
+const confirmButton = (doc: Document) => doc.getElementById('cz-confirm-ok');
+const clearToasts = (doc: Document) => doc.querySelectorAll('body > [role="status"]').forEach((toast) => toast.remove());
+const typeInto = (doc: Document, id: string, value: string) => {
+  const f = doc.getElementById(id) as HTMLInputElement | HTMLTextAreaElement | null;
+  if (f) { f.value = value; f.dispatchEvent(new Event('input', { bubbles: true })); }
+};
 
 // The admin tab bar switches between Users, Audit log and Single sign-on. The other two pages' content is fetched once
 // and mounted beside the SSO content; the frame is held at the SSO height, so taller pages are cut off like a viewport.
 type AdminTab = 'users' | 'audit' | 'sso';
-const ADMIN_PAGES: Record<Exclude<AdminTab, 'sso'>, string> = { users: 'admin_users.html', audit: 'audit_log.html' };
-// Columns each tab keeps, so its table fits the frame instead of being sliced at the right edge. The tabs are only
-// glimpsed, so they need to scan, not be complete; the demo pages themselves keep every column.
-const ADMIN_COLUMNS: Record<Exclude<AdminTab, 'sso'>, { wide: string[]; narrow: string[] }> = {
-  users: { wide: ['User', 'Email', 'Role', 'Status'], narrow: ['User', 'Role', 'Status'] },
-  audit: { wide: ['Time', 'Actor', 'Action'], narrow: ['Actor', 'Action'] },
-};
-function keepColumns(panel: HTMLElement, keep: string[]) {
-  panel.querySelectorAll('table').forEach((table) => {
-    const heads = Array.from(table.querySelectorAll('thead th'));
-    const drop = heads.map((th, i) => (keep.includes((th.textContent ?? '').replace(/[^A-Za-z0-9 -]/g, '').trim()) ? -1 : i)).filter((i) => i >= 0);
-    table.querySelectorAll('tr').forEach((tr) => drop.forEach((i) => { const cell = tr.children[i] as HTMLElement | undefined; if (cell) cell.style.display = 'none'; }));
-  });
-}
 const ADMIN_HREF: Record<AdminTab, string> = { users: 'admin_users.html', audit: 'audit_log.html', sso: 'sso_settings.html' };
-async function mountAdminTabs(doc: Document) {
-  const root = doc.querySelector<HTMLElement>('nav[aria-label="Admin sections"]')?.parentElement;
-  if (!root || root.dataset.czTabs) return;
-  root.dataset.czTabs = 'loading';
-  Array.from(root.children).forEach((el) => { if (el.tagName !== 'NAV') (el as HTMLElement).dataset.czPanel = 'sso'; });
-  for (const [tab, page] of Object.entries(ADMIN_PAGES)) {
-    try {
-      const html = await (await fetch(`/demo/app/${page}`)).text();
-      const src = new DOMParser().parseFromString(html, 'text/html').querySelector('nav[aria-label="Admin sections"]')?.parentElement;
-      Array.from(src?.children ?? []).filter((el) => el.tagName !== 'NAV' && el.tagName !== 'SCRIPT' && el.tagName !== 'DIALOG').forEach((el) => {
-        const node = doc.importNode(el, true) as HTMLElement;
-        node.dataset.czPanel = tab;
-        node.style.display = 'none';
-        // Without its scroller, a wide table is clipped like the rest of the page instead of shrinking the frame.
-        [node, ...Array.from(node.querySelectorAll<HTMLElement>('*'))].forEach((n) => {
-          const scrollers = Array.from(n.classList).filter((c) => /(^|:)overflow(-[xy])?-(auto|scroll)$/.test(c));
-          if (scrollers.length) { n.classList.remove(...scrollers); n.style.overflow = 'hidden'; }
-        });
-        const cols = ADMIN_COLUMNS[tab as Exclude<AdminTab, 'sso'>];
-        keepColumns(node, doc.documentElement.clientWidth < 480 ? cols.narrow : cols.wide);
-        root.append(node);
-      });
-    } catch { /* the walkthrough falls back to the SSO page alone */ }
+function styleSso(doc: Document) {
+  const style = doc.createElement('style');
+  // The confirmations fade. On a phone the footer's third button only fits with its label on one line and less padding.
+  style.textContent = `@media (prefers-reduced-motion: no-preference) {
+    dialog, dialog::backdrop { transition: opacity .2s ease, display .2s allow-discrete, overlay .2s allow-discrete; opacity: 0; }
+    dialog[open], dialog[open]::backdrop { opacity: 1; }
+    @starting-style { dialog[open], dialog[open]::backdrop { opacity: 0; } }
   }
-  root.dataset.czTabs = 'ready';
+  @media (max-width: 480px) { #saml-metadata, [data-sso-save] { white-space: nowrap; padding-inline: 10px; font-size: 13px; } }`;
+  doc.head.append(style);
 }
-function setAdminTab(doc: Document, tab: AdminTab) {
-  const nav = doc.querySelector('nav[aria-label="Admin sections"]');
-  nav?.querySelectorAll<HTMLAnchorElement>('a').forEach((a) => {
+async function mountAdminTabs(doc: Document) {
+  const root = adminNav(doc)?.parentElement;
+  if (!root) return;
+  const pages = await Promise.all((['users', 'audit'] as const).map(async (tab) => {
+    const html = await (await fetch(`/demo/app/${ADMIN_HREF[tab]}`)).text();
+    const src = new DOMParser().parseFromString(html, 'text/html').querySelector('nav[aria-label="Admin sections"]')?.parentElement;
+    return { tab, parts: Array.from(src?.children ?? []).filter((el) => !['NAV', 'SCRIPT', 'DIALOG'].includes(el.tagName)) };
+  })).catch(() => []); // Offline, the walkthrough falls back to the SSO page alone.
+  if (!pages.length) return;
+  Array.from(root.children).forEach((el) => { if (el.tagName !== 'NAV') (el as HTMLElement).dataset.czPanel = 'sso'; });
+  pages.forEach(({ tab, parts }) => parts.forEach((el) => {
+    const node = doc.importNode(el, true) as HTMLElement;
+    node.dataset.czPanel = tab;
+    node.style.display = 'none';
+    // Without its scroller, a wide table is clipped like the rest of the page instead of shrinking the frame.
+    [node, ...Array.from(node.querySelectorAll<HTMLElement>('*'))].forEach((n) => {
+      const scrollers = Array.from(n.classList).filter((c) => /(^|:)overflow(-[xy])?-(auto|scroll)$/.test(c));
+      if (scrollers.length) { n.classList.remove(...scrollers); n.style.overflow = 'hidden'; }
+    });
+    root.append(node);
+  }));
+  root.dataset.czTabs = '';
+}
+function setAdminTab(doc: Document, tab: AdminTab, fade = false) {
+  adminNav(doc)?.querySelectorAll<HTMLAnchorElement>('a').forEach((a) => {
     const on = a.getAttribute('href') === ADMIN_HREF[tab];
     a.classList.toggle('border-foreground', on); a.classList.toggle('text-foreground', on); a.classList.toggle('font-medium', on);
     a.classList.toggle('border-transparent', !on); a.classList.toggle('text-muted-foreground', !on);
     if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   });
-  doc.querySelectorAll<HTMLElement>('[data-cz-panel]').forEach((el) => { el.style.display = el.dataset.czPanel === tab ? '' : 'none'; });
+  doc.querySelectorAll<HTMLElement>('[data-cz-panel]').forEach((el) => {
+    const on = el.dataset.czPanel === tab;
+    el.style.display = on ? '' : 'none';
+    if (on && fade) fadeIn(el, 250);
+  });
 }
-const adminTabLink = (doc: Document, tab: AdminTab) => doc.querySelector(`nav[aria-label="Admin sections"] a[href="${ADMIN_HREF[tab]}"]`);
 
+let ssoRun = 0;
+let hidePointer = () => {};
 const ssoStory: Story = {
-  prepare: mountAdminTabs,
+  stale: true,
+  prepare: (doc) => { styleSso(doc); return mountAdminTabs(doc); },
   reset: (doc) => {
-    ssoTimes.clear();
-    const { field, head, toggle, hint, metadata, save } = samlParts(doc);
-    SAML_VALUES.forEach(([id]) => { const f = field(id); if (f) { f.value = ''; f.dispatchEvent(new Event('input', { bubbles: true })); } });
-    if (toggle) { toggle.checked = false; toggle.disabled = true; }
-    if (hint) hint.style.display = '';
+    const root = adminNav(doc)?.parentElement;
+    const metadata = doc.getElementById('saml-metadata');
+    if (!root) return;
+    // Held at the tallest the page gets: the hint leaves the header once saved, and the metadata button joins the footer.
+    const head = doc.getElementById('saml-switch')?.closest<HTMLElement>('.border-b');
     if (head) { head.style.minHeight = ''; head.style.minHeight = `${head.offsetHeight}px`; }
-    const root = doc.querySelector<HTMLElement>('nav[aria-label="Admin sections"]')?.parentElement;
-    if (root) {
-      setAdminTab(doc, 'sso');
-      root.style.height = '';
-      root.style.height = `${root.offsetHeight}px`;
-      root.style.overflow = 'hidden';
-      if (root.dataset.czTabs === 'ready') setAdminTab(doc, 'users');
-    }
-    metadata?.classList.add('hidden');
-    metadata?.classList.remove('inline-flex');
-    if (save) { save.style.transition = 'transform .15s ease'; save.style.transform = ''; }
-    pointer(doc).park();
+    setAdminTab(doc, 'sso');
+    root.style.height = '';
+    metadata?.classList.replace('hidden', 'inline-flex');
+    root.style.height = `${root.offsetHeight}px`;
+    metadata?.classList.replace('inline-flex', 'hidden');
+    root.style.overflow = 'hidden';
+    if (root.dataset.czTabs !== undefined) setAdminTab(doc, 'users');
   },
-  play: (doc) => {
-    const { field, toggle, hint, metadata, save } = samlParts(doc);
-    const cursor = pointer(doc);
-    let t = 200;
-    if (doc.querySelector('[data-cz-tabs="ready"]')) {
-      t += 300;
-      ssoTimes.at(t, () => cursor.moveTo(adminTabLink(doc, 'audit')));
-      t += 350;
-      ssoTimes.at(t, () => { cursor.click(); setAdminTab(doc, 'audit'); });
-      t += 500;
-      ssoTimes.at(t, () => cursor.moveTo(adminTabLink(doc, 'sso')));
-      t += 350;
-      ssoTimes.at(t, () => { cursor.click(); setAdminTab(doc, 'sso'); });
-      t += 250;
-    }
-    SAML_VALUES.forEach(([id, value]) => {
-      const f = field(id);
-      if (!f) return;
-      ssoTimes.at(t, () => cursor.moveTo(f, 0));
-      t += 350;
-      ssoTimes.at(t, () => cursor.click());
-      t += 80;
-      // Long values type their first stretch, then complete, so the certificate doesn't take the whole story.
-      const typed = Math.min(value.length, 32);
-      for (let i = 1; i <= typed; i++) {
-        ssoTimes.at(t, () => { f.value = value.slice(0, i === typed ? value.length : i); f.dispatchEvent(new Event('input', { bubbles: true })); });
-        t += 8;
+  play: async (doc, frame) => {
+    const id = ++ssoRun;
+    const live = () => id === ssoRun;
+    const el = frame.parentElement?.querySelector<HTMLElement>('.live-pointer') ?? document.createElement('div');
+    if (!el.isConnected) { el.className = 'live-pointer'; el.innerHTML = POINTER; frame.after(el); }
+    hidePointer = () => { el.style.opacity = '0'; };
+    const place = (p: Point) => { el.style.transform = `translate(${p.x}px, ${p.y}px)`; };
+    const scale = () => frame.getBoundingClientRect().width / (frame.contentWindow?.innerWidth || 1);
+    let spot = { x: frame.getBoundingClientRect().width * .55, y: 260 };
+    place(spot);
+    el.style.opacity = '1';
+    const click = async (target: Element | null | undefined, act: () => void, aim = 60) => {
+      if (!target || !live()) return;
+      const r = target.getBoundingClientRect(), s = scale(), from = spot;
+      const to = { x: s * (r.left + Math.min(r.width / 2, aim)) - 3, y: s * (r.top + r.height / 2) - 2 };
+      const ms = Math.min(620, 240 + Math.hypot(to.x - from.x, to.y - from.y) * .6), t0 = performance.now();
+      await new Promise<void>((done) => {
+        const tick = (t: number) => {
+          if (!live()) return done();
+          const k = Math.min(1, Math.max(0, (t - t0) / ms));
+          spot = onCurve(from, to, easeInOut(k));
+          place(spot);
+          if (k < 1) requestAnimationFrame(tick); else done();
+        };
+        requestAnimationFrame(tick);
+      });
+      await sleep(90);
+      if (!live()) return;
+      el.querySelector('svg')?.animate([{ transform: 'scale(1)' }, { transform: 'scale(.8)' }, { transform: 'scale(1)' }], { duration: 220 });
+      await sleep(80);
+      if (live()) act();
+    };
+    const wait = async (ms: number) => { await sleep(ms); return live(); };
+    if (adminNav(doc)?.parentElement?.dataset.czTabs !== undefined) {
+      if (!await wait(600)) return;
+      for (const [tab, dwell] of [['audit', 900], ['sso', 250]] as const) {
+        await click(adminNav(doc)?.querySelector(`a[href="${ADMIN_HREF[tab]}"]`), () => {
+          doc.querySelectorAll<HTMLElement>('[data-cz-panel]').forEach((panel) => { if (shown(panel)) panel.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 120, fill: 'forwards' }).finished.then((a) => a.cancel(), () => {}); });
+        });
+        if (!await wait(110)) return;
+        setAdminTab(doc, tab, true);
+        if (!await wait(dwell)) return;
       }
-      t += 60;
-    });
-    ssoTimes.at(t, () => cursor.moveTo(save));
-    t += 350;
-    ssoTimes.at(t, () => { cursor.click(); if (save) save.style.transform = 'scale(.96)'; });
-    t += 150;
-    ssoTimes.at(t, () => {
-      // Saved: the page's 'ready to save' ring comes off and the switch can be turned on.
-      if (save) { save.style.transform = ''; save.classList.remove('ring-2', 'ring-switch', 'ring-offset-2', 'ring-offset-card'); }
-      if (hint) hint.style.display = 'none';
-      if (toggle) toggle.disabled = false;
-    });
-    t += 200;
-    ssoTimes.at(t, () => cursor.moveTo(toggle?.nextElementSibling));
-    t += 350;
-    ssoTimes.at(t, () => {
-      cursor.click();
-      if (toggle) toggle.checked = true;
-      metadata?.classList.remove('hidden');
-      metadata?.classList.add('inline-flex');
-    });
+    }
+    for (const [field, value] of SAML_VALUES) {
+      await click(doc.getElementById(field), () => {}, 30);
+      // Long values type their first stretch, then complete, so the certificate doesn't take the whole story.
+      const typed = Math.min(value.length, 26);
+      for (let i = 2; i <= typed; i += 3) {
+        if (!live()) return;
+        typeInto(doc, field, value.slice(0, i === typed ? value.length : i));
+        await sleep(20);
+      }
+      if (!await wait(40)) return;
+    }
+    for (const next of [samlSave, samlSwitch]) {
+      const button = next(doc);
+      // The first toast would still be up when the second lands on it.
+      await click(button?.matches('input') ? button.parentElement : button, () => { clearToasts(doc); button?.click(); });
+      if (!await wait(420)) return;
+      await click(confirmButton(doc), () => confirmButton(doc)?.click());
+      if (!await wait(250)) return;
+    }
+    // Its work done, the pointer leaves the finished form clear.
+    if (await wait(900)) hidePointer();
+  },
+  stop: () => { ssoRun += 1; hidePointer(); },
+  finish: async (doc) => {
+    styleSso(doc);
+    SAML_VALUES.forEach(([field, value]) => typeInto(doc, field, value));
+    for (const next of [samlSave, samlSwitch]) {
+      next(doc)?.click();
+      const ok = confirmButton(doc);
+      if (!ok) return;
+      // The page acts on the dialog's close event, and its listener was there first.
+      const closed = new Promise((done) => { ok.closest('dialog')?.addEventListener('close', done, { once: true }); });
+      ok.click();
+      await closed;
+    }
+    clearToasts(doc);
   },
 };
 
-// Each feature row's live frame replays a short story when scrolled to.
-const STORIES: Record<string, Story> = {
-  review: reviewStory,
-  // The job graph fills column by column, then the run is marked as succeeded.
-  ci: reveal((doc) => {
-    const cols = Array.from(doc.querySelectorAll('section:has(#graph-heading) ol > li'));
-    const jobs = cols.flatMap((li, i) => (li.querySelector('a') ? Array.from(li.querySelectorAll('a')) : [li]).filter(shown).map((el) => [el, 200 + i * 300] as Step));
-    const status = doc.querySelector<HTMLElement>('#run-title + span');
-    return [...jobs, ...seq(status ? [status] : [], endOf(jobs, 0) + 350, 0)];
-  }),
-  packages: packagesStory,
-  sso: ssoStory,
-};
+// Each feature row's live frame plays a short story when scrolled to, and again when it comes back into view.
+const STORIES: Record<string, Story> = { review: reviewStory, ci: ciStory, packages: packagesStory, sso: ssoStory };
 
-// A frame is reset only after it has loaded off screen, so one already in view never blinks out.
 function wireStories() {
-  if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const still = () => reduced.matches || !('IntersectionObserver' in window);
   document.querySelectorAll<HTMLElement>('.live[data-play]').forEach((link) => {
     const story = STORIES[link.dataset.play ?? ''];
     if (!story) return;
     const frames = Array.from(link.querySelectorAll('iframe'));
-    const doc = () => frames.find((f) => f.offsetParent)?.contentDocument;
+    const active = () => frames.find((f) => f.offsetParent);
+    const seen = new WeakSet<Document>(), ready = new WeakSet<Document>();
     let visible = false;
-    frames.forEach((f) => f.addEventListener('load', async () => {
-      const d = doc();
-      if (!d) return;
+    let playing: HTMLIFrameElement | undefined;
+    const start = () => {
+      const frame = active(), d = frame?.contentDocument;
+      if (!visible || still() || !frame || !d || !ready.has(d)) return;
+      playing = frame;
+      story.play(d, frame);
+    };
+    const rewind = () => {
+      const d = playing?.contentDocument;
+      playing = undefined;
+      story.stop();
+      if (!d || !ready.has(d)) return;
+      if (story.stale) { ready.delete(d); d.location.reload(); } else story.reset(d);
+    };
+    const load = async (f: HTMLIFrameElement) => {
+      const d = f.contentDocument;
+      if (!d || f !== active() || d.URL === 'about:blank' || d.readyState !== 'complete' || seen.has(d)) return;
+      seen.add(d);
+      if (still()) { await story.finish?.(d); return; }
       await story.prepare?.(d);
-      if (!visible) story.reset(d);
-    }));
+      if (f.contentDocument !== d) return;
+      story.reset(d);
+      ready.add(d);
+      start();
+    };
+    frames.forEach((f) => { f.addEventListener('load', () => load(f)); load(f); });
+    // Crossing the phone breakpoint swaps the frame on show, and the story moves to it.
+    addEventListener('resize', () => {
+      if (playing && playing !== active()) { rewind(); start(); }
+      frames.forEach(load);
+    });
+    // As loaded, a page shows its finished state, so a fresh copy serves either preference.
+    reduced.addEventListener('change', () => {
+      playing = undefined;
+      story.stop();
+      frames.forEach((f) => { if (f.contentDocument && seen.has(f.contentDocument)) { ready.delete(f.contentDocument); f.contentDocument.location.reload(); } });
+    });
+    if (!('IntersectionObserver' in window)) return;
     new IntersectionObserver((entries) => {
-      const ratio = entries[entries.length - 1].intersectionRatio;
-      const d = doc();
-      if (!d) return;
-      if (ratio >= 0.5 && !visible) { visible = true; story.play(d); }
-      else if (ratio === 0 && visible) { visible = false; story.reset(d); }
-    }, { threshold: [0, 0.5] }).observe(link);
+      const { intersectionRatio, intersectionRect, rootBounds } = entries[entries.length - 1];
+      // On a short screen a tall frame is never half visible; filling most of the screen counts too.
+      const enough = intersectionRatio >= .5 || intersectionRect.height >= (rootBounds?.height ?? Infinity) * .6;
+      if (enough && !visible) { visible = true; start(); }
+      else if (intersectionRatio === 0 && visible) { visible = false; rewind(); }
+    }, { threshold: [0, .1, .2, .3, .4, .5] }).observe(link);
   });
 }
 

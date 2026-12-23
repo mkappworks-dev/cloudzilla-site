@@ -240,10 +240,11 @@
 /* The negative margin takes back the height that scaling leaves behind in the layout. */
 .cz .window.is-scaled iframe { width: 1400px; max-width: none; height: calc(var(--h) / var(--app-scale)); margin-bottom: calc(var(--h) - var(--h) / var(--app-scale)); transform: scale(var(--app-scale)); transform-origin: 0 0; }
 
-.cz .live { display: block; border-radius: 10px; transition: box-shadow .2s, transform .2s var(--cz-ease); }
+.cz .live { display: block; position: relative; border-radius: 10px; transition: box-shadow .2s, transform .2s var(--cz-ease); }
 .cz a.live:hover { box-shadow: 0 18px 40px -24px hsl(var(--cz-shadow) / .35); transform: translateY(-2px); }
-.cz .live iframe { display: block; width: 100%; border: 0; pointer-events: none; background: transparent; }
+.cz .live iframe { display: block; width: 100%; border: 0; border-radius: 10px; pointer-events: none; background: transparent; }
 .cz .live .live-narrow { display: none; }
+.cz .live-pointer { position: absolute; left: 0; top: 0; pointer-events: none; opacity: 0; transition: opacity .25s ease; will-change: transform; }
 @media (max-width: 640px) {
   .cz .live.has-narrow .live-wide { display: none; }
   .cz .live.has-narrow .live-narrow { display: block; }

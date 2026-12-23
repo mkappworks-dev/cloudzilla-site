@@ -154,20 +154,20 @@ const TOUR: TourStep[] = [
   { page: 'repo.html', part: 'Code', acts: [{ view: 'table a[href="tree.html"]', ms: 1300 }] },
   { page: 'issues.html', part: 'Issues', acts: [] },
   { page: 'issue_detail.html', part: 'Issues', link: '[data-shortcut-list] a[href="issue_detail.html"]', acts: [{ view: '#title-text', ms: 1100 }] },
-  { page: 'pr.html', part: 'Pull requests', acts: [] },
+  { page: 'pr.html', part: 'Pull requests', link: '#comments a[href="pr.html"]', acts: [] },
   { page: 'pr_files.html', part: 'Pull requests', acts: [{ set: '#thread-1 [data-set="applied"]', hash: 'sugg=applied', ms: 1100 }] },
   { page: 'pr.html', part: 'Pull requests', acts: [{ set: '[data-begin]', hash: 'pr=merged', ms: 1200 }] },
   { page: 'actions.html', part: 'Actions', acts: [] },
   { page: 'actions_run.html?state=running', part: 'Actions', acts: [{ view: 'text:$ go test ./...', ms: 2300 }] },
   { page: 'repo_packages.html', part: 'Packages', acts: [] },
   { page: 'package_detail.html?state=container', part: 'Packages', acts: [{ view: '#pull-cmd', ms: 1500 }] },
-  { page: 'releases.html', part: 'Releases', acts: [{ view: '#rel-v0-2-0 a[href="release_detail.html"]', ms: 1600 }] },
+  { page: 'releases.html', part: 'Releases', acts: [{ view: '#rel-v0-2-0 [aria-label="Files"] li:first-child', ms: 1600 }] },
   { page: 'pulse.html', part: 'Insights', acts: [{ view: 'text:Repository pulse', ms: 1300 }] },
   { page: 'security_secrets.html', part: 'Security', acts: [{ view: 'text:AWS access key ID', ms: 1500 }] },
 ];
-// The sample issue page is about SSH host keys, but the pull request the tour merges closes #298, so in the tour the
-// first issue and its page become #298, with a comment that links the pull request.
-function tellIssueStory(doc: Document) {
+// The sample pages show unrelated work. In the tour they follow one change: the first issue and its page become #298,
+// which the pull request says it closes, with links to that pull request, and the running CI build is for its merge.
+function tellStory(doc: Document) {
   const set = (sel: string, html: string) => doc.querySelectorAll(sel).forEach((el) => { el.innerHTML = html; });
   const title = 'OAuth scopes for personal access tokens';
   const row = doc.querySelector('[data-shortcut-list] a[href="issue_detail.html"]');
@@ -177,7 +177,22 @@ function tellIssueStory(doc: Document) {
     const heading = row.querySelector('p');
     if (heading) heading.textContent = title;
   }
+  if (/\/actions(_run)?\.html$/.test(doc.location.pathname)) {
+    const walker = doc.createTreeWalker(doc.body, NodeFilter.SHOW_TEXT);
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+      const text = n.textContent ?? '';
+      const told = text.replace('feat(ci): cache Go modules between runs', 'Add OAuth scopes to access tokens (#341)').replace('7d1e0a2', '3f9a1c2');
+      if (told !== text) n.textContent = told;
+    }
+  }
   if (!doc.getElementById('issue-heading')) return;
+  const linked = doc.querySelector<HTMLElement>('li[data-entry="350"]');
+  if (linked) {
+    linked.hidden = false;
+    linked.closest('section')?.querySelector('[data-empty]')?.setAttribute('hidden', '');
+    const a = linked.querySelector('a');
+    if (a) a.innerHTML = '<span class="font-mono text-muted-foreground">#341</span> Add OAuth scopes to access tokens';
+  }
   set('#title-text', title);
   set('#title-text ~ span, [aria-current="page"]:not(a)', '#298');
   // The edit form and the close dialog repeat the issue, and a visitor who pauses the tour can open both.
@@ -243,7 +258,7 @@ function wireDemoWindow() {
     css.id = 'cz-tour-css';
     css.textContent = 'html { scrollbar-width: none; } html::-webkit-scrollbar { display: none; } [aria-controls="mock-sheet"], [aria-label="Merge blockers"], [data-outdated-thread], body > footer { display: none !important; }';
     d.head.append(css);
-    tellIssueStory(d);
+    tellStory(d);
     shortenPull(d);
     d.querySelector<HTMLElement>('#diff-wrap-toggle[aria-pressed="false"]')?.click();
   } });
@@ -260,13 +275,14 @@ function wireDemoWindow() {
   const strip = (f: HTMLIFrameElement) => f.contentDocument?.querySelector<HTMLElement>('nav[aria-label="Repository sections"]');
 
   const buttons = new Map<TourStep['part'], HTMLButtonElement>();
+  let said = 0;
   const say = async (part: TourStep['part']) => {
     buttons.forEach((b, name) => (name === part ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')));
     const text = PARTS[part];
-    if (!caption || (caption.textContent === text && caption.classList.contains('is-shown'))) return;
-    const id = run;
+    if (!caption || (caption.textContent === text && caption.classList.contains('is-shown'))) { said += 1; return; }
+    const id = ++said;
     if (caption.classList.contains('is-shown')) { caption.classList.remove('is-shown'); await sleep(200); }
-    if (!live(id)) return;
+    if (id !== said) return;
     caption.textContent = text;
     caption.classList.add('is-shown');
   };
@@ -366,12 +382,12 @@ function wireDemoWindow() {
     step = to;
     clicked();
     void say(s.part);
-    await Promise.race([opened, sleep(5000)]);
+    await opened;
   };
   const tour = async (id: number, jumped: boolean) => {
     // Resumed after the visitor wandered off, or before the first page has loaded. A jump always loads, which also
     // cancels a page change still under way.
-    if (jumped || !at(TOUR[step])) await Promise.race([buffer.load(`/demo/app/${TOUR[step].page}`), sleep(5000)]);
+    if (jumped || !at(TOUR[step])) await buffer.load(`/demo/app/${TOUR[step].page}`);
     if (!live(id)) return;
     void say(TOUR[step].part);
     pointer.style.opacity = '1';
@@ -395,7 +411,7 @@ function wireDemoWindow() {
     }
   };
   const start = (jumped = false) => { if (paused || !onScreen) return; run += 1; win.classList.add('is-touring'); void tour(run, jumped); };
-  const stop = () => { run += 1; pointer.style.opacity = '0'; caption?.classList.remove('is-shown'); };
+  const stop = () => { run += 1; pointer.style.opacity = '0'; };
   place();
 
   const jump = (part: TourStep['part']) => {

@@ -138,7 +138,7 @@ function bufferedFrame(frame: HTMLIFrameElement, hooks: { ready?(f: HTMLIFrameEl
 // The pointer moves only to what it clicks. `view` scrolls something into sight and leaves the pointer where it is.
 // `set` clicks a control whose result the mock reads from the URL hash (a merge, an applied suggestion), so it is
 // written there without opening dialogs or adding history entries. `ms` is how long the result stays on screen.
-type TourAct = { view: string; ms: number } | { type: string; text: string; ms: number } | { set: string; hash: string; ms: number };
+type TourAct = { view: string; ms: number } | { press: string; ms: number } | { type: string; text: string; ms: number } | { set: string; hash: string; ms: number };
 interface TourStep { page: string; part: keyof typeof PARTS; link?: string; acts: TourAct[] }
 const PARTS = {
   Code: 'Your code, on your own server',
@@ -149,9 +149,11 @@ const PARTS = {
   Releases: 'Ship releases with notes and files',
   Security: 'Catch leaked secrets in every push',
 };
+// In router.go the press opens a folder in the file tree. Phones have no tree, so there it opens the menu Blame is in.
 const TOUR: TourStep[] = [
   { page: 'repo.html', part: 'Code', acts: [{ view: 'table a[href="tree.html"]', ms: 700 }, { type: '#file-finder', text: 'router', ms: 350 }] },
-  { page: 'blob.html', part: 'Code', link: '[data-finder-results] a[data-path="internal/router/router.go"]', acts: [{ view: 'text:NewRouter', ms: 1900 }] },
+  { page: 'blob.html', part: 'Code', link: '[data-finder-results] a[data-path="internal/router/router.go"]', acts: [{ view: 'text:NewRouter', ms: 1100 }, { press: '[data-name="handler"] > div [data-tree-toggle], [data-dropdown]:has(a[href="blame.html"]) > [data-dropdown-btn]', ms: 900 }] },
+  { page: 'blame.html', part: 'Code', acts: [{ view: 'text:NewRouter', ms: 2000 }] },
   { page: 'issues.html', part: 'Issues', acts: [] },
   { page: 'issue_detail.html', part: 'Issues', link: '[data-shortcut-list] a[href="issue_detail.html"]', acts: [{ view: '#title-text', ms: 1500 }] },
   { page: 'pr.html', part: 'Pull requests', link: '#comments a[href="pr.html"]', acts: [] },
@@ -430,14 +432,17 @@ function wireDemoWindow() {
     while (live(id)) {
       for (const act of TOUR[step].acts) {
         const d = doc();
-        const el = d && findIn(d, 'view' in act ? act.view : 'type' in act ? act.type : act.set);
+        const el = d && findIn(d, 'view' in act ? act.view : 'press' in act ? act.press : 'type' in act ? act.type : act.set);
         if (!d || !el) continue;
+        // Resuming runs a step's acts again, and a second press would close what the first one opened.
+        if ('press' in act && el.closest('[aria-expanded]')?.getAttribute('aria-expanded') === 'true') continue;
         await reach(el, id, 'view' in act ? undefined : 'button'); if (!live(id)) return;
         if (!('view' in act)) {
           await sleep(140); if (!live(id)) return;
           click(el);
           await sleep(120); if (!live(id)) return;
-          if ('set' in act) await setHash(d, act.hash);
+          if ('press' in act) el.click();
+          else if ('set' in act) await setHash(d, act.hash);
           else {
             // Typed without focusing the field, which would take the keyboard away from the visitor.
             const field = el as HTMLInputElement;

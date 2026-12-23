@@ -224,7 +224,7 @@
 .cz .window-open:hover { color: hsl(var(--cz-fg)); }
 .cz .window-open svg { width: 14px; height: 14px; }
 .cz .window.is-touring iframe { pointer-events: none; }
-.cz .window-pointer { position: absolute; left: 0; top: 0; z-index: 2; pointer-events: none; opacity: 0; transition: transform .5s cubic-bezier(.22, .61, .36, 1), opacity .25s ease; will-change: transform; }
+.cz .window-pointer { position: absolute; left: 0; top: 0; z-index: 2; pointer-events: none; opacity: 0; transition: opacity .25s ease; will-change: transform; }
 .cz .window-pause {
   position: absolute; right: 12px; bottom: 12px; z-index: 3; display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 11px 0 9px;
   border: 1px solid hsl(var(--cz-border) / .14); border-radius: 999px; background: hsl(var(--cz-card)); color: hsl(var(--cz-muted-foreground));
@@ -235,7 +235,9 @@
 .cz .window-pause svg { width: 12px; height: 12px; }
 .cz .window-pause .when-paused, .cz .window-pause[aria-pressed="true"] .when-playing { display: none; }
 .cz .window-pause[aria-pressed="true"] .when-paused { display: block; }
-.cz .window iframe { display: block; width: 100%; height: clamp(520px, 72vh, 760px); border: 0; background: hsl(var(--cz-card)); }
+.cz .window iframe { --h: clamp(520px, 72vh, 760px); display: block; width: 100%; height: var(--h); border: 0; background: hsl(var(--cz-card)); }
+/* The negative margin takes back the height that scaling leaves behind in the layout. */
+.cz .window.is-scaled iframe { width: 1400px; max-width: none; height: calc(var(--h) / var(--app-scale)); margin-bottom: calc(var(--h) - var(--h) / var(--app-scale)); transform: scale(var(--app-scale)); transform-origin: 0 0; }
 
 .cz .live { display: block; border-radius: 10px; transition: box-shadow .2s, transform .2s var(--cz-ease); }
 .cz a.live:hover { box-shadow: 0 18px 40px -24px hsl(var(--cz-shadow) / .35); transform: translateY(-2px); }

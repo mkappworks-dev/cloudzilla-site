@@ -135,9 +135,10 @@ function bufferedFrame(frame: HTMLIFrameElement, hooks: { ready?(f: HTMLIFrameEl
 // `page` must match that link's href exactly; `link` narrows down which one when several share it.
 // It runs only while the window is on screen; the pause button (moving content past five seconds must be stoppable)
 // hands the window back to the visitor.
-// `ms` is how long the pointer rests once it arrives. `set` clicks a control whose result the mock reads from the URL
-// hash (a merge, an applied suggestion), so it is written there without opening dialogs or adding history entries.
-type TourAct = { look: string; ms: number } | { set: string; hash: string; ms: number };
+// The pointer moves only to what it clicks. `view` scrolls something into sight and leaves the pointer where it is.
+// `set` clicks a control whose result the mock reads from the URL hash (a merge, an applied suggestion), so it is
+// written there without opening dialogs or adding history entries. `ms` is how long the result stays on screen.
+type TourAct = { view: string; ms: number } | { set: string; hash: string; ms: number };
 interface TourStep { page: string; part: keyof typeof PARTS; link?: string; acts: TourAct[] }
 const PARTS = {
   Code: 'Your code, on your own server',
@@ -150,23 +151,19 @@ const PARTS = {
   Security: 'Catch leaked secrets in every push',
 };
 const TOUR: TourStep[] = [
-  { page: 'repo.html', part: 'Code', acts: [{ look: 'table a[href="tree.html"]', ms: 1000 }] },
+  { page: 'repo.html', part: 'Code', acts: [{ view: 'table a[href="tree.html"]', ms: 1300 }] },
   { page: 'issues.html', part: 'Issues', acts: [] },
-  { page: 'issue_detail.html', part: 'Issues', link: '[data-shortcut-list] a[href="issue_detail.html"]', acts: [{ look: '#title-text', ms: 900 }] },
+  { page: 'issue_detail.html', part: 'Issues', link: '[data-shortcut-list] a[href="issue_detail.html"]', acts: [{ view: '#title-text', ms: 1100 }] },
   { page: 'pr.html', part: 'Pull requests', acts: [] },
-  { page: 'pr_files.html', part: 'Pull requests', acts: [
-    { look: '#thread-1 [data-set="applied"]', ms: 300 }, { set: '#thread-1 [data-set="applied"]', hash: 'sugg=applied', ms: 900 },
-  ] },
-  { page: 'pr.html', part: 'Pull requests', acts: [{ set: '[data-begin]', hash: 'pr=merged', ms: 500 }, { look: '[data-when="pr=merged"]', ms: 600 }] },
+  { page: 'pr_files.html', part: 'Pull requests', acts: [{ set: '#thread-1 [data-set="applied"]', hash: 'sugg=applied', ms: 1100 }] },
+  { page: 'pr.html', part: 'Pull requests', acts: [{ set: '[data-begin]', hash: 'pr=merged', ms: 1200 }] },
   { page: 'actions.html', part: 'Actions', acts: [] },
-  { page: 'actions_run.html?state=running', part: 'Actions', acts: [{ look: 'text:$ go test ./...', ms: 1800 }] },
+  { page: 'actions_run.html?state=running', part: 'Actions', acts: [{ view: 'text:$ go test ./...', ms: 2300 }] },
   { page: 'repo_packages.html', part: 'Packages', acts: [] },
-  { page: 'package_detail.html?state=container', part: 'Packages', acts: [{ look: '#pull-cmd', ms: 1000 }] },
-  { page: 'releases.html', part: 'Releases', acts: [
-    { look: '#rel-v0-2-0 a[href="release_detail.html"]', ms: 500 }, { look: '#rel-v0-2-0 [aria-label="Files"] li:first-child a', ms: 900 },
-  ] },
-  { page: 'pulse.html', part: 'Insights', acts: [{ look: 'text:Repository pulse', ms: 900 }] },
-  { page: 'security_secrets.html', part: 'Security', acts: [{ look: 'text:AWS access key ID', ms: 1100 }] },
+  { page: 'package_detail.html?state=container', part: 'Packages', acts: [{ view: '#pull-cmd', ms: 1500 }] },
+  { page: 'releases.html', part: 'Releases', acts: [{ view: '#rel-v0-2-0 a[href="release_detail.html"]', ms: 1600 }] },
+  { page: 'pulse.html', part: 'Insights', acts: [{ view: 'text:Repository pulse', ms: 1300 }] },
+  { page: 'security_secrets.html', part: 'Security', acts: [{ view: 'text:AWS access key ID', ms: 1500 }] },
 ];
 // The sample issue page is about SSH host keys, but the pull request the tour merges closes #298, so in the tour the
 // first issue and its page become #298, with a comment that links the pull request.
@@ -197,6 +194,15 @@ function tellIssueStory(doc: Document) {
   set('#comments > li:first-child .prose', '<p>Agreed. Tokens that exist today should keep working as they are.</p>');
   set('#comments > li:nth-child(2) .prose', '<p>I opened <a href="pr.html">#341</a> to add them.</p>');
 }
+// The merge box sits under a long description and history, so reaching it would scroll through most of the page. The
+// tour keeps the summary and the approval.
+function shortenPull(doc: Document) {
+  const timeline = doc.getElementById('pr-timeline');
+  if (!timeline) return;
+  Array.from(timeline.children).forEach((li) => { if (!/Approved|merged this pull request/.test(li.textContent ?? '')) (li as HTMLElement).style.display = 'none'; });
+  let el = Array.from(doc.querySelectorAll('.prose > *')).find((n) => n.textContent?.trim() === 'How to test:') ?? null;
+  for (; el; el = el.nextElementSibling) (el as HTMLElement).style.display = 'none';
+}
 function findIn(doc: Document, spec: string): HTMLElement | null {
   const visible = (el: Element | null): el is HTMLElement => !!el && el.getBoundingClientRect().width > 0 && (el.checkVisibility?.() ?? true);
   if (!spec.startsWith('text:')) {
@@ -210,23 +216,36 @@ function findIn(doc: Document, spec: string): HTMLElement | null {
   }
   return null;
 }
+const APP_WIDTH = 1400;
 function wireDemoWindow() {
   const win = document.querySelector<HTMLElement>('[data-demo-window]');
   const frame = win?.querySelector('iframe');
   const pointer = win?.querySelector<HTMLElement>('.window-pointer');
   const toggle = win?.querySelector<HTMLButtonElement>('[data-tour-toggle]');
   if (!win || !frame || !pointer || !toggle) return;
+  // The app's pages are laid out for 1400px. A desktop window is narrower, so it shows them at that width, scaled to fit;
+  // below 1000px the text would be too small to read, and the pages' own narrow layouts take over.
+  const fit = () => {
+    const scaled = win.clientWidth >= 1000 && win.clientWidth < APP_WIDTH;
+    win.classList.toggle('is-scaled', scaled);
+    win.style.setProperty('--app-scale', String(scaled ? win.clientWidth / APP_WIDTH : 1));
+  };
+  fit();
+  new ResizeObserver(fit).observe(win);
   // Scrollbars are hidden in the toured window: the pointer scrolls it, so the bar is noise, and paused it still scrolls.
   // The mock-state pill belongs to the mocks, not the app, and would sit under the pause button. The files page's list of
-  // merge blockers is for a different state of the pull request than the approved one the tour merges.
+  // merge blockers is for a different state of the pull request than the approved one the tour merges. Its outdated thread
+  // only pushes the suggestion down, and its own Wrap lines option keeps the suggested lines from being cut off.
   const buffer = bufferedFrame(frame, { replace: true, fade: 380, ready: (f) => {
     const d = f.contentDocument;
     if (!d || d.getElementById('cz-tour-css')) return;
     const css = d.createElement('style');
     css.id = 'cz-tour-css';
-    css.textContent = 'html { scrollbar-width: none; } html::-webkit-scrollbar { display: none; } [aria-controls="mock-sheet"], [aria-label="Merge blockers"] { display: none !important; }';
+    css.textContent = 'html { scrollbar-width: none; } html::-webkit-scrollbar { display: none; } [aria-controls="mock-sheet"], [aria-label="Merge blockers"], [data-outdated-thread], body > footer { display: none !important; }';
     d.head.append(css);
     tellIssueStory(d);
+    shortenPull(d);
+    d.querySelector<HTMLElement>('#diff-wrap-toggle[aria-pressed="false"]')?.click();
   } });
   const caption = document.querySelector<HTMLElement>('[data-tour-caption]');
   if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -251,52 +270,67 @@ function wireDemoWindow() {
     caption.textContent = text;
     caption.classList.add('is-shown');
   };
-  // A click lands on the control, on its first line if it wraps (the middle of a wrapped link can be a gap); a look rests at the lower right, so the pointer never covers what it points at.
-  const pointAt = (el: HTMLElement, clicks: boolean) => {
-    const w = win.getBoundingClientRect(), f = frame.getBoundingClientRect(), r = (clicks && el.getClientRects()[0]) || el.getBoundingClientRect();
-    const x = clicks ? Math.min(r.width / 2, 60) : Math.min(r.width - 6, 260, f.width - r.left - 24);
-    const y = clicks ? r.height / 2 - 2 : Math.min(r.height, 60) - 4;
-    pointer.style.opacity = '1';
-    pointer.style.transform = `translate(${f.left - w.left + r.left + x}px, ${f.top - w.top + r.top + y}px)`;
-  };
   const click = (el: HTMLElement) => {
     pointer.querySelector('svg')?.animate([{ transform: 'scale(1)' }, { transform: 'scale(.8)' }, { transform: 'scale(1)' }], { duration: 220 });
     el.animate({ opacity: [1, .5, 1] }, { duration: 260 });
   };
-  // Scrolling is eased by hand on the frame's own scrollers: el.scrollIntoView would also scroll the page around the hero.
-  const ease = (distance: number, id: number, move: (done: number) => void) => new Promise<void>((resolve) => {
-    if (Math.abs(distance) < 4) return resolve();
-    const ms = Math.min(800, 350 + Math.abs(distance) * .5);
+  const spot = { x: win.clientWidth * .5, y: win.clientHeight * .6 };
+  const place = () => { pointer.style.transform = `translate(${spot.x}px, ${spot.y}px)`; };
+  // Brings an element into sight and, with `aim`, the pointer onto it, as one movement: the page, the tab strip and the
+  // pointer share a clock, so the pointer heads for where the element will end up and never corrects itself afterwards.
+  // Eased by hand because el.scrollIntoView would also scroll the page around the hero.
+  const reach = (el: HTMLElement, id: number, aim?: 'link' | 'button') => new Promise<void>((resolve) => {
+    const view = buffer.active().contentWindow;
+    if (!view) return resolve();
+    const h = view.innerHeight, r = el.getBoundingClientRect();
+    const y0 = view.scrollY, end = view.document.documentElement.scrollHeight - h;
+    let y1 = y0;
+    // A link that is visible from the top is clicked there, since the page it opens starts at the top too.
+    if (aim === 'link' && y0 + r.bottom <= h - 60) y1 = 0;
+    // Otherwise the page moves only as far as it must, leaving what comes before the element in sight above it.
+    else if (r.top < 40) y1 = Math.max(0, y0 + r.top - 80);
+    else if (r.bottom > h - 60) y1 = Math.min(end, y0 + r.bottom - h * (aim ? .82 : .7));
+    // The section tabs run past the window's side, on phones most of them.
+    const nav = strip(buffer.active());
+    const tabs = nav?.contains(el) ? nav : null;
+    const x0 = tabs?.scrollLeft ?? 0;
+    let x1 = x0;
+    if (tabs && (r.left < 30 || r.right > tabs.clientWidth - 50)) x1 = Math.min(tabs.scrollWidth - tabs.clientWidth, Math.max(0, x0 + r.left - (tabs.clientWidth - r.width) / 2));
+
+    const from = { ...spot };
+    const target = () => {
+      // A wrapped link is clicked on its first line; its middle can be a gap.
+      const w = win.getBoundingClientRect(), f = frame.getBoundingClientRect(), b = el.getClientRects()[0] ?? r;
+      const scale = f.width / view.innerWidth;
+      return {
+        x: f.left - w.left + scale * (b.left + Math.min(b.width / 2, 60) - (x1 - (tabs?.scrollLeft ?? 0))),
+        y: f.top - w.top + scale * (b.top + b.height / 2 - 2 - (y1 - view.scrollY)),
+      };
+    };
+    const first = target();
+    const travel = aim ? Math.hypot(first.x - from.x, first.y - from.y) : 0;
+    const scroll = Math.max(Math.abs(y1 - y0), Math.abs(x1 - x0));
+    if (travel < 2 && scroll < 2) return resolve();
+    const ms = Math.min(1000, Math.max(travel ? 420 + travel * .6 : 0, scroll ? 400 + scroll * .5 : 0));
     const t0 = performance.now();
     const tick = (t: number) => {
       if (!live(id)) return resolve();
       const k = Math.min(1, Math.max(0, (t - t0) / ms));
-      move(distance * (k < .5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2));
+      const e = k < .5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2;
+      if (y1 !== y0) view.scrollTo({ top: y0 + (y1 - y0) * e, behavior: 'instant' });
+      if (tabs && x1 !== x0) tabs.scrollTo({ left: x0 + (x1 - x0) * e, behavior: 'instant' });
+      if (aim) {
+        const to = target();
+        const dx = to.x - from.x, dy = to.y - from.y;
+        const bow = .3 * e * (1 - e);
+        spot.x = Math.min(win.clientWidth - 16, Math.max(4, from.x + dx * e - dy * bow));
+        spot.y = Math.min(win.clientHeight - 16, Math.max(4, from.y + dy * e + dx * bow));
+        place();
+      }
       if (k < 1) requestAnimationFrame(tick); else resolve();
     };
     requestAnimationFrame(tick);
   });
-  const bring = async (el: HTMLElement, id: number) => {
-    const view = buffer.active().contentWindow;
-    if (!view) return;
-    const r = el.getBoundingClientRect();
-    if (r.top < 40 || r.bottom > view.innerHeight - 60) {
-      const from = view.scrollY;
-      const end = view.document.documentElement.scrollHeight - view.innerHeight;
-      const to = Math.min(end, Math.max(0, from + r.top - view.innerHeight / 2));
-      await ease(to - from, id, (by) => view.scrollTo({ top: from + by, behavior: 'instant' }));
-    }
-    // The section tabs run past the window's side, on phones most of them.
-    const nav = strip(buffer.active());
-    if (nav?.contains(el)) {
-      const left = el.getBoundingClientRect().left, width = el.offsetWidth;
-      if (left < 30 || left + width > nav.clientWidth - 50) {
-        const from = nav.scrollLeft;
-        const to = Math.min(nav.scrollWidth - nav.clientWidth, Math.max(0, from + left - (nav.clientWidth - width) / 2));
-        await ease(to - from, id, (by) => nav.scrollTo({ left: from + by, behavior: 'instant' }));
-      }
-    }
-  };
   // The hash is made absolute because a bare one would resolve against this page and load it inside the window.
   const setHash = async (d: Document, hash: string) => {
     const change = () => new Promise<void>((done) => {
@@ -324,9 +358,8 @@ function wireDemoWindow() {
       if (before && after) after.scrollLeft = before.scrollLeft;
     });
     if (link) {
-      await bring(link, id); if (!live(id)) return;
-      pointAt(link, true);
-      await sleep(680); if (!live(id)) return;
+      await reach(link, id, 'link'); if (!live(id)) return;
+      await sleep(140); if (!live(id)) return;
       click(link);
       await sleep(120); if (!live(id)) return;
     }
@@ -341,16 +374,16 @@ function wireDemoWindow() {
     if (jumped || !at(TOUR[step])) await Promise.race([buffer.load(`/demo/app/${TOUR[step].page}`), sleep(5000)]);
     if (!live(id)) return;
     void say(TOUR[step].part);
+    pointer.style.opacity = '1';
     await sleep(400);
     while (live(id)) {
       for (const act of TOUR[step].acts) {
         const d = doc();
-        const el = d && findIn(d, 'look' in act ? act.look : act.set);
+        const el = d && findIn(d, 'view' in act ? act.view : act.set);
         if (!d || !el) continue;
-        await bring(el, id); if (!live(id)) return;
-        pointAt(el, 'set' in act);
-        await sleep('set' in act ? 680 : 520); if (!live(id)) return;
+        await reach(el, id, 'set' in act ? 'button' : undefined); if (!live(id)) return;
         if ('set' in act) {
+          await sleep(140); if (!live(id)) return;
           click(el);
           await sleep(120); if (!live(id)) return;
           await setHash(d, act.hash); if (!live(id)) return;
@@ -363,7 +396,7 @@ function wireDemoWindow() {
   };
   const start = (jumped = false) => { if (paused || !onScreen) return; run += 1; win.classList.add('is-touring'); void tour(run, jumped); };
   const stop = () => { run += 1; pointer.style.opacity = '0'; caption?.classList.remove('is-shown'); };
-  pointer.style.transform = `translate(${win.clientWidth * .5}px, ${win.clientHeight * .6}px)`;
+  place();
 
   const jump = (part: TourStep['part']) => {
     stop();

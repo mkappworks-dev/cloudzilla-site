@@ -5,7 +5,7 @@ window.CZ_BRANCH_FILES = {"docs/api-reference.md":["docs: describe access token 
 // here those links carry `?path=`, and the page draws that path from window.CZ_FILES (scripts/demo-files.mjs).
 // Runs before the mocks' own scripts, so the file tree, the finder and the editor bind to what is drawn here.
 (function () {
-  var asks = new URLSearchParams(location.search), ref = asks.get('ref');
+  var asks = new URLSearchParams(location.search), ref = asks.get('ref') === window.CZ_BRANCH ? window.CZ_BRANCH : null;
   var FILES = ref ? Object.assign({}, window.CZ_FILES, window.CZ_BRANCH_FILES) : window.CZ_FILES, PATHS = Object.keys(FILES);
   if (ref) PATHS.sort();
   var MOCK_FILE = 'internal/router/router.go', MOCK_DIR = 'internal/view/pages';
@@ -55,7 +55,7 @@ window.CZ_BRANCH_FILES = {"docs/api-reference.md":["docs: describe access token 
   function markdown(src, dir) {
     var inline = function (s) {
       return esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
-        .replace(/\[([^\]]+)\]\(([^)]+)\)/g, function (_, text, to) { return '<a href="' + href('blob', dir + to) + '">' + text + '</a>'; });
+        .replace(/\[([^\]]+)\]\(([^)]+)\)/g, function (_, text, to) { return '<a href="' + esc(href('blob', dir + to)) + '">' + text + '</a>'; });
     };
     return src.trim().split(/\n\n+/).map(function (b) {
       var h = b.match(/^(#+) (.*)$/);

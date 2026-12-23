@@ -117,7 +117,7 @@ interface TourStep { page: string; acts: TourAct[] }
 const TOUR: TourStep[] = [
   { page: 'home', acts: [{ open: 'a[href="repo.html"]', to: 'repo.html' }] },
   { page: 'repo', acts: [{ open: 'a[href="tree.html"]::internal', to: 'tree.html' }] },
-  { page: 'tree', acts: [{ press: 'li[data-name="router"] [data-tree-toggle]' }, { open: 'li[data-name="router.go"] > a', to: 'blob.html' }] },
+  { page: 'tree', acts: [{ press: '[aria-controls="file-tree"][aria-expanded="false"]' }, { press: 'li[data-name="router"] [data-tree-toggle]' }, { open: 'li[data-name="router.go"] > a', to: 'blob.html' }] },
   { page: 'blob', acts: [{ look: '#blob-heading' }, { open: 'a[href="pulls.html"]', to: 'pulls.html' }] },
   { page: 'pulls', acts: [{ open: 'a[href="pr.html"]', to: 'pr.html' }] },
   { page: 'pr', acts: [{ look: '#pr-timeline > li' }, { scroll: 'text:All 6 required checks passed' }, { open: 'a[href="pr_files.html"]', to: 'pr_files.html' }] },

@@ -2,6 +2,7 @@
 <html lang="en" class="dark">
 <head>
 <meta name="robots" content="noindex" />
+<style>[data-masked="on"] { -webkit-text-security: disc; }</style>
 <link rel="expect" href="#cz-demo-end" blocking="render" />
 <script>(function () { var t = null; try { t = localStorage.getItem('cz-site-theme'); } catch (e) {} if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; document.documentElement.className = t; })();</script>
 <meta charset="UTF-8" />
@@ -56,7 +57,7 @@
 
         <div class="border-t border-border pt-5">
           <label class="flex items-start gap-3 cursor-pointer">
-            <input type="checkbox" name="accept_tos" id="accept-tos" required class="h-4 w-4 shrink-0 rounded-sm border border-input bg-transparent accent-ring checked:bg-ring checked:border-ring disabled:cursor-not-allowed mt-0.5" />
+            <input type="checkbox" name="accept_tos" id="accept-tos" required class="h-4 w-4 shrink-0 rounded-sm border border-input bg-card accent-ring checked:bg-ring checked:border-ring disabled:cursor-not-allowed mt-0.5" />
             <span class="text-sm">I understand I'm responsible for this organization's content and conduct, and I agree to the <a href="terms.html" target="_blank" rel="noopener" class="underline underline-offset-2">Terms of Service</a>.</span>
           </label>
         </div>
@@ -65,27 +66,27 @@
 
         <div class="flex flex-wrap items-center gap-3 pt-2 border-t border-border">
           <button type="submit" id="no-submit" disabled aria-describedby="org-submit-reason" class="inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors disabled:pointer-events-none disabled:border-transparent disabled:bg-muted disabled:text-muted-foreground bg-primary text-primary-foreground hover:bg-primary/90 h-9 px-4 text-sm">Create organization</button>
-          <a href="organizations.html" class="inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors disabled:pointer-events-none disabled:border-transparent disabled:bg-muted disabled:text-muted-foreground hover:bg-accent hover:text-accent-foreground h-9 px-4 text-sm">Cancel</a>
+          <a href="organizations.html" class="inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors disabled:pointer-events-none disabled:border-transparent disabled:bg-muted disabled:text-muted-foreground text-muted-foreground hover:bg-accent hover:text-foreground h-9 px-4 text-sm">Cancel</a>
           <span id="org-submit-reason" class="text-[12px] text-muted-foreground max-sm:order-first max-sm:basis-full"></span>
         </div>
       </form>
     </div>
 
-    <aside class="space-y-6" aria-label="About organizations">
-      <section aria-labelledby="no-about">
-        <h2 id="no-about" class="text-[12px] font-medium text-muted-foreground mb-2">About organizations</h2>
-        <p class="text-[13px] text-muted-foreground leading-relaxed">An organization is a shared account where multiple people own and manage repositories together. Access is granted at the organization level, so you set permissions in one place instead of per repository.</p>
+    <aside aria-label="About organizations"><div class="divide-y divide-border rounded-md border border-border bg-card">
+      <section aria-labelledby="no-about" class="px-3 pt-2 pb-3">
+        <h2 id="no-about" class="text-[12px] leading-6 font-medium text-foreground mb-1">About organizations</h2>
+        <p class="text-[13px] text-muted-foreground">An organization is a shared account where multiple people own and manage repositories together. Access is granted at the organization level, so you set permissions in one place instead of per repository.</p>
       </section>
-      <section aria-labelledby="no-tips" class="border-t border-border pt-5">
-        <h2 id="no-tips" class="text-[12px] font-medium text-muted-foreground mb-2">Good to know</h2>
-        <ul class="space-y-2 text-[13px] text-muted-foreground leading-relaxed">
+      <section aria-labelledby="no-tips" class="px-3 pt-2 pb-3">
+        <h2 id="no-tips" class="text-[12px] leading-6 font-medium text-foreground mb-1">Good to know</h2>
+        <ul class="space-y-2 text-[13px] text-muted-foreground">
           <li>Organization names must be unique across Cloudzilla and form the URL of every repository under the organization.</li>
           <li>You'll be the owner with full admin rights, and can promote others to owner later from organization settings.</li>
           <li>Once the organization exists you can create repositories under it.</li>
           <li>Visibility (public/private) is set per repository, not at the organization level.</li>
         </ul>
       </section>
-    </aside>
+    </div></aside>
   </div>
 </div>
 </main>

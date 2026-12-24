@@ -2,6 +2,7 @@
 <html lang="en" class="dark">
 <head>
 <meta name="robots" content="noindex" />
+<style>[data-masked="on"] { -webkit-text-security: disc; }</style>
 <link rel="expect" href="#cz-demo-end" blocking="render" />
 <script>(function () { var t = null; try { t = localStorage.getItem('cz-site-theme'); } catch (e) {} if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; document.documentElement.className = t; })();</script>
 <meta charset="UTF-8" />

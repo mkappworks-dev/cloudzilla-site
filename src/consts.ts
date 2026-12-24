@@ -2,7 +2,7 @@ export const SITE = {
   name: 'Cloudzilla',
   tagline: 'Self-hosted Git hosting and code review',
   description: 'A self-hosted Git forge in one Go binary. Pull requests, code review, issues and boards on your own server; PostgreSQL is the only dependency.',
-  version: 'v0.9.0',
+  version: 'v0.10.0',
   ogImage: '/og.png',
 };
 
@@ -30,10 +30,36 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: 'v0.10.0',
+    date: 'DEC 24, 2026',
+    codename: 'Stacked pull requests, and a pull request page rebuilt around what needs doing next.',
+    tag: { label: 'Latest', tone: 'green' },
+    groups: [
+      {
+        kind: 'added',
+        items: [
+          '<b>Stacked pull requests</b>: a chain of pull requests that merges from the bottom up, restacked by the server after each merge.',
+          '<b><span class="mono">cz stack</span></b>: create, submit, sync and view a Stack from your checkout.',
+          '<b>Restack conflicts</b> can be resolved in the browser.',
+          '<b>Overview and Conversation tabs</b> on every pull request, with multi-line comments, and reply and resolve on every comment.',
+          '<b>Review from any tab</b>, choose which changes show, and find your way with a file panel and marks for new comments and changed files.',
+        ],
+      },
+      {
+        kind: 'improved',
+        items: [
+          'The merge box says what is next and links each blocker to its fix.',
+          'Overview and the account tabs show what needs your action.',
+          'Separate Branches and Tags tabs, repository lists in columns, and boxed sidebars.',
+          'Organization and profile tabs share one header, with white cards and one meaning per button and badge.',
+        ],
+      },
+    ],
+  },
+  {
     version: 'v0.9.0',
     date: 'DEC 22, 2026',
     codename: 'Large files and tighter control: Git LFS, an IP allowlist, directory group mapping, and a much deeper review flow.',
-    tag: { label: 'Latest', tone: 'green' },
     groups: [
       {
         kind: 'added',

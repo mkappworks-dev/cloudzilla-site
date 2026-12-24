@@ -44,7 +44,7 @@ const BAR = `<div id="cz-demo-bar" style="position:relative;z-index:100;display:
 <a href="/demo" style="color:inherit;text-decoration:underline">All screens</a>
 <a href="/" style="color:inherit;text-decoration:underline">cloudzilla.dev</a></div>`;
 
-// Framed by the site (src/components/LiveFrame.astro, DemoWindow.astro), a mock drops the bar and follows the site's
+// Framed by the site (src/components/DemoWindow.astro), a mock drops the bar and follows the site's
 // theme instead of its own. `?frag=` reduces it to one component: a CSS selector, `card:<selector>` or `text:<label>`
 // (the nearest bordered card around it), and the frame is told the component's height so it can size itself.
 const EMBED = `<script>
@@ -169,38 +169,85 @@ const EMBED_HEAD = `<link rel="expect" href="#cz-demo-end" blocking="render" />
 const MARK = '<path fill="currentColor" d="M10.5 8.5A5.5 5.5 0 0 1 21.5 8.5ZM23.5 10.5A5.5 5.5 0 0 1 23.5 21.5ZM21.5 23.5A5.5 5.5 0 0 1 10.5 23.5ZM8.5 21.5A5.5 5.5 0 0 1 8.5 10.5Z"></path><rect x="10.2" y="10.2" width="11.6" height="11.6" rx="1.2" fill="currentColor"></rect>';
 const MONOGRAM = /(<svg[^>]*>)(?:(?!<\/svg>)[\s\S])*?M11\.09 21\.77(?:(?!<\/svg>)[\s\S])*?<\/svg>/g;
 
+// code-nav.js browses the mocks' files with placeholder contents; these swap in the demo's own (scripts/demo-code.js).
+const CODE_NAV = [
+  [/var FILES = \[[\s\S]*?\n  \];/, 'var FILES = window.CZ_PATHS;'],
+  ["if (path === 'internal/router/router.go') return;", 'return;'],
+  ['function setup() {', 'function setup() {\n    mockSetup();\n    window.czDrawCode(path, page);\n  }\n  function mockSetup() {'],
+];
+
+// A browser offers to save whatever sits in a password field when a page or form goes away, even one that only a demo
+// filled in, and remembers a field that ever had that type. So the mocks get text fields masked by CSS from the start.
+const unpassword = (src) => src
+  .replaceAll('type="password"', 'type="text" data-masked="on" data-1p-ignore data-lpignore="true"')
+  .replace(/autocomplete="(?:current-password|new-password|one-time-code|username)"/g, 'autocomplete="off"')
+  .replace(/(\w+)\.type\s*===\s*'password'/g, "$1.dataset.masked==='on'")
+  .replace(/(\w+)\.type\s*=\s*show\s*\?\s*'text'\s*:\s*'password'/g, "$1.dataset.masked=show?'off':'on'");
+const MASK = '<style>[data-masked="on"] { -webkit-text-security: disc; }</style>';
+
+// The mocks' own style guide: reference pages for the app's developers, not screens of the product.
+const mockIndex = fs.readFileSync(path.join(MOCKS, 'index.html'), 'utf8');
+const [GUIDE] = mockIndex.match(/\s*<section aria-labelledby="g-design">[\s\S]*?<\/section>/) ?? [];
+if (!GUIDE) throw new Error('index.html no longer has the Design system section');
+const GUIDE_PAGES = [...GUIDE.matchAll(/<a href="([^"]+\.html)"/g)].map((m) => m[1]);
+const cards = mockIndex.replace(GUIDE, '');
+const index = cards.replace(/\d+(?= mockups, grouped)/, String(cards.match(/<h3/g).length));
+
 let pages = 0;
 for (const f of fs.readdirSync(MOCKS)) {
-  if (!/\.(html|js)$/.test(f) || f === 'server.js') continue;
-  let src = fs.readFileSync(path.join(MOCKS, f), 'utf8');
+  if (!/\.(html|js)$/.test(f) || f === 'server.js' || GUIDE_PAGES.includes(f)) continue;
+  let src = f === 'index.html' ? index : fs.readFileSync(path.join(MOCKS, f), 'utf8');
   src = src.replace(MONOGRAM, (_, open) => `${open}${MARK}</svg>`);
   // shell.js injects these as root-absolute URLs, which on the site would miss the /demo/app prefix.
   if (f.endsWith('.js')) src = src.replaceAll("'/assets/", "'/demo/app/assets/");
   // Palette file results open that file rather than the mocks' one sample file.
+  if (f === 'shell.js') src = src.replaceAll(' aria-selected:shadow-[inset_3px_0_0_var(--color-primary)]', '');
   if (f === 'shell.js') src = src.replace("['file', f, 'blob.html', '']", "['file', f, 'blob.html?path=' + f, '']");
   // One theme key for the site and the demo, so a mock opened full screen keeps the theme of the page it came from.
   if (f.endsWith('.js')) src = src.replaceAll("'cz-theme'", "'cz-site-theme'");
+  src = unpassword(src);
+  // The feature tour ends on the finished import, so a framed one stays there until its link is followed.
+  if (f === 'repo_import.html') {
+    const stays = src.replace("setTimeout(function () { location.href = 'repo.html'; }", "if (window.self === window.top) $&");
+    if (stays === src) throw new Error('repo_import.html no longer redirects when an import is done');
+    // Framed, it also goes faster: nothing should stand still for long in the tour.
+    src = stays.replace('}, 1200);', '}, window.self === window.top ? 1200 : 800);');
+    if (src === stays) throw new Error('repo_import.html no longer steps every 1200 ms');
+  }
+  // The mock dates these files six months after the release they belong to.
+  if (f === 'release_detail.html') {
+    src = src.replaceAll('2026-11-10T09:30:00Z', '2026-05-12T09:30:00Z').replaceAll('Nov 10, 2026', 'May 12, 2026').replace('1204 downloads', '1,204 downloads');
+  }
+  // On phones the button sits at the left, so a menu hung from its right edge runs off the screen.
+  if (f === 'security_secret_alert.html') src = src.replace(/(data-close-menu class="hidden absolute) right-0/, '$1 left-0 sm:left-auto sm:right-0');
+  if (f === 'code-nav.js') {
+    for (const [from, to] of CODE_NAV) {
+      const patched = src.replace(from, to);
+      if (patched === src) throw new Error(`code-nav.js no longer matches ${from}`);
+      src = patched;
+    }
+  }
   if (f.endsWith('.html')) {
     src = src
       .replaceAll('"/assets/', '"assets/')
-      .replace('<head>', `<head>\n<meta name="robots" content="noindex" />\n${EMBED_HEAD}`)
+      // In a frame, a field that takes focus scrolls the whole site to it.
+      .replace(/(<input[^>]*?) autofocus\b/g, '$1')
+      .replace('<head>', `<head>\n<meta name="robots" content="noindex" />\n${MASK}\n${EMBED_HEAD}`)
       .replace(/<body([^>]*)>/, (m) => `${m}\n${BAR}`)
       .replace(/<\/body>(?![\s\S]*<\/body>)/, `${EMBED}\n<i id="cz-demo-end" hidden></i>\n</body>`);
     // Two settings pages link to the live profile routes, which don't exist under /demo/app.
     src = src.replaceAll('href="/mkappworks"', 'href="profile.html"').replaceAll('href="/acme-corp"', 'href="org_profile.html"');
     if (CODE_PAGES.includes(f)) {
+      // Right after the content it redraws, so before the mocks' page scripts bind to it.
       const script = '<script src="assets/demo-code.js"></script>\n';
-      const shell = '<script src="shell.js"></script>';
-      src = src.includes(shell) ? src.replace(shell, script + shell) : src.replace(/<\/body>/, `${script}</body>`);
-      // The open file in the file tree is marked by its fill alone.
-      src = src.replace(' shadow-[inset_3px_0_0_var(--color-primary)]', '');
+      const after = src.includes('</main>') ? '</main>' : '</pre>';
+      src = src.replace(after, `${after}\n${script}`);
     }
     pages++;
   }
   fs.writeFileSync(path.join(OUT, f), src);
 }
 
-const index = fs.readFileSync(path.join(MOCKS, 'index.html'), 'utf8');
 const groups = [...index.matchAll(/<section aria-labelledby="g-[^"]+">([\s\S]*?)<\/section>/g)].map(([, body]) => ({
   title: body.match(/<h2[^>]*>([^<]+)<\/h2>/)[1].trim(),
   screens: [...body.matchAll(/<a href="([^"]+\.html)"[^>]*>\s*<p[^>]*>([^<]*)<\/p>\s*<h3[^>]*>([^<]+)<\/h3>/g)].map(([, file, route, title]) => ({

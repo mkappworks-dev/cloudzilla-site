@@ -129,7 +129,7 @@
       },
       {
         "file": "refs.html",
-        "route": "/{owner}/{repo}/refs",
+        "route": "/{owner}/{repo}/refs · /refs/tags",
         "title": "Branches and tags"
       },
       {
@@ -239,7 +239,7 @@
       },
       {
         "file": "pr_conflicts.html",
-        "route": "/{owner}/{repo}/pulls/{n}/conflicts",
+        "route": "/{owner}/{repo}/pulls/{n}/resolve-conflicts",
         "title": "Resolve conflicts"
       },
       {
@@ -481,11 +481,6 @@
         "file": "org_settings.html",
         "route": "/orgs/{org}/settings",
         "title": "Organization settings"
-      },
-      {
-        "file": "org_team.html",
-        "route": "/orgs/{org}/teams/{slug}",
-        "title": "Team"
       },
       {
         "file": "topic.html",

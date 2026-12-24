@@ -2,6 +2,7 @@
 <html lang="en" class="dark">
 <head>
 <meta name="robots" content="noindex" />
+<style>[data-masked="on"] { -webkit-text-security: disc; }</style>
 <link rel="expect" href="#cz-demo-end" blocking="render" />
 <script>(function () { var t = null; try { t = localStorage.getItem('cz-site-theme'); } catch (e) {} if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; document.documentElement.className = t; })();</script>
 <meta charset="UTF-8" />
@@ -56,7 +57,7 @@
     var SHA = { success: '9c8e2a4', failure: '0cfa3e4', running: '7d1e0a2', none: 'a03d5b8' };
 
     function commitRow(s) {
-      return '<li class="px-4 py-3 flex items-center gap-3 hover:bg-muted/40"><div class="min-w-0 flex-1">' +
+      return '<li class="px-4 py-3 flex items-center gap-3 hover:bg-accent"><div class="min-w-0 flex-1">' +
         '<p class="text-[13.5px] font-medium truncate"><a href="#" class="hover:underline">' + SUBJECT[s] + '</a></p>' +
         '<p class="mt-0.5 text-[12px] text-muted-foreground">daisy committed 5 hours ago</p></div>' + ci(s, 14) +
         '<a href="#" class="font-mono text-[12px] px-1.5 py-0.5 bg-muted border border-border rounded-sm hover:text-foreground">' + SHA[s] + '</a></li>';

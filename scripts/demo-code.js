@@ -1,15 +1,14 @@
-// Makes the demo's code pages browsable. The mocks link every file to one blob.html and every folder to one tree.html;
-// here those links carry `?path=`, and the page draws that path from window.CZ_FILES (scripts/demo-files.mjs).
-// Runs before the mocks' own scripts, so the file tree, the finder and the editor bind to what is drawn here.
+// Fills the demo's code pages from window.CZ_FILES (scripts/demo-files.mjs). The mocks' code-nav.js browses the tree but
+// only has placeholder contents; sync-demo.mjs hooks it to call czDrawCode for each file it shows.
 (function () {
   var asks = new URLSearchParams(location.search), ref = asks.get('ref') === window.CZ_BRANCH ? window.CZ_BRANCH : null;
   var FILES = ref ? Object.assign({}, window.CZ_FILES, window.CZ_BRANCH_FILES) : window.CZ_FILES, PATHS = Object.keys(FILES);
   if (ref) PATHS.sort();
-  var MOCK_FILE = 'internal/router/router.go', MOCK_DIR = 'internal/view/pages';
+  window.CZ_PATHS = PATHS;
+  var MOCK_FILE = 'internal/router/router.go';
   var page = location.pathname.split('/').pop().replace(/\.html$/, '');
-  var asked = asks.get('path');
-  var path = asked || (page === 'tree' ? MOCK_DIR : page === 'repo' ? '' : MOCK_FILE);
-  var main = document.querySelector('main') || document.body;
+  var path = asks.get('path') || MOCK_FILE;
+  var main;
   var $ = function (sel, el) { return (el || document).querySelector(sel); };
 
   function href(to, p) {
@@ -19,18 +18,6 @@
     return to + '.html?path=' + p + at + (to === 'blob' && /\.md$/.test(p) ? '&state=markdown' : '');
   }
   function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
-  // The entries directly inside a folder, folders first.
-  function entries(dir) {
-    var dirs = [], files = [], base = dir ? dir + '/' : '';
-    PATHS.forEach(function (p) {
-      if (p.indexOf(base) !== 0) return;
-      var name = p.slice(base.length).split('/')[0], full = base + name;
-      if (full === p) files.push({ name: name, path: p, info: FILES[p] });
-      else if (!dirs.some(function (d) { return d.name === name; })) dirs.push({ name: name, path: full, dir: true, info: FILES[p] });
-    });
-    return dirs.concat(files);
-  }
-
   var KEYWORDS = /^(package|import|func|return|if|else|for|range|var|const|type|struct|interface|defer|nil|templ|module|go|require|name|on|jobs|steps|uses|run|with|needs|permissions|CREATE|TABLE|INDEX|ON|INSERT|INTO|SELECT|FROM|NOT|NULL|PRIMARY|KEY|REFERENCES|DELETE|CASCADE|UNIQUE)$/;
   var TOKENS = /(\/\/.*|\/\*.*?\*\/)|("(?:[^"\\]|\\.)*")|([A-Za-z_][\w-]*)(?=(\()?)/g;
   function paint(line, file) {
@@ -64,122 +51,6 @@
       }).join('') + '</table>';
       return '<p>' + inline(b) + '</p>';
     }).join('');
-  }
-
-  // As in the app (static/file_tree.js), session cookies keep the open folders and a hidden panel from page to page.
-  function cookie(name) { var m = document.cookie.match(new RegExp('(?:^|; )' + name + '=([^;]*)')); return m ? decodeURIComponent(m[1]) : ''; }
-  function keep(name, value) { document.cookie = name + '=' + encodeURIComponent(value) + '; path=/demo/app; SameSite=Lax'; }
-  function openDirs() { try { return JSON.parse(cookie('cz_tree_open') || '[]'); } catch (e) { return []; } }
-  function without(dir) { return openDirs().filter(function (d) { return d !== dir && d.indexOf(dir + '/') !== 0; }); }
-  function isOpen(dir) { return path === dir || path.indexOf(dir + '/') === 0 || openDirs().indexOf(dir) >= 0; }
-  function setOpen(li, open) {
-    $(':scope > ol', li).hidden = !open;
-    li.setAttribute('aria-expanded', String(open));
-    $('[data-tree-toggle] svg', li).classList.toggle('rotate-90', open);
-  }
-  function rememberSidebar() {
-    var tree = $('[data-file-tree]');
-    if (!tree) return;
-    var dirs = tree.querySelectorAll('[data-tree-dir]');
-    var save = function () {
-      var open = openDirs();
-      dirs.forEach(function (li) { if (li.getAttribute('aria-expanded') === 'true' && open.indexOf(li.dataset.path) < 0) open.push(li.dataset.path); });
-      keep('cz_tree_open', JSON.stringify(open));
-    };
-    save();
-    document.addEventListener('click', function (e) {
-      var b = e.target.closest('[data-tree-toggle], [data-tree-expand], [data-tree-collapse], [data-tree-hide], [data-tree-show]');
-      if (!b) return;
-      var li = b.closest('[data-tree-dir]');
-      if (b.matches('[data-tree-collapse]')) keep('cz_tree_open', '[]');
-      else if (li && li.getAttribute('aria-expanded') !== 'true') keep('cz_tree_open', JSON.stringify(without(li.dataset.path)));
-      else if (li || b.matches('[data-tree-expand]')) save();
-      // On phones the hide button only folds the panel away for this page.
-      else if (b.matches('[data-tree-show]') || innerWidth >= 768) keep('cz_tree_hidden', b.matches('[data-tree-hide]') ? '1' : '0');
-    });
-    if (cookie('cz_tree_hidden') === '1') document.addEventListener('DOMContentLoaded', function () { $('[data-tree-hide]', tree).click(); });
-  }
-
-  function drawCrumbs() {
-    var h1 = $('h1', main), links = h1.querySelectorAll('a'), sep = h1.querySelector('span'), n = 0;
-    while (links[n] && links[n].getAttribute('href') !== 'repo.html') n++;
-    var plain = links[n], last = links[links.length - 1], keep = [];
-    links.forEach(function (a, i) { if (i <= n) { if (i) keep.push(sep.cloneNode(true)); keep.push(a); } });
-    var parts = path.split('/');
-    parts.forEach(function (name, i) {
-      var end = i === parts.length - 1, a = (end ? last : plain).cloneNode(true), full = parts.slice(0, i + 1).join('/');
-      a.textContent = name;
-      a.setAttribute('href', href(end && page !== 'tree' ? 'blob' : 'tree', full));
-      keep.push(sep.cloneNode(true), a);
-    });
-    h1.replaceChildren.apply(h1, keep);
-  }
-
-  function drawSidebar() {
-    var root = $('[data-file-tree] ol[role=tree]');
-    if (!root) return;
-    var dirLi = $('[data-tree-dir]', root), fileLi = $('li[data-name="Makefile"]', root), on = $('a[aria-current]', root);
-    var onClass = on && on.className;
-    function build(dir, depth) {
-      return entries(dir).map(function (e) {
-        var li = (e.dir ? dirLi : fileLi).cloneNode(true), a = $('a', li);
-        li.dataset.name = e.name;
-        $('span.truncate', li).textContent = e.name;
-        a.setAttribute('href', href(e.dir ? 'tree' : 'blob', e.path));
-        (e.dir ? li.firstElementChild : a).style.paddingLeft = 8 + depth * 12 + 'px';
-        if (e.dir) {
-          var kids = $('ol', li);
-          li.dataset.path = e.path;
-          kids.replaceChildren.apply(kids, build(e.path, depth + 1));
-          setOpen(li, isOpen(e.path));
-        } else if (e.path === path && onClass) {
-          a.className = onClass;
-          a.setAttribute('aria-current', 'page');
-        }
-        return li;
-      });
-    }
-    root.replaceChildren.apply(root, build('', 0));
-  }
-
-  // The mock's own folder page, opened from the screen list, keeps its content; only its links and open folders change.
-  function wireFolder() {
-    document.querySelectorAll('[data-file-tree] li[data-name]').forEach(function (li) {
-      var names = [], dir = li.hasAttribute('data-tree-dir');
-      for (var el = li; el; el = el.parentElement.closest('li[data-name]')) names.unshift(el.dataset.name);
-      var full = names.join('/');
-      $('a', li).setAttribute('href', href(dir ? 'tree' : 'blob', full));
-      if (dir) { li.dataset.path = full; setOpen(li, li.getAttribute('aria-expanded') === 'true' || isOpen(full)); }
-    });
-    document.querySelectorAll('[data-tree-listing] tbody a').forEach(function (a) {
-      var dir = a.getAttribute('href') === 'tree.html';
-      a.setAttribute('href', href(dir ? 'tree' : 'blob', (dir ? 'internal/view/' : MOCK_DIR + '/') + a.textContent.trim()));
-    });
-  }
-
-  function drawFolder() {
-    var body = $('[data-tree-listing] tbody'), rows = body.querySelectorAll('tr');
-    var find = function (to) { return Array.prototype.find.call(rows, function (r) { return $('a[href="' + to + '"]', r); }); };
-    var dirRow = find('tree.html'), fileRow = find('blob.html');
-    function list(items) {
-      body.replaceChildren.apply(body, items.map(function (e) {
-        var row = (e.dir ? dirRow : fileRow).cloneNode(true), a = $('a', row);
-        a.textContent = e.name;
-        a.setAttribute('href', href(e.dir ? 'tree' : 'blob', e.path));
-        $('td:last-child span', row).textContent = e.info[0];
-        $('time', row).textContent = e.info[1];
-        return row;
-      }));
-    }
-    if (asked) list(entries(path));
-    main.querySelectorAll('a[href*="?dir="]').forEach(function (a) { a.setAttribute('href', a.getAttribute('href').replace(MOCK_DIR, path)); });
-    var finder = $('#file-finder'), first = Array.prototype.slice.call(rows);
-    if (!asked) wireFolder();
-    finder.addEventListener('input', function () {
-      var q = finder.value.toLowerCase();
-      if (!q && !asked) body.replaceChildren.apply(body, first);
-      else list(q ? PATHS.filter(function (p) { return p.toLowerCase().indexOf(q) >= 0; }).map(function (p) { return { name: p, path: p, info: FILES[p] }; }) : entries(path));
-    });
   }
 
   function drawFinder() {
@@ -302,18 +173,22 @@
     menu.replaceWith(rest, here);
   }
 
+  // code-nav.js swaps <main> between files without a reload, so this runs again for each one.
+  window.czDrawCode = function (shown, kind) {
+    main = $('main') || document.body;
+    page = kind;
+    path = shown || MOCK_FILE;
+    if (kind === 'tree' || kind === 'repo') return;
+    if (ref) nameBranch();
+    if (path === MOCK_FILE && !ref) return;
+    rename();
+    if (path !== MOCK_FILE) drawFile(FILES[path] || ['Not in this demo', '', 'The demo has no contents for this file.\n']);
+  };
+
+  main = $('main') || document.body;
   if (page === 'pr_files') {
     ref = window.CZ_BRANCH;
     main.querySelectorAll('.diff-file-header a[href="blob.html"]').forEach(function (a) { a.setAttribute('href', href('blob', $('bdi', a.parentElement).textContent.trim())); });
-    return;
-  }
-  if (ref) nameBranch();
-  if (page === 'repo') return drawFinder();
-  if (page === 'tree') { drawCrumbs(); if (asked) drawSidebar(); drawFolder(); rememberSidebar(); document.title = document.title.replace(MOCK_DIR, path); return; }
-  drawSidebar();
-  rememberSidebar();
-  if (path === MOCK_FILE) { if (page === 'blob' || page === 'blame') drawCrumbs(); if (ref) rename(); return; }
-  if (page === 'blob' || page === 'blame') drawCrumbs();
-  rename();
-  drawFile(FILES[path] || ['Not in this demo', '', 'The demo has no contents for this file.\n']);
+  } else if (page === 'repo') drawFinder();
+  else if (page === 'raw' || page === 'edit_file') window.czDrawCode(asks.get('path'), page);
 })();

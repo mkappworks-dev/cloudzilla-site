@@ -2,6 +2,7 @@
 <html lang="en" class="dark">
 <head>
 <meta name="robots" content="noindex" />
+<style>[data-masked="on"] { -webkit-text-security: disc; }</style>
 <link rel="expect" href="#cz-demo-end" blocking="render" />
 <script>(function () { var t = null; try { t = localStorage.getItem('cz-site-theme'); } catch (e) {} if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; document.documentElement.className = t; })();</script>
 <meta charset="UTF-8" />
@@ -58,7 +59,7 @@
       <h1 class="mt-1 text-xl font-semibold tracking-tight">Thread muted</h1>
       <p class="mt-2 text-[13px] text-muted-foreground">You won't hear about mkappworks/cloudzilla#341 again unless it's addressed to you. Subscribe from the thread's sidebar to undo this.</p>
     </div>
-      <a href="account_settings.html#notifications" class="inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors border border-input bg-transparent hover:bg-accent hover:text-accent-foreground h-9 px-4 text-sm w-full">Notification settings</a>
+      <a href="account_settings.html#notifications" class="inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors border border-input bg-card hover:bg-accent hover:text-accent-foreground h-9 px-4 text-sm w-full">Notification settings</a>
     </div>
     <div id="done-all" hidden>
       <div class="text-center mb-6">
@@ -67,7 +68,7 @@
       <h1 class="mt-1 text-xl font-semibold tracking-tight">Notification email is off</h1>
       <p class="mt-2 text-[13px] text-muted-foreground">Turn it back on from your notification settings.</p>
     </div>
-      <a href="account_settings.html#notifications" class="inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors border border-input bg-transparent hover:bg-accent hover:text-accent-foreground h-9 px-4 text-sm w-full">Notification settings</a>
+      <a href="account_settings.html#notifications" class="inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors border border-input bg-card hover:bg-accent hover:text-accent-foreground h-9 px-4 text-sm w-full">Notification settings</a>
     </div>
     <div id="invalid" hidden>
       <div class="text-center mb-6">
@@ -76,7 +77,7 @@
       <h1 class="mt-1 text-xl font-semibold tracking-tight">This unsubscribe link isn't valid</h1>
       <p class="mt-2 text-[13px] text-muted-foreground">It may have been cut short by your mail app. You can change what you hear about from your notification settings.</p>
     </div>
-      <a href="login.html" class="inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors border border-input bg-transparent hover:bg-accent hover:text-accent-foreground h-9 px-4 text-sm w-full">Sign in</a>
+      <a href="login.html" class="inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors border border-input bg-card hover:bg-accent hover:text-accent-foreground h-9 px-4 text-sm w-full">Sign in</a>
     </div>
   </div>
 </main>

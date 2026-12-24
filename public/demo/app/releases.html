@@ -2,6 +2,7 @@
 <html lang="en" class="dark">
 <head>
 <meta name="robots" content="noindex" />
+<style>[data-masked="on"] { -webkit-text-security: disc; }</style>
 <link rel="expect" href="#cz-demo-end" blocking="render" />
 <script>(function () { var t = null; try { t = localStorage.getItem('cz-site-theme'); } catch (e) {} if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; document.documentElement.className = t; })();</script>
 <meta charset="UTF-8" />
@@ -38,34 +39,34 @@
     </a>
   </section>
 
-  <div class="grid grid-cols-1 lg:grid-cols-[200px_1fr] gap-8">
+  <div class="grid grid-cols-1 lg:grid-cols-[224px_1fr] gap-8">
     <nav aria-label="Release versions" class="lg:sticky lg:top-20 lg:self-start lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto">
       <details class="group lg:hidden rounded-md border border-border bg-card px-3 py-2 text-[13px]" id="versions-small"><summary class="flex items-center justify-between gap-2 cursor-pointer font-medium list-none [&::-webkit-details-marker]:hidden">Versions (8)<svg class="shrink-0 text-muted-foreground transition-transform group-open:rotate-180 motion-reduce:transition-none" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"></path></svg></summary><ul class="mt-2 space-y-0.5 text-[13px]"><li><a href="#rel-v0-3-0" class="block px-2 py-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/50"><span class="font-mono text-foreground break-all">v0.3.0</span> <span class="text-[10px]">Draft</span><span class="block text-[11px]">Not published</span></a></li><li><a href="#rel-v0-2-0" class="block px-2 py-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/50"><span class="font-mono text-foreground break-all">v0.2.0</span> <span class="text-[10px] text-success">Latest</span><span class="block text-[11px]">May 12, 2026 · 1,300 ↓</span></a></li><li><a href="#rel-v0-1-5" class="block px-2 py-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/50"><span class="font-mono text-foreground break-all">v0.1.5</span> <span class="text-[10px] text-warning">Pre</span><span class="block text-[11px]">Apr 8, 2026 · 1 ↓</span></a></li><li><a href="#rel-v0-1-4" class="block px-2 py-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/50"><span class="font-mono text-foreground break-all">v0.1.4</span><span class="block text-[11px]">Mar 19, 2026 · 812 ↓</span></a></li><li><a href="#rel-v0-1-3" class="block px-2 py-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/50"><span class="font-mono text-foreground break-all">v0.1.3</span><span class="block text-[11px]">Feb 27, 2026 · 640 ↓</span></a></li><li><a href="#rel-v0-1-2" class="block px-2 py-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/50"><span class="font-mono text-foreground break-all">v0.1.2</span><span class="block text-[11px]">Feb 2, 2026</span></a></li><li><a href="#rel-v0-1-1" class="block px-2 py-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/50"><span class="font-mono text-foreground break-all">v0.1.1</span><span class="block text-[11px]">Jan 14, 2026 · 205 ↓</span></a></li><li><a href="#rel-v0-1-0" class="block px-2 py-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/50"><span class="font-mono text-foreground break-all">v0.1.0</span><span class="block text-[11px]">Dec 20, 2025 · 3,120 ↓</span></a></li></ul></details>
-      <div class="hidden lg:block">
-        <p class="font-mono text-xs text-muted-foreground uppercase tracking-wider mb-2">Versions</p>
-        <ul class="space-y-0.5 text-[13px]"><li><a href="#rel-v0-3-0" class="block px-2 py-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/50"><span class="font-mono text-foreground break-all">v0.3.0</span> <span class="text-[10px]">Draft</span><span class="block text-[11px]">Not published</span></a></li><li><a href="#rel-v0-2-0" class="block px-2 py-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/50"><span class="font-mono text-foreground break-all">v0.2.0</span> <span class="text-[10px] text-success">Latest</span><span class="block text-[11px]">May 12, 2026 · 1,300 ↓</span></a></li><li><a href="#rel-v0-1-5" class="block px-2 py-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/50"><span class="font-mono text-foreground break-all">v0.1.5</span> <span class="text-[10px] text-warning">Pre</span><span class="block text-[11px]">Apr 8, 2026 · 1 ↓</span></a></li><li><a href="#rel-v0-1-4" class="block px-2 py-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/50"><span class="font-mono text-foreground break-all">v0.1.4</span><span class="block text-[11px]">Mar 19, 2026 · 812 ↓</span></a></li><li><a href="#rel-v0-1-3" class="block px-2 py-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/50"><span class="font-mono text-foreground break-all">v0.1.3</span><span class="block text-[11px]">Feb 27, 2026 · 640 ↓</span></a></li><li><a href="#rel-v0-1-2" class="block px-2 py-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/50"><span class="font-mono text-foreground break-all">v0.1.2</span><span class="block text-[11px]">Feb 2, 2026</span></a></li><li><a href="#rel-v0-1-1" class="block px-2 py-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/50"><span class="font-mono text-foreground break-all">v0.1.1</span><span class="block text-[11px]">Jan 14, 2026 · 205 ↓</span></a></li><li><a href="#rel-v0-1-0" class="block px-2 py-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/50"><span class="font-mono text-foreground break-all">v0.1.0</span><span class="block text-[11px]">Dec 20, 2025 · 3,120 ↓</span></a></li></ul>
+      <div class="hidden lg:block rounded-md border border-border bg-card">
+        <p class="border-b border-border px-3 py-2 text-[12px] font-medium text-foreground">Versions <span class="ml-1 font-mono font-normal text-muted-foreground">8</span></p>
+        <ul class="p-1.5 space-y-0.5 text-[13px]"><li><a href="#rel-v0-3-0" class="block px-2 py-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/50"><span class="font-mono text-foreground break-all">v0.3.0</span> <span class="text-[10px]">Draft</span><span class="block text-[11px]">Not published</span></a></li><li><a href="#rel-v0-2-0" class="block px-2 py-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/50"><span class="font-mono text-foreground break-all">v0.2.0</span> <span class="text-[10px] text-success">Latest</span><span class="block text-[11px]">May 12, 2026 · 1,300 ↓</span></a></li><li><a href="#rel-v0-1-5" class="block px-2 py-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/50"><span class="font-mono text-foreground break-all">v0.1.5</span> <span class="text-[10px] text-warning">Pre</span><span class="block text-[11px]">Apr 8, 2026 · 1 ↓</span></a></li><li><a href="#rel-v0-1-4" class="block px-2 py-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/50"><span class="font-mono text-foreground break-all">v0.1.4</span><span class="block text-[11px]">Mar 19, 2026 · 812 ↓</span></a></li><li><a href="#rel-v0-1-3" class="block px-2 py-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/50"><span class="font-mono text-foreground break-all">v0.1.3</span><span class="block text-[11px]">Feb 27, 2026 · 640 ↓</span></a></li><li><a href="#rel-v0-1-2" class="block px-2 py-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/50"><span class="font-mono text-foreground break-all">v0.1.2</span><span class="block text-[11px]">Feb 2, 2026</span></a></li><li><a href="#rel-v0-1-1" class="block px-2 py-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/50"><span class="font-mono text-foreground break-all">v0.1.1</span><span class="block text-[11px]">Jan 14, 2026 · 205 ↓</span></a></li><li><a href="#rel-v0-1-0" class="block px-2 py-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/50"><span class="font-mono text-foreground break-all">v0.1.0</span><span class="block text-[11px]">Dec 20, 2025 · 3,120 ↓</span></a></li></ul>
       </div>
     </nav>
     <section class="space-y-4 min-w-0" aria-labelledby="rel-list">
     <h2 id="rel-list" class="sr-only">Releases</h2>
-    <article id="rel-v0-3-0" class="rounded-md border border-border bg-card overflow-hidden relative hover:bg-muted/20 cursor-pointer transition-[padding-left] duration-150 hover:pl-1.5 before:content-[''] before:absolute before:left-0 before:top-2 before:bottom-2 before:w-[2px] before:bg-foreground before:rounded-xs before:opacity-0 hover:before:opacity-100 before:transition-opacity scroll-mt-20">
+    <article id="rel-v0-3-0" class="rounded-md border border-border bg-card overflow-hidden relative hover:bg-accent cursor-pointer scroll-mt-20">
       <div class="grid sm:grid-cols-[180px_1fr] gap-0">
-        <aside class="border-b sm:border-b-0 sm:border-r border-border p-5 bg-card"><p class="font-mono text-xs text-muted-foreground uppercase tracking-wider">Status</p><p class="mt-1 text-[13px] text-muted-foreground">Not yet published</p></aside>
+        <aside class="border-b sm:border-b-0 sm:border-r border-border p-5"><p class="font-mono text-xs text-muted-foreground uppercase tracking-wider">Status</p><p class="mt-1 text-[13px] text-muted-foreground">Not yet published</p></aside>
         <div class="p-5 min-w-0">
           <div class="flex flex-wrap items-center gap-2">
             <a href="release_detail.html" class="text-lg font-semibold tracking-tight hover:underline after:absolute after:inset-0">v0.3.0 — Phase 16 perf</a>
             <code class="font-mono px-2 py-0.5 bg-muted text-foreground border border-border rounded-sm text-[12px]">v0.3.0</code>
-            <span class="inline-flex items-center gap-1.5 h-[22px] px-2 rounded-full border text-xs font-medium bg-muted text-muted-foreground border-transparent">Draft</span>
+            <span class="inline-flex items-center gap-1.5 h-[22px] px-2 rounded-full border text-xs font-medium bg-foreground/8 text-foreground/75 border-foreground/15">Draft</span>
           </div>
           <p class="mt-1.5 flex flex-wrap items-center gap-x-2 text-[12px] text-muted-foreground"><span>malith</span><span aria-hidden="true">·</span><span>Source code only</span></p>
-          <div class="relative z-10 mt-3 flex flex-wrap items-center gap-2"><a href="release_detail.html#draft" class="inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors border border-input bg-transparent hover:bg-accent hover:text-accent-foreground h-8 px-3 text-[13px]">Edit</a><button type="button" onclick="czPublish()" class="inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors bg-primary text-primary-foreground hover:bg-primary/90 h-8 px-3 text-[13px]">Publish</button></div>
+          <div class="relative z-10 mt-3 flex flex-wrap items-center gap-2"><a href="release_detail.html#draft" class="inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors border border-input bg-card hover:bg-accent hover:text-accent-foreground h-8 px-3 text-[13px]">Edit</a><button type="button" onclick="czPublish()" class="inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors bg-primary text-primary-foreground hover:bg-primary/90 h-8 px-3 text-[13px]">Publish</button></div>
           <div class="mt-3 prose prose-sm dark:prose-invert max-w-none [&_a]:relative [&_a]:z-10 [&_:is(h1,h2,h3)]:text-base"><p>Rough notes for the next release; targeting end of June.</p></div><ul class="mt-3 flex flex-col gap-1 text-[12px] text-muted-foreground" aria-label="Files"><li class="flex flex-wrap items-center gap-x-2"><a href="tree.html" class="relative z-10 font-mono text-foreground min-w-0 truncate hover:underline">Source code (zip)</a><span>generated from v0.3.0</span></li></ul>
         </div>
       </div>
     </article>
-    <article id="rel-v0-2-0" class="rounded-md border border-border bg-card overflow-hidden relative hover:bg-muted/20 cursor-pointer transition-[padding-left] duration-150 hover:pl-1.5 before:content-[''] before:absolute before:left-0 before:top-2 before:bottom-2 before:w-[2px] before:bg-foreground before:rounded-xs before:opacity-0 hover:before:opacity-100 before:transition-opacity scroll-mt-20">
+    <article id="rel-v0-2-0" class="rounded-md border border-border bg-card overflow-hidden relative hover:bg-accent cursor-pointer scroll-mt-20">
       <div class="grid sm:grid-cols-[180px_1fr] gap-0">
-        <aside class="border-b sm:border-b-0 sm:border-r border-border p-5 bg-card"><p class="font-mono text-xs text-muted-foreground uppercase tracking-wider">Published</p><p class="mt-1 text-[13px] text-muted-foreground"><time datetime="2026-05-12T09:30:00Z">May 12, 2026</time></p></aside>
+        <aside class="border-b sm:border-b-0 sm:border-r border-border p-5"><p class="font-mono text-xs text-muted-foreground uppercase tracking-wider">Published</p><p class="mt-1 text-[13px] text-muted-foreground"><time datetime="2026-05-12T09:30:00Z">May 12, 2026</time></p></aside>
         <div class="p-5 min-w-0">
           <div class="flex flex-wrap items-center gap-2">
             <a href="release_detail.html" class="text-lg font-semibold tracking-tight hover:underline after:absolute after:inset-0">Phase 15.3 — Dependency graph</a>
@@ -77,9 +78,9 @@
         </div>
       </div>
     </article>
-    <article id="rel-v0-1-5" class="rounded-md border border-border bg-card overflow-hidden relative hover:bg-muted/20 cursor-pointer transition-[padding-left] duration-150 hover:pl-1.5 before:content-[''] before:absolute before:left-0 before:top-2 before:bottom-2 before:w-[2px] before:bg-foreground before:rounded-xs before:opacity-0 hover:before:opacity-100 before:transition-opacity scroll-mt-20">
+    <article id="rel-v0-1-5" class="rounded-md border border-border bg-card overflow-hidden relative hover:bg-accent cursor-pointer scroll-mt-20">
       <div class="grid sm:grid-cols-[180px_1fr] gap-0">
-        <aside class="border-b sm:border-b-0 sm:border-r border-border p-5 bg-card"><p class="font-mono text-xs text-muted-foreground uppercase tracking-wider">Published</p><p class="mt-1 text-[13px] text-muted-foreground"><time datetime="2026-04-08T09:30:00Z">Apr 8, 2026</time></p></aside>
+        <aside class="border-b sm:border-b-0 sm:border-r border-border p-5"><p class="font-mono text-xs text-muted-foreground uppercase tracking-wider">Published</p><p class="mt-1 text-[13px] text-muted-foreground"><time datetime="2026-04-08T09:30:00Z">Apr 8, 2026</time></p></aside>
         <div class="p-5 min-w-0">
           <div class="flex flex-wrap items-center gap-2">
             <a href="release_detail.html" class="text-lg font-semibold tracking-tight hover:underline after:absolute after:inset-0">v0.1.5 — Wiki rework</a>
@@ -91,9 +92,9 @@
         </div>
       </div>
     </article>
-    <article id="rel-v0-1-4" class="rounded-md border border-border bg-card overflow-hidden relative hover:bg-muted/20 cursor-pointer transition-[padding-left] duration-150 hover:pl-1.5 before:content-[''] before:absolute before:left-0 before:top-2 before:bottom-2 before:w-[2px] before:bg-foreground before:rounded-xs before:opacity-0 hover:before:opacity-100 before:transition-opacity scroll-mt-20">
+    <article id="rel-v0-1-4" class="rounded-md border border-border bg-card overflow-hidden relative hover:bg-accent cursor-pointer scroll-mt-20">
       <div class="grid sm:grid-cols-[180px_1fr] gap-0">
-        <aside class="border-b sm:border-b-0 sm:border-r border-border p-5 bg-card"><p class="font-mono text-xs text-muted-foreground uppercase tracking-wider">Published</p><p class="mt-1 text-[13px] text-muted-foreground"><time datetime="2026-03-19T09:30:00Z">Mar 19, 2026</time></p></aside>
+        <aside class="border-b sm:border-b-0 sm:border-r border-border p-5"><p class="font-mono text-xs text-muted-foreground uppercase tracking-wider">Published</p><p class="mt-1 text-[13px] text-muted-foreground"><time datetime="2026-03-19T09:30:00Z">Mar 19, 2026</time></p></aside>
         <div class="p-5 min-w-0">
           <div class="flex flex-wrap items-center gap-2">
             <a href="release_detail.html" class="text-lg font-semibold tracking-tight hover:underline after:absolute after:inset-0">v0.1.4</a>
@@ -105,9 +106,9 @@
         </div>
       </div>
     </article>
-    <article id="rel-v0-1-3" class="rounded-md border border-border bg-card overflow-hidden relative hover:bg-muted/20 cursor-pointer transition-[padding-left] duration-150 hover:pl-1.5 before:content-[''] before:absolute before:left-0 before:top-2 before:bottom-2 before:w-[2px] before:bg-foreground before:rounded-xs before:opacity-0 hover:before:opacity-100 before:transition-opacity scroll-mt-20">
+    <article id="rel-v0-1-3" class="rounded-md border border-border bg-card overflow-hidden relative hover:bg-accent cursor-pointer scroll-mt-20">
       <div class="grid sm:grid-cols-[180px_1fr] gap-0">
-        <aside class="border-b sm:border-b-0 sm:border-r border-border p-5 bg-card"><p class="font-mono text-xs text-muted-foreground uppercase tracking-wider">Published</p><p class="mt-1 text-[13px] text-muted-foreground"><time datetime="2026-02-27T09:30:00Z">Feb 27, 2026</time></p></aside>
+        <aside class="border-b sm:border-b-0 sm:border-r border-border p-5"><p class="font-mono text-xs text-muted-foreground uppercase tracking-wider">Published</p><p class="mt-1 text-[13px] text-muted-foreground"><time datetime="2026-02-27T09:30:00Z">Feb 27, 2026</time></p></aside>
         <div class="p-5 min-w-0">
           <div class="flex flex-wrap items-center gap-2">
             <a href="release_detail.html" class="text-lg font-semibold tracking-tight hover:underline after:absolute after:inset-0">v0.1.3 — LFS quotas</a>
@@ -119,9 +120,9 @@
         </div>
       </div>
     </article>
-    <article id="rel-v0-1-2" class="rounded-md border border-border bg-card overflow-hidden relative hover:bg-muted/20 cursor-pointer transition-[padding-left] duration-150 hover:pl-1.5 before:content-[''] before:absolute before:left-0 before:top-2 before:bottom-2 before:w-[2px] before:bg-foreground before:rounded-xs before:opacity-0 hover:before:opacity-100 before:transition-opacity scroll-mt-20">
+    <article id="rel-v0-1-2" class="rounded-md border border-border bg-card overflow-hidden relative hover:bg-accent cursor-pointer scroll-mt-20">
       <div class="grid sm:grid-cols-[180px_1fr] gap-0">
-        <aside class="border-b sm:border-b-0 sm:border-r border-border p-5 bg-card"><p class="font-mono text-xs text-muted-foreground uppercase tracking-wider">Published</p><p class="mt-1 text-[13px] text-muted-foreground"><time datetime="2026-02-02T09:30:00Z">Feb 2, 2026</time></p></aside>
+        <aside class="border-b sm:border-b-0 sm:border-r border-border p-5"><p class="font-mono text-xs text-muted-foreground uppercase tracking-wider">Published</p><p class="mt-1 text-[13px] text-muted-foreground"><time datetime="2026-02-02T09:30:00Z">Feb 2, 2026</time></p></aside>
         <div class="p-5 min-w-0">
           <div class="flex flex-wrap items-center gap-2">
             <a href="release_detail.html" class="text-lg font-semibold tracking-tight hover:underline after:absolute after:inset-0">v0.1.2</a>
@@ -133,9 +134,9 @@
         </div>
       </div>
     </article>
-    <article id="rel-v0-1-1" class="rounded-md border border-border bg-card overflow-hidden relative hover:bg-muted/20 cursor-pointer transition-[padding-left] duration-150 hover:pl-1.5 before:content-[''] before:absolute before:left-0 before:top-2 before:bottom-2 before:w-[2px] before:bg-foreground before:rounded-xs before:opacity-0 hover:before:opacity-100 before:transition-opacity scroll-mt-20">
+    <article id="rel-v0-1-1" class="rounded-md border border-border bg-card overflow-hidden relative hover:bg-accent cursor-pointer scroll-mt-20">
       <div class="grid sm:grid-cols-[180px_1fr] gap-0">
-        <aside class="border-b sm:border-b-0 sm:border-r border-border p-5 bg-card"><p class="font-mono text-xs text-muted-foreground uppercase tracking-wider">Published</p><p class="mt-1 text-[13px] text-muted-foreground"><time datetime="2026-01-14T09:30:00Z">Jan 14, 2026</time></p></aside>
+        <aside class="border-b sm:border-b-0 sm:border-r border-border p-5"><p class="font-mono text-xs text-muted-foreground uppercase tracking-wider">Published</p><p class="mt-1 text-[13px] text-muted-foreground"><time datetime="2026-01-14T09:30:00Z">Jan 14, 2026</time></p></aside>
         <div class="p-5 min-w-0">
           <div class="flex flex-wrap items-center gap-2">
             <a href="release_detail.html" class="text-lg font-semibold tracking-tight hover:underline after:absolute after:inset-0">v0.1.1</a>
@@ -147,9 +148,9 @@
         </div>
       </div>
     </article>
-    <article id="rel-v0-1-0" class="rounded-md border border-border bg-card overflow-hidden relative hover:bg-muted/20 cursor-pointer transition-[padding-left] duration-150 hover:pl-1.5 before:content-[''] before:absolute before:left-0 before:top-2 before:bottom-2 before:w-[2px] before:bg-foreground before:rounded-xs before:opacity-0 hover:before:opacity-100 before:transition-opacity scroll-mt-20">
+    <article id="rel-v0-1-0" class="rounded-md border border-border bg-card overflow-hidden relative hover:bg-accent cursor-pointer scroll-mt-20">
       <div class="grid sm:grid-cols-[180px_1fr] gap-0">
-        <aside class="border-b sm:border-b-0 sm:border-r border-border p-5 bg-card"><p class="font-mono text-xs text-muted-foreground uppercase tracking-wider">Published</p><p class="mt-1 text-[13px] text-muted-foreground"><time datetime="2025-12-20T09:30:00Z">Dec 20, 2025</time></p></aside>
+        <aside class="border-b sm:border-b-0 sm:border-r border-border p-5"><p class="font-mono text-xs text-muted-foreground uppercase tracking-wider">Published</p><p class="mt-1 text-[13px] text-muted-foreground"><time datetime="2025-12-20T09:30:00Z">Dec 20, 2025</time></p></aside>
         <div class="p-5 min-w-0">
           <div class="flex flex-wrap items-center gap-2">
             <a href="release_detail.html" class="text-lg font-semibold tracking-tight hover:underline after:absolute after:inset-0">v0.1.0 — First release</a>
@@ -172,7 +173,7 @@
     <h2 id="cz-confirm-title" class="text-base font-semibold tracking-tight mb-1"></h2>
     <p id="cz-confirm-msg" class="text-[13px] text-muted-foreground leading-relaxed mb-5 whitespace-pre-line wrap-anywhere"></p>
     <div class="flex justify-end gap-2">
-      <button type="button" id="cz-confirm-cancel" class="inline-flex items-center justify-center rounded-md text-sm font-medium border border-input bg-transparent hover:bg-accent hover:text-accent-foreground h-9 px-4">Cancel</button>
+      <button type="button" id="cz-confirm-cancel" class="inline-flex items-center justify-center rounded-md text-sm font-medium border border-input bg-card hover:bg-accent hover:text-accent-foreground h-9 px-4">Cancel</button>
       <button type="button" id="cz-confirm-ok" class="inline-flex items-center justify-center rounded-md text-sm font-medium h-9 px-4 bg-primary text-primary-foreground hover:bg-primary/90">Delete</button>
     </div>
   </div>

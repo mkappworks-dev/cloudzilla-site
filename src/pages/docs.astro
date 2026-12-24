@@ -91,6 +91,17 @@ cz pr list`,
 <span class="c-prompt">$</span> cz pr list`,
 };
 
+const cbStack = {
+  copy: `cz stack create feat/store   # on main; commit, then
+cz stack create feat/api     # on feat/store; commit, then
+cz stack submit              # two linked pull requests
+cz stack sync                # after a merge, a restack or new commits below`,
+  html: `<span class="c-prompt">$</span> cz stack create feat/store   <span class="c-comment"># on main; commit, then</span>
+<span class="c-prompt">$</span> cz stack create feat/api     <span class="c-comment"># on feat/store; commit, then</span>
+<span class="c-prompt">$</span> cz stack submit              <span class="c-comment"># two linked pull requests</span>
+<span class="c-prompt">$</span> cz stack sync                <span class="c-comment"># after a merge, a restack or new commits below</span>`,
+};
+
 const cbLfs = {
   copy: `git lfs install
 git lfs track "*.psd"
@@ -125,7 +136,7 @@ cz-admin advisories status`,
 <span class="c-prompt">$</span> cz-admin advisories status`,
 };
 
-// Every setting in v0.9.0's docs/configuration.md; descriptions keep its `code` spans.
+// Every setting in v0.10.0's docs/configuration.md; descriptions keep its `code` spans.
 const codeSpans = (t: string) => t.split('`').map((part, i) => (i % 2 ? `<code class="ic">${part}</code>` : part)).join('');
 
 const description =
@@ -170,6 +181,7 @@ const description =
             </div>
             <div class="dn-group">
               <p class="dn-label">Features</p>
+              <a class="dn-link" href="#stacked-prs">Stacked pull requests</a>
               <a class="dn-link" href="#ci">CI workflows</a>
               <a class="dn-link" href="#packages">Packages</a>
               <a class="dn-link" href="#lfs">Git LFS</a>
@@ -425,6 +437,18 @@ const description =
           <CodeBlock caption="cz" copy={cbCz.copy} html={cbCz.html} />
           <p><code class="ic">cz auth login</code> uses the device flow: it prints a one-time code and a URL, you sign in and approve in a browser (2FA works), and <code class="ic">cz</code> stores the token it's issued in your OS keychain. For CI, set <code class="ic">CZ_HOST</code> and <code class="ic">CZ_TOKEN</code> instead, or pipe a token with <code class="ic">--with-token</code>.</p>
         </section>
+        <section class="docs-section" id="stacked-prs">
+          <h2>Stacked pull requests</h2>
+          <p>A Stack is a chain of open pull requests in one repository, each based on the head branch of the one below. Open a pull request on another one's branch and it joins that Stack. A chain can't fork, forks can't take part, and a pull request based on the default or a protected branch starts fresh.</p>
+          <CodeBlock caption="cz stack" copy={cbStack.copy} html={cbStack.html} />
+          <ul class="dl">
+            <li><strong>Merging</strong> a pull request merges it and every one below it, or nothing. Each is checked with its own reviews, checks and changes.</li>
+            <li><strong>Restacking</strong>: after a merge or close, the server moves the next one's base and replays the commits above it. Approvals carry over when the change to every file is identical; checks run again.</li>
+            <li><strong>Conflicts</strong> mark the pull request <em>Needs restack</em>. Resolve them in the browser, or run <code class="ic">cz stack sync</code>.</li>
+            <li><strong>Force pushes</strong>: a restack rewrites branches, so one that protection blocks from force pushes is left alone, with no admin bypass.</li>
+          </ul>
+        </section>
+
         <section class="docs-section" id="ci">
           <h2>CI workflows</h2>
           <p>Put YAML files in <code class="ic">.cloudzilla/workflows/</code>. They run on <code class="ic">push</code>, <code class="ic">pull_request</code> and <code class="ic">workflow_dispatch</code>, and each job reports a <code class="ic">ci/&lt;job&gt;</code> commit status you can require in branch protection. The syntax is a subset of GitHub Actions: <code class="ic">run</code> steps, <code class="ic">needs</code>, <code class="ic">if</code>, matrices and secrets. <code class="ic">uses</code> actions, <code class="ic">services</code> and <code class="ic">schedule</code> are not supported, and a workflow that has them fails to parse.</p>
@@ -549,13 +573,17 @@ const description =
           <p>Upgrades are a binary (or image tag) swap, followed by a migration run. The server doesn't migrate on its own, so run the bundled CLI after pulling the new version.</p>
           <ol class="docs-steps">
             <li><strong>Back up</strong> first with <code class="ic">cz-admin backup</code> (see <a class="ilink" href="#backups">Backups</a>).</li>
-            <li><strong>Pull the new tag</strong> (e.g. bump <code class="ic">v0.8.0</code> → <code class="ic">v0.9.0</code>).</li>
+            <li><strong>Pull the new tag</strong> (e.g. bump <code class="ic">v0.9.0</code> → <code class="ic">v0.10.0</code>).</li>
             <li><strong>Run migrations</strong> with the new <code class="ic">cz-admin migrate</code>, then restart the container or service.</li>
             <li><strong>Watch the logs.</strong> The instance reports that it's serving once it's up.</li>
           </ol>
           <div class="callout warn">
             <span class="co-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg></span>
             <p><strong>Admin mode (since v0.8.0).</strong> A superadmin now acts as a normal user on repositories and organizations until they enter admin mode from the user menu. It lasts <code class="ic">CZ_AUTH_ADMIN_MODE_TTL</code> (1 hour by default). Check scripts that relied on a superadmin token reaching every repository.</p>
+          </div>
+          <div class="callout note">
+            <span class="co-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></span>
+            <p><strong>New in v0.10.0:</strong> no new settings, but there are new migrations, so run <code class="ic">cz-admin migrate</code>. A pull request opened on another open one's branch now joins a <a class="ilink" href="#stacked-prs">Stack</a> and merges with the ones below it.</p>
           </div>
           <div class="callout note">
             <span class="co-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></span>

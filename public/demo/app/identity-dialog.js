@@ -21,14 +21,14 @@
     '<div class="sticky top-0 z-10 bg-popover flex flex-col gap-1 p-5 border-b border-border"><h2 id="cz-identity-dialog-title" class="text-base font-semibold leading-tight"><span data-identity-open>Confirm it\'s you</span><span data-identity-lockout hidden>Too many attempts</span></h2><p class="text-[13px] text-muted-foreground leading-snug"><span id="cz-identity-needs" data-identity-open></span><span data-identity-lockout hidden>Confirming your identity is locked for this account. If you can\'t wait, sign out or reset your password.</span></p></div>' +
     '<div class="p-5 text-sm"><div class="flex flex-col gap-3"><div data-identity-locked class="empty:hidden"></div><div data-identity-open class="flex flex-wrap items-end gap-3">' +
     '<div data-field class="min-w-0 basis-full"><label for="cz-identity-password" class="block text-[12px] font-medium text-muted-foreground mb-1.5">Current password' + STAR + '</label>' +
-    '<div class="relative"><input type="password" autocomplete="current-password" class="h-9 w-full bg-field border border-input rounded-md pl-3 pr-10 text-[13px] text-foreground focus:outline-hidden focus:border-ring aria-invalid:border-destructive aria-invalid:focus:border-destructive [&::-ms-reveal]:hidden" id="cz-identity-password" name="password" required />' +
+    '<div class="relative"><input type="text" data-masked="on" data-1p-ignore data-lpignore="true" autocomplete="off" class="h-9 w-full bg-field border border-input rounded-md pl-3 pr-10 text-[13px] text-foreground focus:outline-hidden focus:border-ring aria-invalid:border-destructive aria-invalid:focus:border-destructive [&::-ms-reveal]:hidden" id="cz-identity-password" name="password" required />' +
     '<button type="button" data-password-reveal aria-label="Show password" title="Show password" aria-pressed="false" class="group absolute inset-y-0 right-0 grid w-9 place-items-center rounded-r-md text-muted-foreground hover:text-foreground focus-visible:outline-solid focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring">' + EYE + '</button></div></div>' +
     '<div data-field id="cz-identity-code-field"><label for="cz-identity-code" class="block text-[12px] font-medium text-muted-foreground mb-1.5">Two-factor code' + STAR + '</label>' +
-      '<input id="cz-identity-code" name="code" type="text" inputmode="numeric" pattern="[0-9]*" data-pattern-message="Use the digits only." maxlength="6" required autocomplete="one-time-code" placeholder="000000" class="h-9 w-32 font-mono text-center text-base bg-field border border-input rounded-md px-3 text-foreground focus:outline-hidden focus:border-ring" /></div>' +
+      '<input id="cz-identity-code" name="code" type="text" inputmode="numeric" pattern="[0-9]*" data-pattern-message="Use the digits only." maxlength="6" required autocomplete="off" placeholder="000000" class="h-9 w-32 font-mono text-center text-base bg-field border border-input rounded-md px-3 text-foreground focus:outline-hidden focus:border-ring" /></div>' +
     '</div></div></div>' +
     '<div class="sticky bottom-0 z-10 bg-popover flex items-center justify-end gap-2 p-5 border-t border-border">' +
-    '<button class="' + BTN + 'border border-input bg-transparent hover:bg-accent hover:text-accent-foreground" data-identity-cancel type="button">Cancel</button>' +
-    '<a href="login.html" class="' + BTN + 'border border-input bg-transparent hover:bg-accent hover:text-accent-foreground" data-identity-lockout hidden>Sign out</a>' +
+    '<button class="' + BTN + 'border border-input bg-card hover:bg-accent hover:text-accent-foreground" data-identity-cancel type="button">Cancel</button>' +
+    '<a href="login.html" class="' + BTN + 'border border-input bg-card hover:bg-accent hover:text-accent-foreground" data-identity-lockout hidden>Sign out</a>' +
     '<a href="forgot_password.html" class="' + BTN + 'bg-primary text-primary-foreground hover:bg-primary/90" data-identity-lockout hidden>Reset password</a>' +
     '<button class="' + BTN + 'bg-primary text-primary-foreground hover:bg-primary/90" data-identity-ok data-identity-open type="submit">Confirm</button></div>' +
     '</form></dialog>';
@@ -78,8 +78,8 @@
 
   dlg.querySelector('[data-identity-cancel]').addEventListener('click', function () { dlg.close(); });
   dlg.querySelector('[data-password-reveal]').addEventListener('click', function () {
-    var b = this, show = pw.type === 'password';
-    pw.type = show ? 'text' : 'password';
+    var b = this, show = pw.dataset.masked==='on';
+    pw.dataset.masked=show?'off':'on';
     b.setAttribute('aria-pressed', show);
     b.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
     b.title = b.getAttribute('aria-label');

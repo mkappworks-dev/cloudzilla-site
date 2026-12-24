@@ -2,6 +2,7 @@
 <html lang="en" class="dark">
 <head>
 <meta name="robots" content="noindex" />
+<style>[data-masked="on"] { -webkit-text-security: disc; }</style>
 <link rel="expect" href="#cz-demo-end" blocking="render" />
 <script>(function () { var t = null; try { t = localStorage.getItem('cz-site-theme'); } catch (e) {} if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; document.documentElement.className = t; })();</script>
 <meta charset="UTF-8" />
@@ -27,11 +28,11 @@
     <section aria-labelledby="commits-title">
       <h1 id="commits-title" class="text-2xl font-semibold tracking-tight">Commit history</h1>
       <div class="mt-3 flex flex-wrap items-center gap-2">
-        <a href="refs.html" class="inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors border border-input bg-transparent hover:bg-accent hover:text-accent-foreground h-8 px-3 text-[13px]" aria-label="Branches and tags, current: main">
+        <a href="refs.html" class="inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors border border-input bg-card hover:bg-accent hover:text-accent-foreground h-8 px-3 text-[13px]" aria-label="Branches and tags, current: main">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false"><circle cx="6" cy="3" r="3"></circle><circle cx="18" cy="3" r="3"></circle><circle cx="12" cy="21" r="3"></circle><path d="M6 6v3a3 3 0 003 3h6a3 3 0 003-3V6M12 12v6"></path></svg>
           <span class="font-medium">main</span>
         </a>
-        <a href="tree.html" class="inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors hover:bg-accent hover:text-accent-foreground h-8 px-3 text-[13px]">
+        <a href="tree.html" class="inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors text-muted-foreground hover:bg-accent hover:text-foreground h-8 px-3 text-[13px]">
           Browse code →
         </a>
       </div>
@@ -88,7 +89,7 @@
       <section aria-labelledby="commits-2026-05-13">
         <h2 id="commits-2026-05-13" class="px-4 py-2 border-b border-border bg-muted/40 text-xs font-mono text-muted-foreground uppercase tracking-wider">Commits on <time datetime="2026-05-13">May 13, 2026</time></h2>
         <ol class="divide-y divide-border">
-          <li class="px-4 py-2 flex flex-wrap items-center gap-x-3 gap-y-1 md:flex-nowrap hover:bg-muted/40">
+          <li class="px-4 py-2 flex flex-wrap items-center gap-x-3 gap-y-1 md:flex-nowrap hover:bg-accent">
             <span class="inline-grid place-items-center rounded-full bg-muted border border-border font-medium text-muted-foreground h-6 w-6 text-xs" role="img" aria-label="Malith Kuruppu">MK</span>
             <div class="min-w-0 flex-1">
               <a href="commit.html" class="block text-[13px] font-medium hover:underline truncate">feat: add publish step to promote draft releases to published</a>
@@ -102,7 +103,7 @@
               <a href="tree.html" class="group relative grid place-items-center shrink-0 rounded-md border border-transparent text-foreground/70 hover:text-foreground hover:bg-accent hover:border-border focus-visible:border-border h-7 w-7" aria-label="Browse files at this commit"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg><span class="pointer-events-none absolute right-0 top-full z-10 mt-1 hidden whitespace-nowrap rounded-md border border-border bg-popover px-2 py-1 text-xs text-popover-foreground shadow-md group-hover:block group-focus-visible:block" aria-hidden="true">Browse files at this commit</span></a>
             </div>
           </li>
-          <li class="px-4 py-2 flex flex-wrap items-center gap-x-3 gap-y-1 md:flex-nowrap hover:bg-muted/40">
+          <li class="px-4 py-2 flex flex-wrap items-center gap-x-3 gap-y-1 md:flex-nowrap hover:bg-accent">
             <span class="inline-grid place-items-center rounded-full bg-muted border border-border font-medium text-muted-foreground h-6 w-6 text-xs" role="img" aria-label="Daisy K.">DK</span>
             <div class="min-w-0 flex-1">
               <a href="commit.html" class="block text-[13px] font-medium hover:underline truncate">fix: surface repo-level import errors on the empty state</a>
@@ -121,7 +122,7 @@
       <section aria-labelledby="commits-2026-05-12">
         <h2 id="commits-2026-05-12" class="px-4 py-2 border-b border-border bg-muted/40 text-xs font-mono text-muted-foreground uppercase tracking-wider border-t">Commits on <time datetime="2026-05-12">May 12, 2026</time></h2>
         <ol class="divide-y divide-border">
-          <li class="px-4 py-2 flex flex-wrap items-center gap-x-3 gap-y-1 md:flex-nowrap hover:bg-muted/40">
+          <li class="px-4 py-2 flex flex-wrap items-center gap-x-3 gap-y-1 md:flex-nowrap hover:bg-accent">
             <span class="inline-grid place-items-center rounded-full bg-muted border border-border font-medium text-muted-foreground h-6 w-6 text-xs" role="img" aria-label="Malith Kuruppu">MK</span>
             <div class="min-w-0 flex-1">
               <a href="commit.html" class="block text-[13px] font-medium hover:underline truncate">chore: release v0.2.0 (#32)</a>
@@ -140,21 +141,21 @@
       <section aria-labelledby="commits-2026-05-09">
         <h2 id="commits-2026-05-09" class="px-4 py-2 border-b border-border bg-muted/40 text-xs font-mono text-muted-foreground uppercase tracking-wider border-t">Commits on <time datetime="2026-05-09">May 9, 2026</time></h2>
         <ol class="divide-y divide-border">
-          <li class="px-4 py-2 flex flex-wrap items-center gap-x-3 gap-y-1 md:flex-nowrap hover:bg-muted/40" data-merge>
+          <li class="px-4 py-2 flex flex-wrap items-center gap-x-3 gap-y-1 md:flex-nowrap hover:bg-accent" data-merge>
             <span class="inline-grid place-items-center rounded-full bg-muted border border-border font-medium text-muted-foreground h-6 w-6 text-xs" role="img" aria-label="Daisy K.">DK</span>
             <div class="min-w-0 flex-1">
               <a href="commit.html" class="block text-[13px] font-medium hover:underline truncate">Merge pull request #28 from daisy/fix-import-errors</a>
               <p class="text-[12px] text-muted-foreground"><span class="font-medium">Daisy K.</span> merged <a href="commit.html" class="font-mono hover:text-foreground hover:underline">8be41d0</a> at <time datetime="2026-05-09T21:30:00Z" title="May 9, 2026 21:30 UTC">21:30 UTC</time></p>
             </div>
             <div class="flex w-full items-center gap-3 pl-9 md:w-auto md:shrink-0 md:pl-0">
-              <span class="inline-flex shrink-0 items-center h-[20px] px-2 rounded-full border border-border bg-accent text-[11px] font-medium text-muted-foreground" title="Merged 8be41d0">Merge</span>
+              <span class="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border font-medium h-[22px] px-2 text-xs border-foreground/25 text-foreground" title="Merged 8be41d0">Merge</span>
               <span data-signature="verified-gpg"></span>
               <a href="commit.html" class="font-mono text-[12px] text-muted-foreground hover:text-foreground hover:underline shrink-0" title="e07a2c4">e07a2c4</a>
               <span class="js-only inline-flex shrink-0"><button type="button" data-copy-text="e07a2c4" class="grid place-items-center shrink-0 rounded-md border border-transparent text-foreground/70 hover:text-foreground hover:bg-accent hover:border-border focus-visible:border-border h-7 w-7" aria-label="Copy commit SHA" title="Copy commit SHA"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false" data-icon-copy><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"></path></svg><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" aria-hidden="true" focusable="false" data-icon-done hidden><path d="M20 6L9 17l-5-5"></path></svg></button></span>
               <a href="tree.html" class="group relative grid place-items-center shrink-0 rounded-md border border-transparent text-foreground/70 hover:text-foreground hover:bg-accent hover:border-border focus-visible:border-border h-7 w-7" aria-label="Browse files at this commit"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></a>
             </div>
           </li>
-          <li class="px-4 py-2 flex flex-wrap items-center gap-x-3 gap-y-1 md:flex-nowrap hover:bg-muted/40">
+          <li class="px-4 py-2 flex flex-wrap items-center gap-x-3 gap-y-1 md:flex-nowrap hover:bg-accent">
             <span class="inline-grid place-items-center rounded-full bg-muted border border-border font-medium text-muted-foreground h-6 w-6 text-xs" role="img" aria-label="Daisy K.">DK</span>
             <div class="min-w-0 flex-1">
               <a href="commit.html" class="block text-[13px] font-medium hover:underline truncate">ci: set up release-please pipeline and branch protection scaffolding (#30)</a>
@@ -168,7 +169,7 @@
               <a href="tree.html" class="group relative grid place-items-center shrink-0 rounded-md border border-transparent text-foreground/70 hover:text-foreground hover:bg-accent hover:border-border focus-visible:border-border h-7 w-7" aria-label="Browse files at this commit"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg><span class="pointer-events-none absolute right-0 top-full z-10 mt-1 hidden whitespace-nowrap rounded-md border border-border bg-popover px-2 py-1 text-xs text-popover-foreground shadow-md group-hover:block group-focus-visible:block" aria-hidden="true">Browse files at this commit</span></a>
             </div>
           </li>
-          <li class="px-4 py-2 flex flex-wrap items-center gap-x-3 gap-y-1 md:flex-nowrap hover:bg-muted/40">
+          <li class="px-4 py-2 flex flex-wrap items-center gap-x-3 gap-y-1 md:flex-nowrap hover:bg-accent">
             <span class="inline-grid place-items-center rounded-full bg-muted border border-border font-medium text-muted-foreground h-6 w-6 text-xs" role="img" aria-label="Malith Kuruppu">MK</span>
             <div class="min-w-0 flex-1">
               <a href="commit.html" class="block text-[13px] font-medium hover:underline truncate">feat(security): private-repo visibility + transport + UI polish (#29)</a>
@@ -182,7 +183,7 @@
               <a href="tree.html" class="group relative grid place-items-center shrink-0 rounded-md border border-transparent text-foreground/70 hover:text-foreground hover:bg-accent hover:border-border focus-visible:border-border h-7 w-7" aria-label="Browse files at this commit"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg><span class="pointer-events-none absolute right-0 top-full z-10 mt-1 hidden whitespace-nowrap rounded-md border border-border bg-popover px-2 py-1 text-xs text-popover-foreground shadow-md group-hover:block group-focus-visible:block" aria-hidden="true">Browse files at this commit</span></a>
             </div>
           </li>
-          <li class="px-4 py-2 flex flex-wrap items-center gap-x-3 gap-y-1 md:flex-nowrap hover:bg-muted/40">
+          <li class="px-4 py-2 flex flex-wrap items-center gap-x-3 gap-y-1 md:flex-nowrap hover:bg-accent">
             <span class="inline-grid place-items-center rounded-full bg-muted border border-border font-medium text-muted-foreground h-6 w-6 text-xs" role="img" aria-label="Rhea">RH</span>
             <div class="min-w-0 flex-1">
               <a href="commit.html" class="block text-[13px] font-medium hover:underline truncate">docs: clarify the mirror lease timeout</a>
@@ -196,7 +197,7 @@
               <a href="tree.html" class="group relative grid place-items-center shrink-0 rounded-md border border-transparent text-foreground/70 hover:text-foreground hover:bg-accent hover:border-border focus-visible:border-border h-7 w-7" aria-label="Browse files at this commit"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg><span class="pointer-events-none absolute right-0 top-full z-10 mt-1 hidden whitespace-nowrap rounded-md border border-border bg-popover px-2 py-1 text-xs text-popover-foreground shadow-md group-hover:block group-focus-visible:block" aria-hidden="true">Browse files at this commit</span></a>
             </div>
           </li>
-          <li class="px-4 py-2 flex flex-wrap items-center gap-x-3 gap-y-1 md:flex-nowrap hover:bg-muted/40">
+          <li class="px-4 py-2 flex flex-wrap items-center gap-x-3 gap-y-1 md:flex-nowrap hover:bg-accent">
             <span class="inline-grid place-items-center rounded-full bg-muted border border-border font-medium text-muted-foreground h-6 w-6 text-xs" role="img" aria-label="Malith Kuruppu">MK</span>
             <div class="min-w-0 flex-1">
               <a href="commit.html" class="block text-[13px] font-medium hover:underline truncate">chore: remove the retired laptop key from CI</a>
@@ -210,7 +211,7 @@
               <a href="tree.html" class="group relative grid place-items-center shrink-0 rounded-md border border-transparent text-foreground/70 hover:text-foreground hover:bg-accent hover:border-border focus-visible:border-border h-7 w-7" aria-label="Browse files at this commit"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg><span class="pointer-events-none absolute right-0 top-full z-10 mt-1 hidden whitespace-nowrap rounded-md border border-border bg-popover px-2 py-1 text-xs text-popover-foreground shadow-md group-hover:block group-focus-visible:block" aria-hidden="true">Browse files at this commit</span></a>
             </div>
           </li>
-          <li class="px-4 py-2 flex flex-wrap items-center gap-x-3 gap-y-1 md:flex-nowrap hover:bg-muted/40">
+          <li class="px-4 py-2 flex flex-wrap items-center gap-x-3 gap-y-1 md:flex-nowrap hover:bg-accent">
             <span class="inline-grid place-items-center rounded-full bg-muted border border-border font-medium text-muted-foreground h-6 w-6 text-xs" role="img" aria-label="Malith Kuruppu">MK</span>
             <div class="min-w-0 flex-1">
               <a href="commit.html" class="block text-[13px] font-medium hover:underline truncate">fix: rotate the leaked release signing key</a>
@@ -231,7 +232,7 @@
     <nav class="mt-6 flex items-center justify-center gap-4 text-[12px]" aria-label="Pagination">
       <span class="h-8 px-3 border border-border rounded-md text-muted-foreground inline-flex items-center gap-1.5 opacity-50" aria-disabled="true">← Previous</span>
       <span class="font-mono text-muted-foreground">Page 1</span>
-      <a href="commits.html" class="h-8 px-3 border border-input rounded-md text-muted-foreground inline-flex items-center gap-1.5 hover:bg-muted">Next →</a>
+      <a href="commits.html" class="h-8 px-3 border border-input bg-card rounded-md text-foreground inline-flex items-center gap-1.5 hover:bg-muted">Next →</a>
     </nav>
   </div>
 </main>

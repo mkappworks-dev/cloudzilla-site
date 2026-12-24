@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta name="robots" content="noindex" />
+<style>[data-masked="on"] { -webkit-text-security: disc; }</style>
 <link rel="expect" href="#cz-demo-end" blocking="render" />
 <script>(function () { var t = null; try { t = localStorage.getItem('cz-site-theme'); } catch (e) {} if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; document.documentElement.className = t; })();</script>
 <meta charset="UTF-8" />
@@ -41,6 +42,8 @@ func New(h *handler.Handlers) http.Handler {
 	return r
 }
 </pre>
+<script src="assets/demo-code.js"></script>
+
 <script>
 (function () {
   if (window.self === window.top) return;
@@ -152,6 +155,5 @@ func New(h *handler.Handlers) http.Handler {
 })();
 </script>
 <i id="cz-demo-end" hidden></i>
-<script src="assets/demo-code.js"></script>
 </body>
 </html>

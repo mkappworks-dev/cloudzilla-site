@@ -10,12 +10,12 @@ import DemoWindow from '../DemoWindow.astro';
       <a class="btn btn-secondary btn-lg" href="/demo">Explore the demo</a>
     </div>
   </div>
-  <div class="hero-shot">
-    <DemoWindow />
+  <div class="hero-shot" data-tour="hero">
+    <DemoWindow start="home.html" />
     <div class="tour-parts" data-tour-parts role="group" aria-label="Jump to a part of the tour"></div>
     <div class="tour-foot">
       <p class="tour-caption" data-tour-caption aria-hidden="true"></p>
-      <p class="caption">The real interface with sample data. <span class="when-touring">Pause to click</span><span class="when-still">Click</span> around, or <a class="textlink" href="/demo">browse every screen</a>.</p>
+      <p class="caption">The real interface with sample data. <a class="textlink" href="/demo">Browse every screen</a> in the demo.</p>
     </div>
   </div>
 </section>

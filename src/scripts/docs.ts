@@ -18,7 +18,6 @@ interface CmdkItem {
   external?: boolean;
 }
 
-const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* slugify heading text into a stable id fragment (shared by the sub-nav
    builder and the command palette so generated h3 ids always match) */
@@ -227,7 +226,7 @@ function wireCmdk() {
       const el = document.querySelector(it.hash);
       if (el) {
         history.replaceState(null, '', it.hash);
-        el.scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'start' });
+        el.scrollIntoView();
       }
     }
   };

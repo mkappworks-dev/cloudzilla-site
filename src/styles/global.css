@@ -88,7 +88,7 @@
     --ring: 150 60% 55%;
   }
 
-  html { color-scheme: light; scroll-behavior: smooth; }
+  html { color-scheme: light; }
   :root[data-theme="dark"] { color-scheme: dark; }
 
   body {
@@ -102,7 +102,6 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    html { scroll-behavior: auto; }
     *, *::before, *::after { transition: none !important; animation: none !important; }
   }
 }

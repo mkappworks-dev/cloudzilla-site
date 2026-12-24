@@ -8,10 +8,9 @@ import { DOCKER_START, DOCKER_MIGRATE } from '../../snippets';
     <div class="install">
       <div>
         <h2 class="h2">Run it like any other service</h2>
-        <p class="lede">One process and one database is the whole deployment, with no Redis, job queue or search service next to it. Point the image at PostgreSQL, run it, and migrate once.</p>
+        <p class="lede">One process and one database, with no Redis, job queue or search service next to it. Point the image at PostgreSQL, run it, and migrate once.</p>
       </div>
       <div class="codewin">
-        <div class="codewin-bar"><span>Run the image</span></div>
         <ol class="run-steps">
           <li>
             <div class="run-head"><span>Start the container</span><CopyButton text={DOCKER_START.copy} label="Copy the docker run command" /></div>

@@ -59,11 +59,11 @@ bun run sync-demo                 # reads ../cloudzilla-app
 node scripts/sync-demo.mjs ~/src/cloudzilla-app
 ```
 
-The mockups draw one file and one folder. `scripts/demo-code.js` makes the rest of the demo's code browsable, with the
-sample files in `scripts/demo-files.mjs`; run the sync after editing either.
+The mockups' `code-nav.js` browses the code pages with placeholder contents. The sync hooks it so
+`scripts/demo-code.js` fills them with the sample files in `scripts/demo-files.mjs`; run the sync after editing either.
 
 It also writes `src/data/demo.json`, the screen index `/demo` renders. The landing page embeds the same
-pages live (`DemoWindow.astro`, `LiveFrame.astro`), so there are no product screenshots to keep up to date.
+pages live (`DemoWindow.astro`, toured by the steps in `src/scripts/tours.ts`), so there are no product screenshots to keep up to date.
 
 ## Notes
 

@@ -2,6 +2,7 @@
 <html lang="en" class="dark">
 <head>
 <meta name="robots" content="noindex" />
+<style>[data-masked="on"] { -webkit-text-security: disc; }</style>
 <link rel="expect" href="#cz-demo-end" blocking="render" />
 <script>(function () { var t = null; try { t = localStorage.getItem('cz-site-theme'); } catch (e) {} if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; document.documentElement.className = t; })();</script>
 <meta charset="UTF-8" />
@@ -69,7 +70,7 @@
   var q = location.search.match(/state=(expired|invalid)/);
   if (q) {
     var signedIn = location.search.indexOf('signed_in=1') !== -1;
-    var settings = '<a href="account_settings.html#email" class="inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors border border-input bg-transparent hover:bg-accent hover:text-accent-foreground h-9 px-4 text-sm w-full">Go to email settings</a>';
+    var settings = '<a href="account_settings.html#email" class="inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors border border-input bg-card hover:bg-accent hover:text-accent-foreground h-9 px-4 text-sm w-full">Go to email settings</a>';
     var next, actions;
     var admin = signedIn && location.search.indexOf('admin=1') !== -1;
     if (nosmtp && admin) {

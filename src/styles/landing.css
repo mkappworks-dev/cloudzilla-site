@@ -198,7 +198,7 @@
 .cz .tour-caption { display: none; min-height: 1.35em; margin: 0; font-size: clamp(1rem, 1.6vw, 1.2rem); line-height: 1.35; font-weight: 600; letter-spacing: -.012em; color: hsl(var(--cz-fg)); opacity: 0; transition: opacity .25s ease; }
 .cz .tour-caption.is-shown { opacity: 1; }
 /* On phones the labels don't fit seven across, so they go to screen readers only and the caption names the part. */
-.cz .tour-parts { display: none; grid-template-columns: repeat(7, 1fr); gap: 6px; min-height: 40px; margin-top: 10px; }
+.cz .tour-parts { display: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; min-height: 40px; margin-top: 10px; }
 .cz .tour-parts button { position: relative; height: 40px; padding: 10px 0 0; border: 0; background: none; font: inherit; font-size: 13px; text-align: left; color: hsl(var(--cz-muted-foreground)); cursor: pointer; }
 .cz .tour-parts button::before, .cz .tour-parts i { content: ''; position: absolute; left: 0; right: 0; top: 4px; height: 3px; border-radius: 2px; background: hsl(var(--cz-border) / .16); }
 .cz .tour-parts i { background: hsl(var(--cz-fg)); transform: scaleX(0); transform-origin: 0 50%; }
@@ -209,8 +209,7 @@
   .cz .tour-parts span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
 .cz .tour-foot { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 32px; margin-top: 12px; }
-.cz .when-touring { display: none; }
-@media (prefers-reduced-motion: no-preference) { .cz .when-touring { display: inline; } .cz .when-still { display: none; } .cz .tour-caption { display: block; } .cz .tour-parts { display: grid; } }
+@media (prefers-reduced-motion: no-preference) { .cz .tour-caption { display: block; } .cz .tour-parts { display: grid; } }
 .cz .hero-shot .caption { margin: 0; }
 
 /* The live demo window and embedded components render real mock pages in same-origin iframes. */
@@ -224,7 +223,6 @@
 .cz .window-open { flex-shrink: 0; display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: hsl(var(--cz-muted-foreground)); padding: 6px 8px; }
 .cz .window-open:hover { color: hsl(var(--cz-fg)); }
 .cz .window-open svg { width: 14px; height: 14px; }
-.cz .window.is-touring iframe { pointer-events: none; }
 .cz .window-pointer { position: absolute; left: 0; top: 0; z-index: 2; pointer-events: none; opacity: 0; transition: opacity .25s ease; will-change: transform; }
 .cz .window-pause {
   position: absolute; right: 12px; bottom: 12px; z-index: 3; display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 11px 0 9px;
@@ -240,15 +238,6 @@
 /* The negative margin takes back the height that scaling leaves behind in the layout. */
 .cz .window.is-scaled iframe { width: 1400px; max-width: none; height: calc(var(--h) / var(--app-scale)); margin-bottom: calc(var(--h) - var(--h) / var(--app-scale)); transform: scale(var(--app-scale)); transform-origin: 0 0; }
 
-.cz .live { display: block; position: relative; border-radius: 10px; transition: box-shadow .2s, transform .2s var(--cz-ease); }
-.cz a.live:hover { box-shadow: 0 18px 40px -24px hsl(var(--cz-shadow) / .35); transform: translateY(-2px); }
-.cz .live iframe { display: block; width: 100%; border: 0; border-radius: 10px; pointer-events: none; background: transparent; }
-.cz .live .live-narrow { display: none; }
-.cz .live-pointer { position: absolute; left: 0; top: 0; pointer-events: none; opacity: 0; transition: opacity .25s ease; will-change: transform; }
-@media (max-width: 640px) {
-  .cz .live.has-narrow .live-wide { display: none; }
-  .cz .live.has-narrow .live-narrow { display: block; }
-}
 .cz .caption { font-size: 13.5px; color: hsl(var(--cz-faint)); margin: 14px 0 0; }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -257,34 +246,38 @@
 @keyframes cz-rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
 
 /* ============================================================
-   WORKFLOW ROWS
+   FEATURES
    ============================================================ */
-.cz .flow-row { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); border-top: 1px solid hsl(var(--cz-border) / .1); }
-.cz .flow-row.flip { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
-.cz .flow-row.flip .flow-text { order: 2; border-left: 1px solid hsl(var(--cz-border) / .1); border-right: 0; }
-.cz .flow-text { padding: clamp(40px, 5vw, 72px) var(--cz-pad); border-right: 1px solid hsl(var(--cz-border) / .1); align-self: stretch; display: flex; flex-direction: column; justify-content: center; }
-.cz .flow-text h3 { font-size: clamp(1.5rem, 2.4vw, 2rem); line-height: 1.12; letter-spacing: -.02em; font-weight: 650; margin: 0; }
-.cz .flow-text h3 .pill { margin-left: 10px; vertical-align: 4px; letter-spacing: 0; }
-.cz .flow-text p { color: hsl(var(--cz-muted-foreground)); margin: 16px 0 0; font-size: 17px; line-height: 1.55; max-width: 36ch; }
-.cz .flow-text ul { list-style: none; margin: 28px 0 0; padding: 0; display: grid; gap: 12px; font-size: 15px; line-height: 1.45; }
-.cz .flow-text li { display: flex; align-items: flex-start; gap: 10px; }
-.cz .flow-text li svg { width: 16px; height: 16px; flex-shrink: 0; margin-top: 2px; color: hsl(var(--cz-muted-foreground)); }
-/* Inset so panels in alternating rows never meet at a corner. */
-.cz .flow-media { margin: clamp(12px, 1.4vw, 18px); border-radius: 14px; padding: clamp(20px, 2.4vw, 32px); display: flex; align-items: center; background: hsl(var(--cz-sunken)); }
-.cz .flow-media { flex-direction: column; align-items: stretch; justify-content: center; }
-.cz .flow-media .live { width: 100%; }
+.cz .feature-tour { padding: 0 clamp(12px, 2vw, 24px) clamp(24px, 3vw, 36px); }
+/* Shorter than the hero's window, so the parts under it stay in sight on a laptop. */
+.cz .feature-tour .window iframe { --h: clamp(480px, 64vh, 720px); }
+.cz .tour-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin-bottom: 14px; padding: 4px; border-radius: 10px; background: hsl(var(--cz-sunken)); }
+.cz .tour-tabs button { height: 40px; border: 0; border-radius: 7px; background: none; color: hsl(var(--cz-muted-foreground)); font-size: 15px; font-weight: 600; transition: color .15s, background .15s; }
+.cz .tour-tabs button:hover { color: hsl(var(--cz-fg)); }
+.cz .tour-tabs button[aria-pressed="true"] { background: hsl(var(--cz-card)); color: hsl(var(--cz-fg)); box-shadow: 0 0 0 1px hsl(var(--cz-border) / .12); }
+.cz .part-list { list-style: none; margin: 16px 0 0; padding: 0; display: grid; grid-template-columns: repeat(var(--parts), minmax(0, 1fr)); gap: 16px; }
+.cz .part-list[hidden] { display: none; }
+/* The groups share one grid cell, so a change of group never moves the page below. */
+@media (min-width: 641px) {
+  .cz .feature-tour:has([data-tour-group]) { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .cz .feature-tour [data-tour-group] { grid-area: 3 / 1; }
+  .cz .feature-tour [data-tour-group][hidden] { display: grid; visibility: hidden; }
+}
+@media (scripting: none) { .cz .feature-tour .part-list[hidden] { display: grid; grid-area: auto; visibility: visible; } }
+.cz .part-list button { position: relative; display: flex; flex-direction: column; width: 100%; height: 100%; padding: 16px 0 4px; border: 0; background: none; color: hsl(var(--cz-muted-foreground)); text-align: left; }
+.cz .part-list button::before, .cz .part-list i { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 3px; border-radius: 2px; background: hsl(var(--cz-border) / .16); }
+.cz .part-list i { background: hsl(var(--cz-fg)); transform: scaleX(0); transform-origin: 0 50%; }
+.cz .part-list button:hover::before { background: hsl(var(--cz-fg) / .4); }
+.cz .part-list strong { display: block; font-size: 16px; font-weight: 600; line-height: 1.3; transition: color .15s; }
+.cz .part-list button:hover strong, .cz .part-list button[aria-current] strong { color: hsl(var(--cz-fg)); }
+.cz .part-list span { display: block; margin-top: 4px; font-size: 14px; line-height: 1.45; }
 
 /* ============================================================
    OPERATIONS
    ============================================================ */
 
 /* ---------- code window (landing install + ops) ---------- */
-.cz .codewin { border: 1px solid hsl(var(--cz-border) / .12); border-radius: 10px; background: hsl(var(--cz-card)); overflow: hidden; }
-.cz .codewin-bar {
-  display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 8px 0 16px;
-  border-bottom: 1px solid hsl(var(--cz-border) / .1); font-size: 13px; color: hsl(var(--cz-faint));
-}
-.cz .codewin-bar .code-copy { margin-left: auto; }
+.cz .codewin { border: 1px solid hsl(var(--cz-border) / .12); border-radius: 10px; overflow: hidden; }
 .cz .run-steps { list-style: none; counter-reset: run; margin: 0; padding: 0; }
 .cz .run-steps > li { counter-increment: run; }
 .cz .run-steps > li + li { border-top: 1px solid hsl(var(--cz-border) / .1); }
@@ -299,7 +292,7 @@
 .cz .codewin pre { margin: 0; padding: 18px 20px 20px; white-space: pre-wrap; overflow-wrap: anywhere; font-family: var(--cz-font-mono); font-size: 13px; line-height: 1.75; }
 .cz .c-comment { color: hsl(var(--cz-faint)); }
 .cz .c-prompt { color: hsl(var(--cz-faint)); user-select: none; }
-.cz .c-flag { color: hsl(var(--cz-blue)); }
+.cz .c-flag { color: hsl(var(--cz-faint)); }
 .cz .c-str { color: hsl(var(--cz-primary)); }
 .cz .code-copy {
   display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px;
@@ -311,17 +304,8 @@
 .cz .code-copy svg { width: 13px; height: 13px; }
 
 /* ============================================================
-   PRODUCTS, CTA BAND
+   CTA BAND
    ============================================================ */
-
-.cz .products { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid hsl(var(--cz-border) / .1); }
-.cz .products > li { border-right: 1px solid hsl(var(--cz-border) / .1); border-bottom: 1px solid hsl(var(--cz-border) / .1); }
-.cz .products > li:nth-child(4n) { border-right: 0; }
-.cz .products > li:nth-last-child(-n + 4) { border-bottom: 0; }
-.cz .product { display: flex; flex-direction: column; height: 100%; padding: 28px; transition: background .15s; }
-.cz .product:hover { background: hsl(var(--cz-card-raised)); }
-.cz .product h3 { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; font-size: 1.2rem; line-height: 1.2; letter-spacing: -.018em; font-weight: 650; }
-.cz .product p { margin: 10px 0 0; text-wrap: pretty; font-size: 14.5px; line-height: 1.55; color: hsl(var(--cz-muted-foreground)); }
 
 .cz .cta-band { padding: clamp(20px, 3vw, 32px); }
 .cz .cta-panel {
@@ -381,6 +365,7 @@
    INSTALL
    ============================================================ */
 .cz .install { display: grid; gap: clamp(28px, 3.5vw, 40px); }
+.cz .install .lede { max-width: 760px; text-wrap: balance; }
 .cz [role="tabpanel"][hidden] { display: none; }
 
 /* ============================================================
@@ -467,20 +452,6 @@ html.sheet-lock { overflow: hidden; }
    RESPONSIVE
    ============================================================ */
 @media (max-width: 1000px) {
-  .cz .flow-row, .cz .flow-row.flip { grid-template-columns: 1fr; }
-      .cz .products { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .cz .products > li:nth-child(4n) { border-right: 1px solid hsl(var(--cz-border) / .1); }
-  .cz .products > li:nth-child(2n) { border-right: 0; }
-  .cz .products > li:nth-last-child(-n + 4) { border-bottom: 1px solid hsl(var(--cz-border) / .1); }
-  .cz .products > li:nth-last-child(-n + 2) { border-bottom: 0; }
-  .cz .flow-row.flip .flow-text { order: 0; border-left: 0; }
-  .cz .flow-text { border-right: 0; border-bottom: 1px solid hsl(var(--cz-border) / .1); }
-  /* Stacked, the live component also needs a label or it reads as more of the text above it. */
-  .cz .flow-media { margin: 0; border-radius: 0; padding: 18px var(--cz-pad) 24px; }
-  .cz .flow-media::before {
-    content: "In the app"; display: block; margin-bottom: 12px;
-    font: 500 11px/1 var(--cz-font-mono); letter-spacing: .06em; text-transform: uppercase; color: hsl(var(--cz-faint));
-  }
   .cz .footer-top { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .cz .footer-brand { grid-column: 1 / -1; }
 }
@@ -506,15 +477,16 @@ html.sheet-lock { overflow: hidden; }
   .cz .window-note { padding-left: 14px; }
   .cz .window-open { margin-left: auto; padding-right: 12px; }
   .cz .sheet, .cz .footer-top, .cz .footer-bottom > div { border-left: 0; border-right: 0; }
-  .cz .products { grid-template-columns: 1fr; }
-  .cz .products > li, .cz .products > li:nth-child(2n) { border-right: 0; }
-  .cz .products > li:nth-last-child(-n + 2) { border-bottom: 1px solid hsl(var(--cz-border) / .1); }
-  .cz .products > li:last-child { border-bottom: 0; }
-  .cz .product, .cz .products > li:nth-child(n) .product { padding: 24px var(--cz-pad); }
   .cz .cta-band { padding: 12px; }
   .cz .cta-panel { padding: 32px 20px; border-radius: 14px; }
   .cz .cta-actions .btn { flex: 1 1 auto; padding: 0 12px; font-size: 15px; }
-  .cz .flow-media { padding: 14px 16px 18px; }
+  .cz .feature-tour .window iframe { height: 520px; }
+  .cz .part-list { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .cz .part-list button:not([aria-current]) span { display: none; }
+  /* The label would cover the buttons of the app's dialogs. */
+  .cz .feature-tour .window-pause { width: 36px; padding: 0; justify-content: center; }
+  .cz .feature-tour [data-tour-label] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .cz .tour-tabs button { height: 48px; padding: 0 6px; font-size: 13px; line-height: 1.2; }
   .cz .footer-top { grid-template-columns: 1fr 1fr; }
   .cz .hero-cta { align-self: stretch; }
   .cz .hero-cta .btn { flex: 1; height: 48px; padding: 0 12px; font-size: 15px; }

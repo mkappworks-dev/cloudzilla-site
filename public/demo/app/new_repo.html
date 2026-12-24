@@ -2,6 +2,7 @@
 <html lang="en" class="dark">
 <head>
 <meta name="robots" content="noindex" />
+<style>[data-masked="on"] { -webkit-text-security: disc; }</style>
 <link rel="expect" href="#cz-demo-end" blocking="render" />
 <script>(function () { var t = null; try { t = localStorage.getItem('cz-site-theme'); } catch (e) {} if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; document.documentElement.className = t; })();</script>
 <meta charset="UTF-8" />
@@ -37,7 +38,7 @@
           <label for="repo-owner-btn" class="block text-[12px] font-medium text-muted-foreground mb-1.5">Owner <span class="text-destructive" aria-hidden="true">*</span></label>
           <div class="relative" data-cselect>
       <input type="hidden" id="repo-owner" name="owner" value="mkappworks" />
-      <button type="button" id="repo-owner-btn" aria-expanded="false" aria-haspopup="listbox" class="relative flex h-9 w-full items-center gap-2 rounded-md border border-input bg-transparent pl-3 pr-8 py-1 text-sm text-left shadow-xs">
+      <button type="button" id="repo-owner-btn" aria-expanded="false" aria-haspopup="listbox" class="relative flex h-9 w-full items-center gap-2 rounded-md border border-input bg-field pl-3 pr-8 py-1 text-sm text-left shadow-xs">
         <span class="flex min-w-0 items-center gap-2" data-cselect-label>mkappworks</span>
         <svg class="absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none text-muted-foreground" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" focusable="false"><path d="M7 10l5 5 5-5"/></svg>
       </button>
@@ -51,7 +52,7 @@
         <span class="text-muted-foreground pt-8" aria-hidden="true">/</span>
         <div data-field>
           <label for="repo-name" class="block text-[12px] font-medium text-muted-foreground mb-1.5">Repository name <span class="text-destructive" aria-hidden="true">*</span></label>
-          <input id="repo-name" name="name" type="text" required pattern="[A-Za-z0-9._\-]+" data-pattern-message="Use letters, numbers, . - and _ only." placeholder="my-new-repo" autofocus class="w-full bg-field border border-input rounded-md px-2.5 py-2 text-[13px] text-foreground placeholder:text-muted-foreground focus:outline-hidden focus:border-ring font-mono aria-invalid:border-destructive aria-invalid:focus:border-destructive" />
+          <input id="repo-name" name="name" type="text" required pattern="[A-Za-z0-9._\-]+" data-pattern-message="Use letters, numbers, . - and _ only." placeholder="my-new-repo" class="w-full bg-field border border-input rounded-md px-2.5 py-2 text-[13px] text-foreground placeholder:text-muted-foreground focus:outline-hidden focus:border-ring font-mono aria-invalid:border-destructive aria-invalid:focus:border-destructive" />
         </div>
       </div>
       <p class="text-[12px] text-muted-foreground">Great repository names are short and memorable. Need inspiration? <span class="font-mono">turbo-octo-meme</span>.</p>
@@ -93,7 +94,7 @@
           </label>
           <div class="relative" data-cselect>
       <input type="hidden" id="repo-gitignore" name="gitignore" value="" />
-      <button type="button" id="repo-gitignore-btn" aria-expanded="false" aria-haspopup="listbox" class="relative flex h-9 w-full items-center gap-2 rounded-md border border-input bg-transparent pl-3 pr-8 py-1 text-sm text-left shadow-xs">
+      <button type="button" id="repo-gitignore-btn" aria-expanded="false" aria-haspopup="listbox" class="relative flex h-9 w-full items-center gap-2 rounded-md border border-input bg-field pl-3 pr-8 py-1 text-sm text-left shadow-xs">
         <span class="flex min-w-0 items-center gap-2" data-cselect-label>None</span>
         <svg class="absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none text-muted-foreground" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" focusable="false"><path d="M7 10l5 5 5-5"/></svg>
       </button>
@@ -113,7 +114,7 @@
           </label>
           <div class="relative" data-cselect>
       <input type="hidden" id="repo-license" name="license" value="" />
-      <button type="button" id="repo-license-btn" aria-expanded="false" aria-haspopup="listbox" class="relative flex h-9 w-full items-center gap-2 rounded-md border border-input bg-transparent pl-3 pr-8 py-1 text-sm text-left shadow-xs">
+      <button type="button" id="repo-license-btn" aria-expanded="false" aria-haspopup="listbox" class="relative flex h-9 w-full items-center gap-2 rounded-md border border-input bg-field pl-3 pr-8 py-1 text-sm text-left shadow-xs">
         <span class="flex min-w-0 items-center gap-2" data-cselect-label>None</span>
         <svg class="absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none text-muted-foreground" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" focusable="false"><path d="M7 10l5 5 5-5"/></svg>
       </button>
@@ -133,26 +134,26 @@
       <p class="text-[12px] text-muted-foreground"><span class="text-destructive" aria-hidden="true">*</span> Required</p>
       <div class="flex items-center gap-3 pt-2 border-t border-border">
         <button type="submit" class="inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors disabled:pointer-events-none disabled:border-transparent disabled:bg-muted disabled:text-muted-foreground bg-primary text-primary-foreground hover:bg-primary/90 h-9 px-4 text-sm">Create repository</button>
-        <a href="my_repositories.html" class="inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors disabled:pointer-events-none disabled:border-transparent disabled:bg-muted disabled:text-muted-foreground hover:bg-accent hover:text-accent-foreground h-9 px-4 text-sm">Cancel</a>
+        <a href="my_repositories.html" class="inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors disabled:pointer-events-none disabled:border-transparent disabled:bg-muted disabled:text-muted-foreground text-muted-foreground hover:bg-accent hover:text-foreground h-9 px-4 text-sm">Cancel</a>
       </div>
     </form>
   </div>
 
-  <aside class="space-y-6" aria-label="About repositories">
-    <section aria-labelledby="rn-about">
-      <h2 id="rn-about" class="text-[12px] font-medium text-muted-foreground mb-2">About repositories</h2>
-      <p class="text-[13px] text-muted-foreground leading-relaxed">A repository is the home for one project — its code, full revision history, issues, and pull requests. Start it empty, or seed it with a README, .gitignore, and license below.</p>
+  <aside aria-label="About repositories"><div class="divide-y divide-border rounded-md border border-border bg-card">
+    <section aria-labelledby="rn-about" class="px-3 pt-2 pb-3">
+      <h2 id="rn-about" class="text-[12px] leading-6 font-medium text-foreground mb-1">About repositories</h2>
+      <p class="text-[13px] text-muted-foreground">A repository is the home for one project — its code, full revision history, issues, and pull requests. Start it empty, or seed it with a README, .gitignore, and license below.</p>
     </section>
-    <section aria-labelledby="rn-tips" class="border-t border-border pt-5">
-      <h2 id="rn-tips" class="text-[12px] font-medium text-muted-foreground mb-2">Good to know</h2>
-      <ul class="space-y-2 text-[13px] text-muted-foreground leading-relaxed">
+    <section aria-labelledby="rn-tips" class="px-3 pt-2 pb-3">
+      <h2 id="rn-tips" class="text-[12px] leading-6 font-medium text-foreground mb-1">Good to know</h2>
+      <ul class="space-y-2 text-[13px] text-muted-foreground">
         <li>Repository names must be unique within the owner account or organization.</li>
         <li>Visibility can be switched between public and private later in repository settings.</li>
         <li>Adding a README lets you clone a working copy right away — an empty repo only shows setup instructions.</li>
         <li>A license sets the terms for how others may reuse your code; you can add one later too.</li>
       </ul>
     </section>
-  </aside>
+  </div></aside>
 </div>
 
 <p class="mt-6 text-[12.5px] text-muted-foreground text-center">Want to import an existing repository instead? <a href="repo_import.html" class="text-primary underline">Import a repository →</a></p>

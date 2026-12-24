@@ -30,3 +30,11 @@
     if (menu) menu.hidePopover();
   }, true);
 })();
+
+window.czQuoteReply = function (field, text) {
+  if (text.trim()) {
+    field.value += (field.value ? '\n\n' : '') + text.trim().replace(/^/gm, '> ') + '\n\n';
+    field.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+  field.focus();
+};

@@ -2,6 +2,7 @@
 <html lang="en" class="dark">
 <head>
 <meta name="robots" content="noindex" />
+<style>[data-masked="on"] { -webkit-text-security: disc; }</style>
 <link rel="expect" href="#cz-demo-end" blocking="render" />
 <script>(function () { var t = null; try { t = localStorage.getItem('cz-site-theme'); } catch (e) {} if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; document.documentElement.className = t; })();</script>
 <meta charset="UTF-8" />
@@ -33,11 +34,11 @@
     <form id="import-form" class="border border-border rounded-lg bg-card p-6 space-y-6">
       <div>
         <label for="import-url" class="block text-[12px] font-medium text-muted-foreground mb-1.5">Source repository URL<span class="text-destructive ml-0.5" aria-hidden="true">*</span></label>
-        <input id="import-url" name="clone_url" type="url" required autofocus placeholder="https://github.com/owner/repo.git" value="" class="w-full bg-field border border-input rounded-md px-2.5 py-2 text-[13px] text-foreground placeholder:text-muted-foreground focus:outline-hidden focus:border-ring font-mono" />
+        <input id="import-url" name="clone_url" type="url" required placeholder="https://github.com/owner/repo.git" value="" class="w-full bg-field border border-input rounded-md px-2.5 py-2 text-[13px] text-foreground placeholder:text-muted-foreground focus:outline-hidden focus:border-ring font-mono" />
         <p class="mt-1 text-[12px] text-muted-foreground">An HTTP or HTTPS clone URL. SSH URLs aren't supported.</p>
       </div>
 
-      <div id="mirror-box" class="rounded-md border border-border p-3 flex flex-col gap-3">
+      <div id="mirror-box" class="rounded-md border border-border p-3 flex flex-col gap-3 bg-card">
         <label class="flex items-start gap-3 cursor-pointer">
           <input id="import-mirror" name="mirror" type="checkbox" class="mt-0.5 h-4 w-4 accent-ring" />
           <span>
@@ -71,7 +72,7 @@
           </div>
           <div>
             <label for="import-token" class="block text-[12px] font-medium text-muted-foreground mb-1.5">Access token</label>
-            <input id="import-token" name="auth_token" type="password" autocomplete="new-password" class="w-full bg-field border border-input rounded-md px-2.5 py-2 text-[13px] text-foreground focus:outline-hidden focus:border-ring" />
+            <input id="import-token" name="auth_token" type="text" data-masked="on" data-1p-ignore data-lpignore="true" autocomplete="off" class="w-full bg-field border border-input rounded-md px-2.5 py-2 text-[13px] text-foreground focus:outline-hidden focus:border-ring" />
           </div>
           <p id="cred-once" class="sm:col-span-2 text-[12px] text-muted-foreground">Used once for this import and not stored. A token with read access to the repository is enough.</p>
           <p id="cred-stored" hidden class="sm:col-span-2 text-[12px] text-muted-foreground">Stored encrypted so the mirror can keep syncing, and never shown again. A token with read access to the repository is enough.</p>
@@ -83,7 +84,7 @@
           <label for="import-owner-btn" class="block text-[12px] font-medium text-muted-foreground mb-1.5">Owner<span class="text-destructive ml-0.5" aria-hidden="true">*</span></label>
           <div class="relative" data-cselect>
           <input type="hidden" id="import-owner" name="owner" value="malith" />
-          <button type="button" id="import-owner-btn" aria-expanded="false" aria-haspopup="listbox" class="w-full flex items-center justify-between bg-background border border-border rounded-md px-2.5 py-2 text-[13px] text-foreground hover:border-border-strong focus:outline-hidden focus:border-ring">
+          <button type="button" id="import-owner-btn" aria-expanded="false" aria-haspopup="listbox" class="w-full flex items-center justify-between bg-field border border-input rounded-md px-2.5 py-2 text-[13px] text-foreground focus:outline-hidden focus:border-ring">
             <span class="truncate text-left" data-cselect-label>malith</span>
             <svg class="text-muted-foreground shrink-0 ml-2" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" focusable="false"><path d="M7 10l5 5 5-5"/></svg>
           </button>
@@ -94,7 +95,7 @@
           </ul>
         </div>
         </div>
-        <span class="text-muted-foreground/70 pb-2.5" aria-hidden="true">/</span>
+        <span class="text-muted-foreground pb-2.5" aria-hidden="true">/</span>
         <div>
           <label for="import-name" class="block text-[12px] font-medium text-muted-foreground mb-1.5">Repository name<span class="text-destructive ml-0.5" aria-hidden="true">*</span></label>
           <input id="import-name" name="name" type="text" required pattern="[A-Za-z0-9._\-]+" placeholder="my-repo" value="" class="w-full bg-field border border-input rounded-md px-2.5 py-2 text-[13px] text-foreground placeholder:text-muted-foreground focus:outline-hidden focus:border-ring font-mono" />
@@ -134,28 +135,28 @@
       <p class="text-[12px] text-muted-foreground"><span class="text-destructive" aria-hidden="true">*</span> Required</p>
       <div class="flex items-center gap-3 pt-2 border-t border-border">
         <button type="submit" id="import-submit" class="inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors disabled:pointer-events-none disabled:border-transparent disabled:bg-muted disabled:text-muted-foreground bg-primary text-primary-foreground hover:bg-primary/90 h-9 px-4 text-sm">Begin import</button>
-        <a href="home.html" class="inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors disabled:pointer-events-none disabled:border-transparent disabled:bg-muted disabled:text-muted-foreground hover:bg-accent hover:text-accent-foreground h-9 px-4 text-sm">Cancel</a>
+        <a href="home.html" class="inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors disabled:pointer-events-none disabled:border-transparent disabled:bg-muted disabled:text-muted-foreground text-muted-foreground hover:bg-accent hover:text-foreground h-9 px-4 text-sm">Cancel</a>
       </div>
     </form>
   </div>
 
-  <aside class="space-y-6" aria-label="About importing">
-    <section aria-labelledby="ri-what">
-      <h2 id="ri-what" class="text-[12px] font-medium text-muted-foreground mb-2">What gets imported</h2>
-      <p class="text-[13px] text-muted-foreground leading-relaxed">Every branch and tag, with full history. The new repository's default branch matches the source's.</p>
+  <aside aria-label="About importing"><div class="divide-y divide-border rounded-md border border-border bg-card">
+    <section aria-labelledby="ri-what" class="px-3 pt-2 pb-3">
+      <h2 id="ri-what" class="text-[12px] leading-6 font-medium text-foreground mb-1">What gets imported</h2>
+      <p class="text-[13px] text-muted-foreground">Every branch and tag, with full history. The new repository's default branch matches the source's.</p>
     </section>
-    <section aria-labelledby="ri-sync" class="border-t border-border pt-5">
-      <h2 id="ri-sync" class="text-[12px] font-medium text-muted-foreground mb-2">Keeping it in sync</h2>
-      <p class="text-[13px] text-muted-foreground leading-relaxed">A mirror follows force pushes and deleted branches too. Issues and wikis stay local. You can stop mirroring later from the repository's settings.</p>
+    <section aria-labelledby="ri-sync" class="px-3 pt-2 pb-3">
+      <h2 id="ri-sync" class="text-[12px] leading-6 font-medium text-foreground mb-1">Keeping it in sync</h2>
+      <p class="text-[13px] text-muted-foreground">A mirror follows force pushes and deleted branches too. Issues and wikis stay local. You can stop mirroring later from the repository's settings.</p>
     </section>
-    <section aria-labelledby="ri-not" class="border-t border-border pt-5">
-      <h2 id="ri-not" class="text-[12px] font-medium text-muted-foreground mb-2">Not imported</h2>
-      <ul class="space-y-2 text-[13px] text-muted-foreground leading-relaxed">
+    <section aria-labelledby="ri-not" class="px-3 pt-2 pb-3">
+      <h2 id="ri-not" class="text-[12px] leading-6 font-medium text-foreground mb-1">Not imported</h2>
+      <ul class="space-y-2 text-[13px] text-muted-foreground">
         <li>Issues, pull requests, wikis, and releases.</li>
         <li>Later changes to the source, unless you keep it in sync.</li>
       </ul>
     </section>
-  </aside>
+  </div></aside>
 </div>
 </div>
 
@@ -184,7 +185,7 @@
   <p class="text-[13.5px] font-medium text-destructive">The import failed</p>
   <p id="st-error" class="mt-1 text-[13px] text-foreground"></p>
   <div class="mt-4">
-    <a href="repo_import.html" class="inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors disabled:pointer-events-none disabled:border-transparent disabled:bg-muted disabled:text-muted-foreground border border-input bg-transparent hover:bg-accent hover:text-accent-foreground h-8 px-3 text-xs">Try again</a>
+    <a href="repo_import.html" class="inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors disabled:pointer-events-none disabled:border-transparent disabled:bg-muted disabled:text-muted-foreground border border-input bg-card hover:bg-accent hover:text-accent-foreground h-8 px-3 text-xs">Try again</a>
   </div>
 </div>
 </div>
@@ -284,8 +285,8 @@
       $('import-status').hidden = true;
       $('import-done').hidden = false;
       window.czToast('Import complete.');
-      setTimeout(function () { location.href = 'repo.html'; }, 1500);
-    }, 1200);
+      if (window.self === window.top) setTimeout(function () { location.href = 'repo.html'; }, 1500);
+    }, window.self === window.top ? 1200 : 800);
   }
 
   $('import-form').addEventListener('submit', function (e) {

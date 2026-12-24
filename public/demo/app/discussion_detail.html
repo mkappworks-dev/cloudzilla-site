@@ -2,6 +2,7 @@
 <html lang="en" class="dark">
 <head>
 <meta name="robots" content="noindex" />
+<style>[data-masked="on"] { -webkit-text-security: disc; }</style>
 <link rel="expect" href="#cz-demo-end" blocking="render" />
 <script>(function () { var t = null; try { t = localStorage.getItem('cz-site-theme'); } catch (e) {} if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; document.documentElement.className = t; })();</script>
 <meta charset="UTF-8" />
@@ -40,7 +41,7 @@
           <span id="title-text">RFC: Should we add OpenTelemetry tracing to the git transport layer?</span>
           <span class="text-muted-foreground font-normal font-mono">#42</span>
         </h1>
-        <button type="button" id="edit-title-btn" class="shrink-0 inline-flex items-center h-8 px-3 text-[13px] rounded-md border border-input text-muted-foreground hover:bg-muted hover:text-foreground">Edit</button>
+        <button type="button" id="edit-title-btn" class="shrink-0 inline-flex items-center h-8 px-3 text-[13px] rounded-md border border-input bg-card text-foreground hover:bg-muted hover:text-foreground">Edit</button>
        </div>
       </div>
       <div id="title-edit" hidden>
@@ -67,7 +68,7 @@
         </div>
 
       <article id="discussion-description" class="rounded-md border border-border bg-card overflow-hidden">
-        <header class="px-4 py-2.5 border-b border-border bg-blue-500/10 flex items-center gap-2 flex-wrap text-[12.5px]">
+        <header class="px-4 py-2.5 border-b border-border flex items-center gap-2 flex-wrap text-[12.5px]">
           <span class="inline-grid place-items-center rounded-full bg-muted border border-border font-medium text-muted-foreground h-6 w-6 text-xs" role="img" aria-label="malith">M</span>
           <strong class="text-foreground">malith</strong>
           <span class="text-muted-foreground">started the discussion</span>
@@ -85,7 +86,7 @@
             <p>Not committing to anything yet — looking for a steer.</p>
           </div>
           <form id="desc-editor" hidden>
-            <div class="rounded-md border border-border overflow-hidden">
+            <div class="rounded-md border border-input overflow-hidden bg-field">
               <div data-markdown-editor data-rows="12" data-placeholder="Edit the description…"><textarea>Our git transport layer — both the HTTP smart protocol and the SSH server — is entirely pure Go, which gives us a clean place to add instrumentation without shelling out to a `git` binary.
 
 I'd like opinions on wrapping `OpenTelemetry` spans around pack negotiation, ref advertisement, and the SSH auth handshake. Questions before anyone writes code:
@@ -97,8 +98,8 @@ I'd like opinions on wrapping `OpenTelemetry` spans around pack negotiation, ref
 Not committing to anything yet — looking for a steer.</textarea></div>
             </div>
             <div class="flex justify-end gap-2 mt-2">
-              <button type="button" id="desc-cancel" class="h-8 px-3 text-[13px] rounded-md border border-input hover:bg-accent">Cancel</button>
-              <button type="submit" id="desc-save" class="h-8 px-3 text-[13px] rounded-md font-medium bg-foreground text-background">Save changes</button>
+              <button type="button" id="desc-cancel" class="h-8 px-3 text-[13px] rounded-md border border-input bg-card hover:bg-accent">Cancel</button>
+              <button type="submit" id="desc-save" class="h-8 px-3 text-[13px] rounded-md font-medium bg-primary text-primary-foreground hover:bg-primary/90">Save changes</button>
             </div>
           </form>
         </div>
@@ -108,7 +109,7 @@ Not committing to anything yet — looking for a steer.</textarea></div>
             <button type="button" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-sm border transition-colors hover:border-primary/40 bg-background border-border text-muted-foreground">🎉 <span class="text-xs font-medium">2</span></button>
             <details class="relative">
               <summary title="Add reaction" class="list-none inline-flex items-center justify-center gap-1 h-7 px-2.5 rounded-full border border-input text-foreground/70 hover:border-primary/40 hover:text-foreground hover:bg-accent cursor-pointer text-xs transition-colors"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"></path></svg>React</summary>
-              <div class="absolute z-10 left-0 top-8 bg-background border border-border rounded-lg shadow-md p-2 flex gap-1 flex-wrap">
+              <div class="absolute z-10 left-0 top-8 bg-popover border border-border rounded-lg shadow-md p-2 flex gap-1 flex-wrap">
                 <button type="button" class="text-lg hover:scale-125 transition-transform leading-none">👍</button>
                 <button type="button" class="text-lg hover:scale-125 transition-transform leading-none">👎</button>
                 <button type="button" class="text-lg hover:scale-125 transition-transform leading-none">😄</button>
@@ -131,10 +132,10 @@ Not committing to anything yet — looking for a steer.</textarea></div>
         <svg class="shrink-0 text-muted-foreground transition-transform group-open/meta:rotate-180" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
       </summary>
       <div class="max-lg:pt-3">
-        <aside class="grid gap-x-6 gap-y-4 sm:max-lg:grid-cols-2 lg:block lg:space-y-6" aria-label="Discussion metadata">
-          <section aria-labelledby="dd-category-heading">
-            <div class="flex items-center justify-between mb-2">
-              <h2 id="dd-category-heading" class="text-[12px] font-medium text-muted-foreground">Category</h2>
+        <aside class="grid grid-cols-1 content-start gap-4 sm:max-lg:grid-cols-2 sm:max-lg:items-start" aria-label="Discussion metadata"><div class="divide-y divide-border rounded-md border border-border bg-card">
+          <section aria-labelledby="dd-category-heading" class="px-3 pt-2 pb-3">
+            <div class="flex items-center justify-between mb-1">
+              <h2 id="dd-category-heading" class="text-[12px] leading-6 font-medium text-foreground">Category</h2>
               <div class="relative">
                 <button type="button" data-pop-btn aria-expanded="false" aria-haspopup="menu" aria-label="Change category" title="Change category" class="text-muted-foreground hover:text-foreground"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 113 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg></button>
                 <div data-pop hidden role="menu" aria-label="Move to category" class="absolute right-0 top-full mt-1.5 z-50 w-56 rounded-md border border-border bg-popover text-popover-foreground shadow-md p-1">
@@ -160,9 +161,9 @@ Not committing to anything yet — looking for a steer.</textarea></div>
             </div>
             <span id="side-cat" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[12px] font-medium border border-border bg-muted text-foreground">Q&amp;A</span>
           </section>
-          <div id="discussion-labels" class="space-y-2">
+          <div id="discussion-labels" class="px-3 pt-2 pb-3 space-y-1">
             <div class="flex items-center justify-between">
-              <h3 class="text-[12px] font-medium text-muted-foreground">Labels</h3>
+              <h3 class="text-[12px] leading-6 font-medium text-foreground">Labels</h3>
               <div class="relative">
                 <button type="button" data-pop-btn aria-expanded="false" aria-haspopup="menu" aria-label="Edit labels" title="Edit labels" class="text-muted-foreground hover:text-foreground"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 113 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg></button>
                 <div data-pop hidden role="menu" aria-label="Apply labels" class="absolute right-0 top-full mt-1.5 z-50 w-56 rounded-md border border-border bg-popover text-popover-foreground shadow-md p-1 max-h-72 overflow-y-auto">
@@ -202,26 +203,35 @@ Not committing to anything yet — looking for a steer.</textarea></div>
             </div>
             <div id="side-labels" class="flex flex-wrap gap-1"><span class="inline-block max-w-full truncate align-middle rounded-full border px-2 py-px text-xs leading-4 font-medium border-(color:--label-border) bg-(color:--label-bg) text-(color:--label-fg) dark:text-(color:--label-dark-fg)" style="--label-bg:#6ea8fe38;--label-border:#6ea8fe8c;--label-fg:#3d5c8c;--label-dark-fg:#84b5fe">observability</span><span class="inline-block max-w-full truncate align-middle rounded-full border px-2 py-px text-xs leading-4 font-medium border-(color:--label-border) bg-(color:--label-bg) text-(color:--label-fg) dark:text-(color:--label-dark-fg)" style="--label-bg:#c084fc38;--label-border:#c084fc8c;--label-fg:#6a498b;--label-dark-fg:#cd9dfd">rfc</span></div>
           </div>
-          <section>
+          
+          <section aria-labelledby="dd-participants-heading" class="px-3 pt-2 pb-3">
+            <h2 id="dd-participants-heading" class="text-[12px] leading-6 font-medium text-foreground mb-1">Participants</h2>
+            <ul id="participants" data-fold="6" data-fold-chip class="flex flex-wrap gap-1">
+                <li><a href="profile.html" title="malith" aria-label="malith" class="grid h-6 w-6 place-items-center rounded-full border border-border bg-muted text-xs font-medium text-muted-foreground hover:border-border-strong hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">M</a></li>
+                <li><a href="profile.html" title="daisy" aria-label="daisy" class="grid h-6 w-6 place-items-center rounded-full border border-border bg-muted text-xs font-medium text-muted-foreground hover:border-border-strong hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">D</a></li>
+                <li><a href="profile.html" title="yumi" aria-label="yumi" class="grid h-6 w-6 place-items-center rounded-full border border-border bg-muted text-xs font-medium text-muted-foreground hover:border-border-strong hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">Y</a></li>
+                <li data-many hidden><a href="profile.html" title="ada-silva" aria-label="ada-silva" class="grid h-6 w-6 place-items-center rounded-full border border-border bg-muted text-xs font-medium text-muted-foreground hover:border-border-strong hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">A</a></li>
+                <li data-many hidden><a href="profile.html" title="tomas" aria-label="tomas" class="grid h-6 w-6 place-items-center rounded-full border border-border bg-muted text-xs font-medium text-muted-foreground hover:border-border-strong hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">T</a></li>
+                <li data-many hidden><a href="profile.html" title="ines" aria-label="ines" class="grid h-6 w-6 place-items-center rounded-full border border-border bg-muted text-xs font-medium text-muted-foreground hover:border-border-strong hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">I</a></li>
+                <li data-many hidden><a href="profile.html" title="ravi" aria-label="ravi" class="grid h-6 w-6 place-items-center rounded-full border border-border bg-muted text-xs font-medium text-muted-foreground hover:border-border-strong hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">R</a></li>
+                <li data-many hidden><a href="profile.html" title="kiyo" aria-label="kiyo" class="grid h-6 w-6 place-items-center rounded-full border border-border bg-muted text-xs font-medium text-muted-foreground hover:border-border-strong hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">K</a></li>
+                <li data-many hidden><a href="profile.html" title="rchen" aria-label="rchen" class="grid h-6 w-6 place-items-center rounded-full border border-border bg-muted text-xs font-medium text-muted-foreground hover:border-border-strong hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">R</a></li>
+                <li data-many hidden><a href="profile.html" title="priya" aria-label="priya" class="grid h-6 w-6 place-items-center rounded-full border border-border bg-muted text-xs font-medium text-muted-foreground hover:border-border-strong hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">P</a></li>
+                <li data-many hidden><a href="profile.html" title="aki" aria-label="aki" class="grid h-6 w-6 place-items-center rounded-full border border-border bg-muted text-xs font-medium text-muted-foreground hover:border-border-strong hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">A</a></li>
+            </ul>
+          </section>
+        </div>
+          <div class="flex flex-col gap-3 p-3 rounded-md border border-border bg-card"><section aria-label="Notifications">
             <div id="thread-subscription">
-              <h3 class="text-[12px] font-medium text-muted-foreground mb-2 flex items-center gap-2">Notifications</h3>
               <button type="button" aria-pressed="true" class="w-full h-8 inline-flex items-center justify-center gap-1.5 rounded-md border border-input bg-accent text-foreground text-[13px] hover:bg-accent/70">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false"><path d="M13.7 21a2 2 0 01-3.4 0M18.6 13A17 17 0 0118 8M6.3 6.3A6 6 0 006 8c0 7-3 9-3 9h14M18 8a6 6 0 00-9.3-5M1 1l22 22"></path></svg>
                 Unsubscribe
               </button>
-              <p class="mt-2 text-[12px] text-muted-foreground">
+              <p class="mt-1.5 text-xs text-muted-foreground">
                 <span>You’re receiving notifications. <em>You opened this thread.</em></span>
               </p>
             </div>
-          </section>
-          <section aria-labelledby="dd-participants-heading">
-            <h2 id="dd-participants-heading" class="text-[12px] font-medium text-muted-foreground mb-2">3 participants</h2>
-            <ul class="flex flex-wrap gap-x-3 gap-y-2">
-                <li class="min-w-0"><a href="profile.html" class="inline-flex max-w-full items-center gap-1.5 rounded-sm text-xs text-foreground hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"><span class="inline-grid place-items-center shrink-0 rounded-full bg-muted border border-border font-medium text-muted-foreground h-6 w-6 text-xs" aria-hidden="true">M</span><span class="truncate">malith</span></a></li>
-                <li class="min-w-0"><a href="profile.html" class="inline-flex max-w-full items-center gap-1.5 rounded-sm text-xs text-foreground hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"><span class="inline-grid place-items-center shrink-0 rounded-full bg-muted border border-border font-medium text-muted-foreground h-6 w-6 text-xs" aria-hidden="true">D</span><span class="truncate">daisy</span></a></li>
-                <li class="min-w-0"><a href="profile.html" class="inline-flex max-w-full items-center gap-1.5 rounded-sm text-xs text-foreground hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"><span class="inline-grid place-items-center shrink-0 rounded-full bg-muted border border-border font-medium text-muted-foreground h-6 w-6 text-xs" aria-hidden="true">Y</span><span class="truncate">yumi</span></a></li>
-            </ul>
-          </section>
+          </section></div>
         </aside>
       </div>
     </details>
@@ -246,7 +256,7 @@ Not committing to anything yet — looking for a steer.</textarea></div>
               <button type="button" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-sm border transition-colors hover:border-primary/40 bg-background border-border text-muted-foreground">👍 <span class="text-xs font-medium">4</span></button>
               <details class="relative">
                 <summary title="Add reaction" class="list-none inline-flex items-center justify-center gap-1 h-7 px-2.5 rounded-full border border-input text-foreground/70 hover:border-primary/40 hover:text-foreground hover:bg-accent cursor-pointer text-xs transition-colors"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"></path></svg>React</summary>
-                <div class="absolute z-10 left-0 top-8 bg-background border border-border rounded-lg shadow-md p-2 flex gap-1 flex-wrap">
+                <div class="absolute z-10 left-0 top-8 bg-popover border border-border rounded-lg shadow-md p-2 flex gap-1 flex-wrap">
                   <button type="button" class="text-lg hover:scale-125 transition-transform leading-none">👍</button>
                   <button type="button" class="text-lg hover:scale-125 transition-transform leading-none">👎</button>
                   <button type="button" class="text-lg hover:scale-125 transition-transform leading-none">😄</button>
@@ -259,13 +269,13 @@ Not committing to anything yet — looking for a steer.</textarea></div>
               </details>
             </div>
             <div class="ml-auto flex flex-wrap items-center justify-end gap-2 whitespace-nowrap">
-              <a href="?reply_to=1#reply-box-1" data-reply-to="1" data-reply-who="daisy" class="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md font-medium transition-colors border border-input bg-transparent hover:bg-accent hover:text-accent-foreground px-3 text-[13px] h-10 lg:h-8">Reply</a>
+              <a href="?reply_to=1#reply-box-1" data-reply-to="1" data-reply-who="daisy" class="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md font-medium transition-colors border border-input bg-card hover:bg-accent hover:text-accent-foreground px-3 text-[13px] h-10 lg:h-8">Reply</a>
               <span class="inline-flex items-center gap-2">
                 <span class="inline-flex items-center gap-1 text-[13px] font-medium text-success">
                   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true" focusable="false"><polyline points="20 6 9 17 4 12"></polyline></svg>
                   Answer
                 </span>
-                <button type="button" class="inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors border border-input bg-transparent hover:bg-accent hover:text-accent-foreground px-3 text-[13px] h-10 lg:h-8">Unmark answer</button>
+                <button type="button" class="inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors border border-input bg-card hover:bg-accent hover:text-accent-foreground px-3 text-[13px] h-10 lg:h-8">Unmark answer</button>
               </span>
             </div>
           </footer>
@@ -288,7 +298,7 @@ Not committing to anything yet — looking for a steer.</textarea></div>
               <button type="button" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-sm border transition-colors hover:border-primary/40 bg-primary/10 border-primary ring-1 ring-primary text-foreground">👍 <span class="text-xs font-medium">3</span></button>
               <details class="relative">
                 <summary title="Add reaction" class="list-none inline-flex items-center justify-center gap-1 h-7 px-2.5 rounded-full border border-input text-foreground/70 hover:border-primary/40 hover:text-foreground hover:bg-accent cursor-pointer text-xs transition-colors"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"></path></svg>React</summary>
-                <div class="absolute z-10 left-0 top-8 bg-background border border-border rounded-lg shadow-md p-2 flex gap-1 flex-wrap">
+                <div class="absolute z-10 left-0 top-8 bg-popover border border-border rounded-lg shadow-md p-2 flex gap-1 flex-wrap">
                   <button type="button" class="text-lg hover:scale-125 transition-transform leading-none">👍</button>
                   <button type="button" class="text-lg hover:scale-125 transition-transform leading-none">👎</button>
                   <button type="button" class="text-lg hover:scale-125 transition-transform leading-none">😄</button>
@@ -301,7 +311,7 @@ Not committing to anything yet — looking for a steer.</textarea></div>
               </details>
             </div>
             <div class="ml-auto flex flex-wrap items-center justify-end gap-2 whitespace-nowrap">
-              <a href="?reply_to=2#reply-box-1" data-reply-to="2" data-reply-who="yumi" class="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md font-medium transition-colors border border-input bg-transparent hover:bg-accent hover:text-accent-foreground px-3 text-[13px] h-10 lg:h-8">Reply</a>
+              <a href="?reply_to=2#reply-box-1" data-reply-to="2" data-reply-who="yumi" class="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md font-medium transition-colors border border-input bg-card hover:bg-accent hover:text-accent-foreground px-3 text-[13px] h-10 lg:h-8">Reply</a>
             </div>
           </footer>
         </article>
@@ -314,7 +324,7 @@ Not committing to anything yet — looking for a steer.</textarea></div>
             </label>
             <div data-markdown-editor data-compact data-id="reply-box-1" data-rows="4" data-placeholder="Reply…" data-attrs="required"><textarea></textarea></div>
             <div class="flex justify-end gap-2">
-              <a href="discussion_detail.html" data-reply-cancel class="inline-flex items-center h-10 lg:h-8 px-3 text-[13px] rounded-md border border-input hover:bg-muted">Cancel</a>
+              <a href="discussion_detail.html" data-reply-cancel class="inline-flex items-center h-10 lg:h-8 px-3 text-[13px] rounded-md border border-input bg-card hover:bg-muted">Cancel</a>
               <button type="submit" class="inline-flex items-center justify-center rounded-md font-medium h-10 lg:h-8 px-3 text-[13px] bg-primary text-primary-foreground hover:bg-primary/90">Reply</button>
             </div>
           </form>
@@ -337,7 +347,7 @@ Not committing to anything yet — looking for a steer.</textarea></div>
               <button type="button" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-sm border transition-colors hover:border-primary/40 bg-background border-border text-muted-foreground">🎉 <span class="text-xs font-medium">5</span></button>
               <details class="relative">
                 <summary title="Add reaction" class="list-none inline-flex items-center justify-center gap-1 h-7 px-2.5 rounded-full border border-input text-foreground/70 hover:border-primary/40 hover:text-foreground hover:bg-accent cursor-pointer text-xs transition-colors"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"></path></svg>React</summary>
-                <div class="absolute z-10 left-0 top-8 bg-background border border-border rounded-lg shadow-md p-2 flex gap-1 flex-wrap">
+                <div class="absolute z-10 left-0 top-8 bg-popover border border-border rounded-lg shadow-md p-2 flex gap-1 flex-wrap">
                   <button type="button" class="text-lg hover:scale-125 transition-transform leading-none">👍</button>
                   <button type="button" class="text-lg hover:scale-125 transition-transform leading-none">👎</button>
                   <button type="button" class="text-lg hover:scale-125 transition-transform leading-none">😄</button>
@@ -350,8 +360,8 @@ Not committing to anything yet — looking for a steer.</textarea></div>
               </details>
             </div>
             <div class="ml-auto flex flex-wrap items-center justify-end gap-2 whitespace-nowrap">
-              <a href="?reply_to=3#reply-box-3" data-reply-to="3" data-reply-who="malith" class="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md font-medium transition-colors border border-input bg-transparent hover:bg-accent hover:text-accent-foreground px-3 text-[13px] h-10 lg:h-8">Reply</a>
-              <button type="button" class="inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors border border-input bg-transparent hover:bg-accent hover:text-accent-foreground h-8 px-3 text-[13px]">Replace answer</button>
+              <a href="?reply_to=3#reply-box-3" data-reply-to="3" data-reply-who="malith" class="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md font-medium transition-colors border border-input bg-card hover:bg-accent hover:text-accent-foreground px-3 text-[13px] h-10 lg:h-8">Reply</a>
+              <button type="button" class="inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors border border-input bg-card hover:bg-accent hover:text-accent-foreground h-8 px-3 text-[13px]">Replace answer</button>
             </div>
           </footer>
         </article>
@@ -370,7 +380,7 @@ Not committing to anything yet — looking for a steer.</textarea></div>
             </div>
             <footer class="px-4 py-2 border-t border-border flex flex-wrap items-center gap-2">
               <div class="ml-auto flex flex-wrap items-center justify-end gap-2 whitespace-nowrap">
-                <a href="?reply_to=4#reply-box-3" data-reply-to="4" data-reply-who="daisy" class="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md font-medium transition-colors border border-input bg-transparent hover:bg-accent hover:text-accent-foreground px-3 text-[13px] h-10 lg:h-8">Reply</a>
+                <a href="?reply_to=4#reply-box-3" data-reply-to="4" data-reply-who="daisy" class="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md font-medium transition-colors border border-input bg-card hover:bg-accent hover:text-accent-foreground px-3 text-[13px] h-10 lg:h-8">Reply</a>
               </div>
             </footer>
           </article>
@@ -383,7 +393,7 @@ Not committing to anything yet — looking for a steer.</textarea></div>
             </label>
             <div data-markdown-editor data-compact data-id="reply-box-3" data-rows="4" data-placeholder="Reply…" data-attrs="required"><textarea></textarea></div>
             <div class="flex justify-end gap-2">
-              <a href="discussion_detail.html" data-reply-cancel class="inline-flex items-center h-10 lg:h-8 px-3 text-[13px] rounded-md border border-input hover:bg-muted">Cancel</a>
+              <a href="discussion_detail.html" data-reply-cancel class="inline-flex items-center h-10 lg:h-8 px-3 text-[13px] rounded-md border border-input bg-card hover:bg-muted">Cancel</a>
               <button type="submit" class="inline-flex items-center justify-center rounded-md font-medium h-10 lg:h-8 px-3 text-[13px] bg-primary text-primary-foreground hover:bg-primary/90">Reply</button>
             </div>
           </form>
@@ -394,9 +404,9 @@ Not committing to anything yet — looking for a steer.</textarea></div>
         <div id="cz-comment-editor" data-avatar="M" data-placeholder="Add to the discussion…" data-rows="6">
           <button type="submit" class="inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors bg-primary text-primary-foreground hover:bg-primary/90 h-9 px-4 text-sm">Comment</button>
         </div>
-        <div class="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-md border border-border px-4 py-3 text-[13px] text-muted-foreground">
+        <div class="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-md border border-border px-4 py-3 text-[13px] text-muted-foreground bg-card">
           <span>Locking stops new replies until the discussion is unlocked.</span>
-          <button type="button" data-href="discussion_detail_locked.html" class="inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors border border-input bg-transparent hover:bg-accent hover:text-accent-foreground h-8 px-3 text-[13px]"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 018 0v4"></path></svg> Lock discussion</button>
+          <button type="button" data-href="discussion_detail_locked.html" class="inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors border border-input bg-card hover:bg-accent hover:text-accent-foreground h-8 px-3 text-[13px]"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 018 0v4"></path></svg> Lock discussion</button>
         </div>
     </div>
   </div>
@@ -530,6 +540,14 @@ document.querySelectorAll('details.group\\/meta').forEach(function (d) {
   m.addEventListener('change', sync);
 });
 </script>
+<script>
+// ?size=many: more people than one row holds.
+(function () {
+  var many = /[?&]size=many(&|$)/.test(location.search);
+  document.querySelectorAll('[data-many]').forEach(function (el) { if (many) el.hidden = false; else el.remove(); });
+})();
+</script>
+<script src="assets/sidebar-folds.js"></script>
 <script>
 (function () {
   if (window.self === window.top) return;

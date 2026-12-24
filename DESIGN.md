@@ -32,15 +32,19 @@ semantics. Section contrast comes from `--cz-card-raised` cells, never from a co
 ## Layout
 
 - `.sheet` (max 1200px) carries the rails; `.pad` applies the side gutter `--cz-pad` (20–64px). Sections stack with a
-  1px top rule; split rows (`.flow-row`, `.next`) use 5/7 columns and a shared vertical rule.
-- Feature-row media sits on `--cz-sunken`, an inset 14px-radius panel on desktop (full-bleed when stacked) that is darker than the page in dark mode so the app's cards stay in front; the demo window has a 12px radius, 1px border and soft two-layer shadow.
-- Home order follows a product-site rhythm: centred hero (headline, one-line subtitle, two CTAs, demo window), a 4×2 ruled product grid, the
-  alternating feature rows, one install section (the `docker run` steps, with Compose, source builds and operations
-  detail left to /docs), then one closing CTA panel on the same `--cz-sunken` ground as the feature-row media, with
-  the standard buttons and a diagram (beside the text, or below it under 700px) of team to Cloudzilla to PostgreSQL
-  inside "your network".
-- Below 1000px the product grid goes to two columns; below 640px the rails drop, products stack to one column and
-  the demo window opens on the dashboard.
+  1px top rule; split rows (`.next`) use 5/7 columns and a shared vertical rule.
+- Demo windows are full width, with a 12px radius, 1px border and soft two-layer shadow.
+- Home order follows a product-site rhythm: centred hero (headline, one-line subtitle, two CTAs, demo window), stacked
+  pull requests in a full-width demo window with three parts, everything else in a second one with three group tabs, one
+  install section (the
+  `docker run` steps, with Compose, source builds and operations detail left to /docs), then one closing CTA panel on
+  the same `--cz-sunken` ground as the demos, with the standard buttons and a diagram (beside the text, or below it
+  under 700px) of team to Cloudzilla to PostgreSQL inside "your network".
+- Under each window a row of parts (title, one line of text, a progress line) shows where the tour is and jumps to any
+  part. The feature window's groups share one grid cell, so changing group never moves the page below. These windows are
+  a little shorter than the hero's, so window and parts fit a laptop screen together.
+- Nothing is pinned and nothing follows the scroll: that was tried and got tiresome. Below 640px the parts are a list
+  that opens only the current one, the pause button is an icon, and the rails drop.
 
 ## Components
 
@@ -48,10 +52,8 @@ semantics. Section contrast comes from `--cz-card-raised` cells, never from a co
 - Logo: `Logo.astro`, four semicircles around a solid square, drawn in `currentColor` so it works on either
   theme; `public/favicon.svg` is the same mark and follows the OS theme.
 - Product visuals are the app itself, never screenshots. `DemoWindow.astro` frames a full mock page (toured by a pointer, clickable once paused; it and /demo swap between
-  two stacked frames so a page change never flashes a blank document)
-  and `LiveFrame.astro` embeds one component via `?frag=` (a selector, `card:<selector>` or `text:<label>`). Both are
-  same-origin iframes of `/demo/app/`; the script `sync-demo.mjs` injects makes them follow the site theme, report
-  their height, and scale a too-wide component down instead of clipping it.
+  two stacked frames so a page change never flashes a blank document).
+  Windows are same-origin iframes of `/demo/app/`; the script `sync-demo.mjs` injects makes them follow the site theme.
 - Code: `.codewin` (landing) and `CodeBlock.astro` (docs) share the `.c-*` highlight classes and `[data-copy]` buttons,
   which say "Copy failed" when the clipboard refuses.
 - The demo window's tabs follow the WAI-ARIA pattern (arrow keys).
@@ -59,30 +61,30 @@ semantics. Section contrast comes from `--cz-card-raised` cells, never from a co
 ## Motion
 
 Three authored moments, each with a finished state when JS is off or motion is reduced:
-- the hero demo window rises on load, then a drawn pointer walks one repository in about 50 seconds by clicking the
-  app's own links: a file found by name, another opened from the file tree and its blame, an issue, the pull request
-  that closes it (apply a suggestion, then merge), an Actions run with its live log, a package, releases and a
-  leaked-secret alert. The pointer moves only to what it clicks, in one curve. On desktop the app renders at 1400px
+- the hero demo window rises on load, then a drawn pointer looks around in about 40 seconds by clicking the
+  app's own links: it goes through the tabs of the Overview page, opens a repository, finds a file,
+  moves between files in the tree, reads one's blame, then an issue, the pull request that closes it, a CI run with its live log, and a
+  release with its notes and files. It fills in no forms and merges nothing, because the two windows
+  below it do; keep the three from playing the same thing. The pointer moves in one curve. On desktop the app renders at 1400px
   and is scaled to fit. Pages crossfade, scrolling is eased, and a caption under the window names each part. It loops
   while on screen; the row of parts under the window fills as the tour goes and jumps to the start of any of them
-  (there is no scrubber: the pages are live, so there is no playhead to drag); a Pause tour button hands it back;
-- each feature row's live frame plays a short story when scrolled to, and again when it comes back into view. A story
-  uses the page's own states, wording and controls, and its frame never changes height:
-  - review (2.5 s): the page's real Changes requested box stays up while the reply lands and the checks run again, then
-    gives way to its Ready to merge box when the bot approves;
-  - CI (3 s): run #144 replays sped up, each job queued, running and done with the page's icons, its clock counting to
-    its real time, then Running becomes Succeeded;
-  - packages (3 s): the tags stop at v0.4.0, v0.4.1 publishes in its own row, then the latest tag, title line, pull
-    command and digest move to it and its pulls count up. The Publishing row is the one state the app does not have
-    (owner's call);
-  - sign-in (about 10 s): a drawn pointer visits the Users and Audit log tabs, fills in the SAML form, then saves and
-    turns SAML on through the page's own confirmations. The only row with a pointer, since it is the only one a person
-    does by hand; its frame is watched, not clicked (`link={false}`).
-
-  Sign-in and CI render the app 704px wide, scaled to their column, so its header keeps one line; the other two read
-  better at the column's own width. Stories are set per row with `LiveFrame`'s `play` and the `STORIES` map in `interactions.ts`;
+  (there is no scrubber: the pages are live, so there is no playhead to drag). All three windows only play, like a
+  video: the iframe is inert, so a Pause button holds the picture and nothing in it can be clicked. `/demo` is where people click around;
+- the stack and feature windows run on the same engine (`wireTour`, with every step listed in `src/scripts/tours.ts`).
+  The pointer uses the app: it picks from menus, types into forms, confirms dialogs and submits. The stack tour (about
+  60 s) opens a pull request on another, answers and resolves a comment in the Conversation tab, gets it approved, sees a check fail, reads
+  the log, commits the fix, sees the checks pass, merges it with the one below, then merges the restacked one. The feature tour (about 200 s) runs 15 features, five to a tab, and
+  creates things the way the app does: from the list, through the form, to the new page. The milestone is then set on an
+  issue and a pull request, and the project card is filled in, linked and dragged to another column. It ends
+  on a finished import, listed with the other mirrors, before it starts again. No result is held for more
+  than two seconds, because a still pointer reads as a stalled demo. Anything a tour creates shows only what it typed,
+  with no comments, reactions or downloads; replies then arrive one at a time and the pointer answers them (`fresh` and
+  `arrive` in `tours.ts`, staged by `src/scripts/stage.ts`). The app's page stays at its top, with its header in sight: it
+  scrolls only as far as the next target needs, and goes back up as soon as the one after shows from there. Tours never take the keyboard focus,
+  scroll the page or write to the clipboard, the demo pages have no password fields (the browser would offer to save
+  what the tour typed; `sync-demo.mjs` swaps them for masked text), and only a window that is at least half on screen plays;
 - the closing diagram's network outline fades in and a packet travels into Cloudzilla, waits while its border loads,
   then commits to PostgreSQL with a brief green highlight, each time it scrolls into view.
 
 Hover transitions are 150–200ms colour/border only.
-Everything respects `prefers-reduced-motion`.
+Everything respects `prefers-reduced-motion`: tours don't play, and the parts open their pages.

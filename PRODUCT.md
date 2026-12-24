@@ -34,7 +34,7 @@ backup, restore, reset-2fa), the `cz` command-line client, Prometheus metrics, a
 
 ## Capabilities and Constraints
 
-- Status: alpha. Latest tagged release v0.9.0 (Dec 22, 2026). Label features that are on `main` but not in a tagged release
+- Status: alpha. Latest tagged release v0.10.0 (Dec 24, 2026). Label features that are on `main` but not in a tagged release
   "next release" wherever they appear.
 - PostgreSQL is required. Say "PostgreSQL is the only dependency", never "no dependencies".
 - License: Business Source License 1.1; each release converts to Apache 2.0 four years after it ships. Say
@@ -54,5 +54,5 @@ page has a light/dark toggle.
 
 ## Evidence on Hand
 
-114 static mock pages (embedded live on the site), a detailed changelog. No customer logos,
+113 static mock pages (embedded live on the site), a detailed changelog. No customer logos,
 testimonials, benchmarks or resource-usage numbers exist; do not invent them.

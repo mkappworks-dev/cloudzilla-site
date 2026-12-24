@@ -10,10 +10,11 @@
  *                                                          user stays mkappworks
  *   data-admin-mode (or ?admin_mode=1 in the URL)          the "Acting as instance admin" banner under the header
  *   <div id="cz-footer"></div>                             optional; renders the layout footer
+ *   ?outsider=ada in the URL                               a page of an owner the signed-in user has no role with
  *   ?nojs=1 in the URL                                     the page as it renders without scripts: .js-only controls
  *                                                          hide and the <noscript> stand-ins show
  *
- * All markup is a fixed build-time template; nothing here takes runtime or user input. */
+ * The markup is a fixed template. The owner can come from the URL, so it is stripped to name characters. */
 (function () {
   // An instance serves no docs of its own, so layout.templ links to the upstream repo; so do the mocks.
   var REPO_URL = 'https://github.com/mkappworks-dev/cloudzilla-app/';
@@ -65,9 +66,10 @@
   var PANEL = 'hidden absolute top-full mt-1.5 z-50 min-w-[12rem] rounded-md border border-border bg-popover ' +
     'text-popover-foreground shadow-md p-1 text-sm';
 
-  function chip(letter) {
-    return '<span class="relative inline-grid place-items-center h-5 w-5 shrink-0 overflow-hidden rounded-sm ' +
-      'bg-accent border border-border text-xs font-medium" aria-hidden="true">' + letter + '</span>';
+  // Shape tells the two kinds of owner apart: people are round, organizations square.
+  function chip(name) {
+    return '<span class="relative inline-grid place-items-center h-5 w-5 shrink-0 overflow-hidden ' + (ORGS[name] || MEMBER_ORGS.indexOf(name) >= 0 ? 'rounded-sm ' : 'rounded-full ') +
+      'bg-accent border border-border text-xs font-medium" aria-hidden="true">' + name.charAt(0).toUpperCase() + '</span>';
   }
   function label(text) {
     return '<div class="px-2 py-1.5 text-xs uppercase tracking-wider text-muted-foreground">' + text + '</div>';
@@ -101,10 +103,12 @@
   var exploreTab = ds.exploreTab || '';
   var orgTab = ds.orgTab || '';
   var me = 'mkappworks';
-  var owner = ds.owner || me;
+  var owner = (new URLSearchParams(location.search).get('outsider') || ds.owner || me).replace(/[^\w-]/g, '');
   var repo = ds.repo || 'cloudzilla';
   var ORGS = { 'acme-corp': 1, 'stitch-labs': 1 };
-  var ownerPage = ORGS[owner] ? 'org_profile.html' : 'profile.html';
+  var MEMBER_ORGS = ['acme-corp', 'stitch-labs', 'northwind', 'globex', 'initech', 'umbrella-labs', 'hooli', 'pied-piper', 'wayne-ent'];
+  var viewing = owner !== me && MEMBER_ORGS.indexOf(owner) < 0;
+  var ownerPage = ORGS[owner] ? 'org_profile.html' : viewing ? 'profile.html?state=other' : 'profile.html';
 
   // Mirrors switcherLimit in layout.templ: past it the list gets a filter field and the rest render hidden.
   var SWITCHER_LIMIT = 8;
@@ -129,15 +133,16 @@
   var workspaceBlock = '';
   if (!anon) {
     workspaceBlock = '<div class="' + (repoTab ? 'hidden sm:contents' : 'contents') + '">' + SEP + menu(
-      chip(owner.charAt(0).toUpperCase()) + '<span class="sr-only">Switch account or organization, current: </span><span class="font-medium whitespace-nowrap truncate max-w-28 lg:max-w-64">' + owner + '</span>' + CHEVRON,
+      chip(owner) + '<span class="sr-only">Switch account or organization, current: </span><span class="font-medium whitespace-nowrap truncate max-w-28 lg:max-w-64">' + owner + '</span>' + CHEVRON,
       'flex items-center gap-2 -ml-1 px-2 h-7 min-w-0 rounded-md hover:bg-accent text-sm font-medium',
       '', 'start',
+      (viewing ? link(ownerPage, chip(owner) + '<span class="flex-1 truncate max-w-64">' + owner +
+        '</span><span class="text-xs text-muted-foreground">Viewing</span>') + DIVIDER : '') +
       label('Account / orgs') +
-      switcher('organizations', 'Find an organization…', [[me, 'Personal', 'profile.html']].concat(
-        ['acme-corp', 'stitch-labs', 'northwind', 'globex', 'initech', 'umbrella-labs', 'hooli', 'pied-piper', 'wayne-ent']
-          .map(function (o, i) { return [o, i === 1 ? 'Owner' : 'Member', 'org_profile.html']; })
+      switcher('organizations', 'Find an organization…', [[me, 'Personal', 'home.html']].concat(
+        MEMBER_ORGS.map(function (o, i) { return [o, i === 1 ? 'Owner' : 'Member', 'org_profile.html']; })
       ).map(function (o) {
-        return [o[2], chip(o[0].charAt(0).toUpperCase()) + '<span class="flex-1 truncate max-w-64">' + o[0] + '</span>' +
+        return [o[2], chip(o[0]) + '<span class="flex-1 truncate max-w-64">' + o[0] + '</span>' +
           '<span class="text-xs text-muted-foreground">' + o[1] + '</span>', o[0]];
       }), 'organizations.html', 'Your organizations', false).replace(DIVIDER,
         DIVIDER + link('new_organization.html', svg('plus', 13, ' class="text-muted-foreground"').replace('stroke-width="1.75"', 'stroke-width="2"') + 'New organization'))
@@ -155,12 +160,12 @@
       switcher('repositories', 'Find a repository…', ['cloudzilla', 'benchlabs-site', 'go-service-starter', 'cloudzilla-runner',
         'cloudzilla-docs', 'dotfiles', 'storage-bench', 'go-git-fork', 'ldap-test', 'infra', 'website', 'cz-cli']
         .map(function (r) { return ['repo.html', '<span class="truncate max-w-64">' + r + '</span>', r]; }),
-        ownerPage + '?tab=repositories', 'All repositories', true)) +
-      '<span class="hidden sm:inline-flex items-center text-xs px-1.5 py-0.5 border rounded-sm ' +
+        ownerPage + (viewing ? '&' : '?') + 'tab=repositories', 'All repositories', true)) +
+      '<span class="hidden sm:inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border font-medium h-[22px] px-2 text-xs ' +
       // Mock only: ?repo=private shows the header of a private repository.
       (new URLSearchParams(location.search).get('repo') === 'private'
-        ? 'bg-warning/15 border-warning/30 text-warning">Private</span>'
-        : 'bg-muted border-border text-muted-foreground">Public</span>');
+        ? 'border-foreground/25 text-foreground"><svg class="shrink-0" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 018 0v4"></path></svg>Private</span>'
+        : 'border-foreground/25 text-foreground">Public</span>');
   }
 
   // The header has no search field of its own: this opens the ⌘K palette, which also searches.
@@ -276,25 +281,45 @@
   var ACCOUNT_TABS = [
     ['overview', 'Overview', 'home.html'], ['repositories', 'Repositories', 'my_repositories.html', 14],
     ['stars', 'Stars', 'stars.html', 6], ['gists', 'Gists', 'gists.html?tab=private', 3],
-    ['pulls', 'Pull requests', 'my_pulls.html', 2], ['issues', 'Issues', 'my_issues.html', 7],
-    ['attention', 'Attention', 'attention.html', 5], ['activity', 'Activity', 'activity.html'],
-    ['organizations', 'Organizations', 'organizations.html'], ['settings', 'Settings', 'account_settings.html'],
+    ['pulls', 'Pull requests', 'my_pulls.html', 5], ['issues', 'Issues', 'my_issues.html', 7],
+    ['attention', 'Attention', 'attention.html', 13], ['activity', 'Activity', 'activity.html'],
+    ['organizations', 'Organizations', 'organizations.html'], ['settings', 'Settings', 'account_settings.html', 0, 'ml-auto'],
   ];
   var ORG_TABS = [
-    ['overview', 'Overview', 'org_profile.html'], ['repositories', 'Repositories', 'org_profile.html'],
-    ['packages', 'Packages', 'owner_packages.html'], ['people', 'People', 'org_profile.html?tab=people'],
-    ['teams', 'Teams', 'org_profile.html?tab=teams'], ['settings', 'Settings', 'org_settings.html', 0, 'ml-auto'],
+    ['overview', 'Overview', 'org_profile.html'], ['repositories', 'Repositories', 'org_profile.html?tab=repositories', 14],
+    ['packages', 'Packages', 'org_profile.html?tab=packages', 2], ['people', 'People', 'org_profile.html?tab=people', 47],
+    ['teams', 'Teams', 'org_profile.html?tab=teams', 3], ['settings', 'Settings', 'org_settings.html', 0, 'ml-auto'],
   ];
   var EXPLORE_TABS = [['repositories', 'Repositories', 'explore.html'], ['gists', 'Gists', 'gists.html']];
 
+  function repoSheet() {
+    var current = REPO_TABS.filter(function (t) { return t[0] === repoTab; })[0];
+    var name = current ? current[1] : 'Repository menu';
+    return '<div class="sm:hidden px-4 py-1"><button type="button" data-repo-sheet-open aria-haspopup="dialog" aria-controls="repo-sheet" aria-expanded="false" ' +
+      'class="h-10 px-2 inline-flex items-center gap-2 rounded-md text-sm font-medium hover:bg-accent">' +
+      (current ? svg(current[0], 16) : '') + '<span><span class="sr-only">Repository section: </span>' + name + '</span>' + (current ? count(current[3], name) : '') +
+      '<svg class="text-muted-foreground" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg></button>' +
+      '<dialog id="repo-sheet" aria-labelledby="repo-sheet-title" class="sm:hidden fixed inset-x-0 top-auto bottom-0 m-0 w-full max-w-none max-h-[85dvh] overflow-y-auto overscroll-contain ' +
+      'rounded-t-xl border border-b-0 border-border bg-popover text-popover-foreground shadow-2xl backdrop:bg-black/50 ' +
+      'transition-transform duration-200 starting:open:translate-y-full motion-reduce:transition-none">' +
+      '<div class="sticky top-0 z-10 flex items-center justify-between h-12 pl-5 pr-3 bg-popover border-b border-border">' +
+      '<h2 id="repo-sheet-title" class="text-sm font-medium truncate">Repository menu</h2>' +
+      '<button type="button" data-repo-sheet-close class="h-10 w-10 grid place-items-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground" aria-label="Close repository menu">' +
+      '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div>' +
+      '<nav aria-label="Repository sections" class="flex flex-col p-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))]">' + REPO_TABS.map(function (t) {
+        return '<a href="' + t[2] + '"' + (t[0] === repoTab ? ' aria-current="page" autofocus' : '') + ' class="min-h-11 px-3 flex items-center gap-3 rounded-md text-sm text-muted-foreground hover:bg-accent hover:text-foreground ' +
+          'aria-[current=page]:bg-accent aria-[current=page]:font-medium aria-[current=page]:text-foreground">' + svg(t[0], 16) + '<span class="flex-1">' + t[1] + '</span>' + count(t[3], t[1]) + '</a>';
+      }).join('') + '</nav></dialog></div>';
+  }
+
   var subnav = '';
   if (repoTab) {
-    subnav = '<nav data-scroll-strip aria-label="Repository sections" class="' + SUBNAV_CLS + '">' + REPO_TABS.map(function (t) {
+    subnav = repoSheet() + '<nav data-scroll-strip aria-label="Repository sections" class="max-sm:hidden ' + SUBNAV_CLS + '">' + REPO_TABS.map(function (t) {
       return tab(t[0], svg(t[0], 14) + ' ' + t[1] + count(t[3], t[1]), t[2], t[0] === repoTab, t[4]);
     }).join('') + '</nav>';
   } else if (orgTab) {
     subnav = '<nav data-scroll-strip aria-label="Organization" class="' + SUBNAV_CLS + '">' + ORG_TABS.map(function (t) {
-      return tab(t[0], t[1], t[2], t[0] === orgTab, t[4]);
+      return tab(t[0], t[1] + count(t[3], t[1]), t[2], t[0] === orgTab, t[4]);
     }).join('') + '</nav>';
   } else if (exploreTab) {
     subnav = '<nav data-scroll-strip aria-label="Explore" class="' + SUBNAV_CLS + '">' + EXPLORE_TABS.map(function (t) {
@@ -302,7 +327,7 @@
     }).join('') + '</nav>';
   } else if (accountTab) {
     subnav = '<nav data-scroll-strip aria-label="Primary" class="' + SUBNAV_CLS + '">' + ACCOUNT_TABS.map(function (t) {
-      return tab(t[0], t[1] + count(t[3], t[1]), t[2], t[0] === accountTab);
+      return tab(t[0], t[1] + count(t[3], t[1]), t[2], t[0] === accountTab, t[4]);
     }).join('') + '</nav>';
   }
 
@@ -337,27 +362,54 @@
     var headerNode = parse(header);
     mount.replaceWith(headerNode);
     if (adminMode) headerNode.insertAdjacentHTML('afterend', adminBanner);
+    var repoDialog = headerNode.querySelector('#repo-sheet');
+    if (repoDialog) {
+      var repoButton = headerNode.querySelector('[data-repo-sheet-open]');
+      repoButton.addEventListener('click', function () { repoDialog.showModal(); repoButton.setAttribute('aria-expanded', 'true'); });
+      repoDialog.addEventListener('close', function () { repoButton.setAttribute('aria-expanded', 'false'); });
+      repoDialog.addEventListener('click', function (e) {
+        if (e.target === repoDialog || e.target.closest('[data-repo-sheet-close]')) repoDialog.close();
+      });
+      matchMedia('(min-width: 40rem)').addEventListener('change', function (e) { if (e.matches) repoDialog.close(); });
+    }
   }
   function mountFooter() {
     var m = document.getElementById('cz-footer');
     if (m) m.replaceWith(parse(footer));
   }
   // Most pages load this script above their footer mount, which doesn't exist yet.
-  // <div id="cz-org-tabs" data-org-tab="overview"> draws the organization tabs in the page, under its header, as the
-  // organization profile has them; data-org-tab on #cz-header draws them under the site header instead.
-  function mountOrgTabs() {
-    var el = document.getElementById('cz-org-tabs');
-    if (!el) return;
-    var active = el.getAttribute('data-org-tab');
-    var nav = document.createElement('nav');
-    nav.setAttribute('aria-label', 'Organization');
-    nav.setAttribute('data-scroll-strip', '');
-    nav.className = 'flex items-center gap-1 text-sm overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden';
-    nav.innerHTML = ORG_TABS.map(function (t) { return tab(t[0], t[1], t[2], t[0] === active, t[4]); }).join('');
-    el.replaceWith(nav);
-  }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mountOrgTabs);
-  else mountOrgTabs();
+  // The header and tabs an organization or a profile keeps on every one of its tabs, Settings included. Pages write it
+  // inline, since their scripts reach into it: document.write(czOwnerHead('org', 'teams')). counts replaces a tab's count.
+  var PROFILE_TABS = [
+    ['overview', 'Overview', 'profile.html'], ['repositories', 'Repositories', 'profile.html?tab=repositories', 14],
+    ['packages', 'Packages', 'owner_packages.html', 4], ['stars', 'Stars', 'profile.html?tab=stars', 6],
+    ['gists', 'Gists', 'profile.html?tab=gists', 3], ['settings', 'Settings', 'account_settings.html', 0],
+  ];
+  var OWNER_TAB_CLS = 'relative shrink-0 inline-flex items-center gap-1.5 h-11 whitespace-nowrap rounded-sm text-muted-foreground hover:text-foreground ' +
+    'focus-visible:-outline-offset-2 aria-[current=page]:font-medium aria-[current=page]:text-foreground ' +
+    'after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 hover:after:bg-border-strong aria-[current=page]:after:bg-foreground';
+  var BADGE = '<span class="inline-flex items-center h-[22px] px-2 rounded-full border text-xs font-medium border-foreground/25 text-foreground">';
+  var OWNER_BTN = 'inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md font-medium transition-colors h-8 px-3 text-[13px] ';
+  window.czOwnerHead = function (kind, active, counts) {
+    var org = kind === 'org';
+    var name = org
+      ? '<h1 id="org-name" class="text-2xl font-semibold tracking-tight">Acme Corporation</h1><span class="text-sm text-muted-foreground">@acme-corp</span><span id="org-role" class="inline-flex self-center">' + BADGE + 'Owner</span></span>'
+      : '<h1 id="profile-name" class="text-2xl font-semibold tracking-tight">mkappworks</h1><span class="inline-flex self-center">' + BADGE + 'Superadmin</span></span>';
+    var actions = org ? '' :
+      '<div id="own-actions" class="shrink-0"><button type="button" id="share-btn" class="' + OWNER_BTN + 'border border-input bg-card hover:bg-accent hover:text-accent-foreground">' +
+      '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false"><path d="M4 12v8a2 2 0 002 2h12a2 2 0 002-2v-8M16 6l-4-4-4 4M12 2v13"></path></svg><span>Share</span></button></div>' +
+      '<div id="follow-mkappworks" class="shrink-0" data-follow hidden><button type="button" aria-pressed="false" class="' + OWNER_BTN + 'bg-primary text-primary-foreground hover:bg-primary/90">Follow</button></div>';
+    return '<div class="pt-2"><section class="flex items-start gap-4" aria-labelledby="' + (org ? 'org' : 'profile') + '-name">' +
+      '<span class="inline-grid place-items-center shrink-0 ' + (org ? 'rounded-[8px]' : 'rounded-full') + ' bg-muted border border-border font-medium text-muted-foreground h-12 w-12 sm:h-14 sm:w-14 text-lg" role="img" aria-label="' + (org ? 'acme-corp' : 'mkappworks') + '">' + (org ? 'A' : 'M') + '</span>' +
+      '<div class="min-w-0 flex-1"><div class="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">' + name + '</div>' +
+      '<p class="mt-1 text-sm text-muted-foreground max-w-2xl">' + (org ? 'Building developer tooling for teams that ship daily. Open source first.' : 'Building Cloudzilla, a self-hosted Git forge. Go, HTMX and too much Tailwind.') + '</p></div>' + actions + '</section>' +
+      '<nav data-scroll-strip aria-label="' + (org ? 'Organization' : 'Profile sections') + '" class="mt-4 flex items-center gap-6 text-sm border-b border-border overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">' +
+      (org ? ORG_TABS : PROFILE_TABS).map(function (t) {
+        var n = (counts || {})[t[0]] || t[3];
+        return '<a href="' + t[2] + '" data-tab="' + t[0] + '"' + (t[0] === active ? ' aria-current="page"' : '') + ' class="' + OWNER_TAB_CLS + (t[0] === 'settings' ? ' ml-auto' : '') + '">' + t[1] +
+          (n ? '<span class="text-xs font-normal tabular-nums text-muted-foreground">' + n + '</span>' : '') + '</a>';
+      }).join('') + '</nav></div>';
+  };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mountFooter);
   else mountFooter();
 
@@ -424,9 +476,9 @@
           html += '<div role="presentation" class="px-3 pt-1.5 pb-0.5 text-xs uppercase tracking-wide text-muted-foreground">' + SUGGEST_LABEL[r.kind] + '</div>';
         }
         html += '<a id="' + panel.id + '-' + i + '" role="option" aria-selected="false" data-suggest-item href="' + r.href + '" class="' + SUGGEST_ROW + '">' +
-          (r.kind === 'repo' ? BOOK : '<span class="inline-grid place-items-center rounded-full bg-muted border border-border font-medium text-muted-foreground h-5 w-5 text-[10px]" aria-hidden="true">' + escHtml(initialsOf(r.title)) + '</span>') +
+          (r.kind === 'repo' ? BOOK : '<span class="inline-grid place-items-center ' + (r.kind === 'org' ? 'rounded-sm' : 'rounded-full') + ' bg-muted border border-border font-medium text-muted-foreground h-5 w-5 text-[10px]" aria-hidden="true">' + escHtml(initialsOf(r.title)) + '</span>') +
           '<span class="shrink-0 truncate font-medium max-w-[65%]">' + escHtml(r.title) + '</span>' +
-          (r.priv ? '<span class="shrink-0 text-xs px-1.5 py-0.5 bg-warning/15 border border-warning/30 rounded-sm text-warning">Private</span>' : '') +
+          (r.priv ? '<span class="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border font-medium h-[22px] px-2 text-xs border-foreground/25 text-foreground"><svg class="shrink-0" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 018 0v4"></path></svg>Private</span>' : '') +
           (r.detail ? '<span class="truncate text-muted-foreground">' + escHtml(r.detail) + '</span>' : '') + '</a>';
       });
       html += '<a id="' + panel.id + '-' + rows.length + '" role="option" aria-selected="false" data-suggest-item href="search.html?q=' + encodeURIComponent(q) +
@@ -820,7 +872,7 @@
       var html = '', n = 0;
       if (searchRow) {
         html += '<a id="pal-opt-' + n + '" role="option" aria-selected="' + (n === active) + '" data-pal-i="' + n + '" data-kind="search" ' +
-          'href="' + searchTarget(q)[0] + '" class="mb-1 flex items-center gap-2.5 rounded-md px-2 py-2 text-sm aria-selected:bg-accent aria-selected:text-accent-foreground aria-selected:shadow-[inset_3px_0_0_var(--color-primary)]">' +
+          'href="' + searchTarget(q)[0] + '" class="mb-1 flex items-center gap-2.5 rounded-md px-2 py-2 text-sm aria-selected:bg-accent aria-selected:text-accent-foreground">' +
           '<svg class="shrink-0" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>' +
           '<span class="truncate">' + escHtml(q) + '</span><span class="ml-auto shrink-0 text-xs text-muted-foreground">' + escHtml(searchTarget(q)[1]) + '</span></a>';
         n++;
@@ -832,7 +884,7 @@
           var icon = r[0] === 'cmd' ? r[4] : KIND_ICON[r[0]];
           html += '<a id="pal-opt-' + n + '" role="option" aria-selected="' + (n === active) + '" data-pal-i="' + n + '" data-kind="' + r[0] + '" data-title="' + escHtml(r[1]) + '"' +
             (r[0] === 'cmd' && r[5] ? ' data-mode="' + r[5] + '"' + (r[6] ? ' data-everywhere' : '') : '') + ' ' +
-            'href="' + r[2] + '" class="flex items-center gap-2.5 rounded-md px-2 py-2 text-sm aria-selected:bg-accent aria-selected:text-accent-foreground aria-selected:shadow-[inset_3px_0_0_var(--color-primary)]">' +
+            'href="' + r[2] + '" class="flex items-center gap-2.5 rounded-md px-2 py-2 text-sm aria-selected:bg-accent aria-selected:text-accent-foreground">' +
             svg(icon, 14, ' class="shrink-0 text-muted-foreground"') + '<span class="truncate">' + escHtml(r[1]) + '</span>' +
             '<span class="ml-auto shrink-0 text-xs text-muted-foreground">' + escHtml(r[0] === 'cmd' ? r[3] : (r[3] || '')) + '</span></a>';
           n++;
@@ -926,27 +978,28 @@
   })();
 
   document.addEventListener('submit', function (e) {
-    if (e.defaultPrevented) return;
+    if (e.defaultPrevented || e.target.method === 'dialog') return;
     e.preventDefault();
     toast(e.target.dataset.toast || 'Submitted. The mock stays on this page.');
   });
 })();
 
-// Mock-only state switchers ("Mock state", "Viewing as") sit in a bottom sheet behind a corner button, so the page
-// itself reads like the app. A framed fragment (?frag=) never shows them.
 (function () {
   if (new URLSearchParams(location.search).has('frag')) return;
   var bars = Array.prototype.slice.call(document.querySelectorAll('[aria-label="Mock state"], [data-mock-only]'));
   if (!bars.length) return;
+  var keepOpen = bars.some(function (bar) { return bar.hasAttribute('data-mock-keep-open'); });
 
   var scrim = document.createElement('div');
-  scrim.className = 'fixed inset-0 z-[89] bg-black/40 hidden';
+  scrim.className = 'fixed inset-0 z-[87] max-sm:z-[89] max-sm:bg-black/40 hidden';
   var sheet = document.createElement('div');
   sheet.id = 'mock-sheet';
   sheet.setAttribute('role', 'dialog');
   sheet.setAttribute('aria-label', 'Mock state');
-  sheet.className = 'fixed inset-x-0 bottom-0 z-[90] mx-auto max-w-2xl max-h-[70vh] overflow-y-auto rounded-t-xl border border-b-0 ' +
-    'border-border bg-popover text-popover-foreground shadow-2xl translate-y-full invisible transition-transform duration-200';
+  sheet.className = 'fixed inset-x-0 bottom-0 z-[90] overflow-y-auto border border-border bg-popover text-popover-foreground shadow-2xl ' +
+    'transition-transform duration-200 translate-y-full sm:translate-y-2 invisible max-sm:rounded-t-xl max-sm:border-b-0 ' +
+    'sm:left-auto sm:right-4 sm:bottom-16 sm:w-[27rem] sm:rounded-xl sm:max-h-[min(36rem,calc(100dvh-5rem))] ' +
+    (keepOpen ? 'max-sm:max-h-[45vh]' : 'max-sm:max-h-[70vh]');
   sheet.innerHTML =
     '<div class="sticky top-0 flex items-center justify-between h-12 px-4 bg-popover border-b border-border">' +
     '<span class="text-sm font-medium">Mock state</span>' +
@@ -972,13 +1025,15 @@
   var current = pill.querySelector('[data-mock-current]');
 
   function label() {
-    var on = body.querySelectorAll('[aria-pressed="true"]');
+    var on = body.querySelectorAll('[role=group]:not([hidden]) [data-mock-name][aria-pressed="true"]');
+    if (!on.length) on = body.querySelectorAll('[aria-pressed="true"]');
     current.textContent = Array.prototype.map.call(on, function (b) { return b.textContent.trim(); }).join(' · ');
   }
   function set(open) {
     sheet.classList.toggle('translate-y-full', !open);
+    sheet.classList.toggle('sm:translate-y-2', !open);
     sheet.classList.toggle('invisible', !open);
-    scrim.classList.toggle('hidden', !open);
+    scrim.classList.toggle('hidden', !open || keepOpen);
     pill.setAttribute('aria-expanded', String(open));
     if (open) sheet.querySelector('[data-mock-sheet-close]').focus();
     else pill.focus();
@@ -990,8 +1045,10 @@
   // Picking a state closes the sheet so the change is visible; the page's own handler runs first.
   body.addEventListener('click', function (e) {
     if (!e.target.closest('button')) return;
-    setTimeout(function () { label(); set(false); }, 0);
+    setTimeout(function () { label(); if (!keepOpen) set(false); }, 0);
   });
+
+  document.addEventListener('mock:state', label);
 
   document.body.append(scrim, sheet, pill);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', label);
